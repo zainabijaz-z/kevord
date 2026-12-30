@@ -9,7 +9,7 @@ import {createGitHubRouter, handleGitHubOAuthCallback} from './routes/github.ts'
 import {createNotificationsRouter} from './routes/notifications.ts';
 import {createOpportunitiesRouter} from './routes/opportunities.ts';
 import {createPassportRequestsRouter} from './routes/passportRequests.ts';
-import {createPostsRouter} from './routes/posts.ts';
+import {createPostsRouter, fetchPublicPostsForAuthor} from './routes/posts.ts';
 import {createProfilesRouter, mapProfileRow} from './routes/profiles.ts';
 import {createSiteUpdatesRouter, isCustomHtmlOverrideLive} from './routes/siteUpdates.ts';
 import {createSupportersRouter} from './routes/supporters.ts';
@@ -318,13 +318,20 @@ export function createExpressApp(options?: {includeApiFallback?: boolean}): Expr
       return;
     }
 
-    const {count} = await admin
-      .from('supporter_requests')
-      .select('id', {count: 'exact', head: true})
-      .eq('status', 'accepted')
-      .or(`sender_id.eq.${data.id},recipient_id.eq.${data.id}`);
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    const [{count}, authorPosts] = await Promise.all([
+      admin
+        .from('supporter_requests')
+        .select('id', {count: 'exact', head: true})
+        .eq('status', 'accepted')
+        .or(`sender_id.eq.${data.id},recipient_id.eq.${data.id}`),
+      fetchPublicPostsForAuthor(admin, data.id),
+    ]);
 
-    res.json({passport: mapProfileRow(data, count ?? 0)});
+    res.json({
+      passport: mapProfileRow(data, count ?? 0),
+      posts: authorPosts,
+    });
   });
 
   app.get('/api/me', requireAuth, (_req, res) => {

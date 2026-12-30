@@ -1,6 +1,6 @@
 import {apiRequest} from '../lib/api';
 import {getSupabaseClient, isSupabaseConfigured} from '../lib/supabase';
-import type {UserProfile} from '../types';
+import type {FeedPost, UserProfile} from '../types';
 
 export async function fetchMyProfile(): Promise<UserProfile | null> {
   if (!isSupabaseConfigured) return null;
@@ -95,15 +95,29 @@ export async function fetchProfileDirectory(): Promise<UserProfile[]> {
   return res.profiles;
 }
 
+export async function fetchVerifiedPassportDetails(
+  passportId: string
+): Promise<{passport: UserProfile | null; posts: FeedPost[]}> {
+  const res = await fetch(
+    `/api/passport/verify/${encodeURIComponent(passportId)}`,
+    {cache: 'no-store'}
+  );
+  if (!res.ok) return {passport: null, posts: []};
+  const payload = (await res.json()) as {
+    passport?: UserProfile;
+    posts?: FeedPost[];
+  };
+  return {
+    passport: payload.passport ?? null,
+    posts: Array.isArray(payload.posts) ? payload.posts : [],
+  };
+}
+
 export async function fetchVerifiedPassportById(
   passportId: string
 ): Promise<UserProfile | null> {
-  const res = await fetch(
-    `/api/passport/verify/${encodeURIComponent(passportId)}`
-  );
-  if (!res.ok) return null;
-  const payload = (await res.json()) as {passport?: UserProfile};
-  return payload.passport ?? null;
+  const result = await fetchVerifiedPassportDetails(passportId);
+  return result.passport;
 }
 
 export interface PersistedUserSettings {

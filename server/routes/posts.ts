@@ -95,6 +95,205 @@ function isSafeMediaUrl(url: string): boolean {
   return false;
 }
 
+export async function fetchPublicPostsForAuthor(
+  admin: NonNullable<ReturnType<typeof getSupabaseAdmin>>,
+  authorId: string
+) {
+  const {data: postRows, error: postsError} = await admin
+    .from('posts')
+    .select('*')
+    .eq('author_id', authorId)
+    .order('created_at', {ascending: false})
+    .limit(40);
+
+  if (postsError || !postRows || postRows.length === 0) {
+    return [];
+  }
+
+  const postIds = postRows.map((p) => p.id);
+  const [{data: postLikes}, {data: commentRows}] = await Promise.all([
+    admin.from('post_likes').select('post_id').in('post_id', postIds),
+    admin
+      .from('post_comments')
+      .select('*')
+      .in('post_id', postIds)
+      .order('created_at', {ascending: true}),
+  ]);
+
+  const commentsList = commentRows ?? [];
+  const commentIds = commentsList.map((c) => c.id);
+  let commentLikes: Array<{comment_id: string}> = [];
+  let repliesList: Array<{
+    id: string;
+    comment_id: string;
+    author_id: string;
+    reply_to_author_id: string | null;
+    body: string;
+    created_at: string;
+  }> = [];
+  let replyLikes: Array<{reply_id: string}> = [];
+
+  if (commentIds.length > 0) {
+    const [{data: cl}, {data: rp}] = await Promise.all([
+      admin.from('comment_likes').select('comment_id').in('comment_id', commentIds),
+      admin
+        .from('comment_replies')
+        .select('*')
+        .in('comment_id', commentIds)
+        .order('created_at', {ascending: true}),
+    ]);
+    commentLikes = cl ?? [];
+    repliesList = rp ?? [];
+    const replyIds = repliesList.map((r) => r.id);
+    if (replyIds.length > 0) {
+      const {data: rl} = await admin
+        .from('reply_likes')
+        .select('reply_id')
+        .in('reply_id', replyIds);
+      replyLikes = rl ?? [];
+    }
+  }
+
+  const authorIdSet = new Set<string>([authorId]);
+  for (const c of commentsList) authorIdSet.add(c.author_id);
+  for (const r of repliesList) {
+    authorIdSet.add(r.author_id);
+    if (r.reply_to_author_id) authorIdSet.add(r.reply_to_author_id);
+  }
+
+  const {data: profileRows} = await admin
+    .from('profiles')
+    .select(
+      'id, full_name, initials, headline, has_passport, is_verified, passport_id, is_manager, is_admin, is_instructor'
+    )
+    .in('id', Array.from(authorIdSet));
+
+  const profileMap = new Map((profileRows ?? []).map((pr) => [pr.id, pr]));
+
+  const postLikesCount = new Map<string, number>();
+  for (const pl of postLikes ?? []) {
+    postLikesCount.set(pl.post_id, (postLikesCount.get(pl.post_id) ?? 0) + 1);
+  }
+  const commentLikesCount = new Map<string, number>();
+  for (const cl of commentLikes) {
+    commentLikesCount.set(cl.comment_id, (commentLikesCount.get(cl.comment_id) ?? 0) + 1);
+  }
+  const replyLikesCount = new Map<string, number>();
+  for (const rl of replyLikes) {
+    replyLikesCount.set(rl.reply_id, (replyLikesCount.get(rl.reply_id) ?? 0) + 1);
+  }
+
+  const repliesByComment = new Map<string, typeof repliesList>();
+  for (const reply of repliesList) {
+    const bucket = repliesByComment.get(reply.comment_id) ?? [];
+    bucket.push(reply);
+    repliesByComment.set(reply.comment_id, bucket);
+  }
+  const commentsByPost = new Map<string, typeof commentsList>();
+  for (const comment of commentsList) {
+    const bucket = commentsByPost.get(comment.post_id) ?? [];
+    bucket.push(comment);
+    commentsByPost.set(comment.post_id, bucket);
+  }
+
+  const weekAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+  return postRows.map((row) => {
+    const author = profileMap.get(row.author_id);
+    const rawComments = commentsByPost.get(row.id) ?? [];
+    let totalRepliesCount = 0;
+
+    const comments = rawComments.map((c) => {
+      const cAuthor = profileMap.get(c.author_id);
+      const rawReplies = repliesByComment.get(c.id) ?? [];
+      totalRepliesCount += rawReplies.length;
+      const replies = rawReplies.map((r) => {
+        const rAuthor = profileMap.get(r.author_id);
+        const targetAuthor = r.reply_to_author_id
+          ? profileMap.get(r.reply_to_author_id)
+          : cAuthor;
+        return {
+          id: r.id,
+          authorId: r.author_id,
+          authorHandle: getProfileHandle(rAuthor),
+          authorName: rAuthor?.full_name ?? 'Member',
+          authorInitials: rAuthor?.initials ?? 'M',
+          authorIsOwner: false,
+          authorIsManager: Boolean(rAuthor?.is_manager),
+          authorIsAdmin: Boolean(rAuthor?.is_admin),
+          authorIsInstructor: Boolean(rAuthor?.is_instructor),
+          authorIsVerified: Boolean(rAuthor?.has_passport && rAuthor?.is_verified),
+          replyToAuthorId: r.reply_to_author_id ?? c.author_id,
+          replyToHandle: getProfileHandle(targetAuthor),
+          text: r.body,
+          timeAgo: formatRelativeTime(r.created_at),
+          likes: replyLikesCount.get(r.id) ?? 0,
+          likedByMe: false,
+        };
+      });
+      return {
+        id: c.id,
+        authorId: c.author_id,
+        authorHandle: getProfileHandle(cAuthor),
+        authorName: cAuthor?.full_name ?? 'Member',
+        authorInitials: cAuthor?.initials ?? 'M',
+        authorIsOwner: false,
+        authorIsManager: Boolean(cAuthor?.is_manager),
+        authorIsAdmin: Boolean(cAuthor?.is_admin),
+        authorIsInstructor: Boolean(cAuthor?.is_instructor),
+        authorIsVerified: Boolean(cAuthor?.has_passport && cAuthor?.is_verified),
+        text: c.body,
+        timeAgo: formatRelativeTime(c.created_at),
+        likes: commentLikesCount.get(c.id) ?? 0,
+        likedByMe: false,
+        replies,
+      };
+    });
+
+    const likesCount = postLikesCount.get(row.id) ?? 0;
+    const createdMs = Date.parse(row.created_at);
+
+    return {
+      id: row.id,
+      authorId: row.author_id,
+      authorHandle: getProfileHandle(author),
+      authorName: author?.full_name ?? 'Member',
+      authorInitials: author?.initials ?? 'M',
+      authorRole: cleanRoleLabel(author?.headline),
+      authorIsOwner: false,
+      authorIsManager: Boolean(author?.is_manager),
+      authorIsAdmin: Boolean(author?.is_admin),
+      authorIsInstructor: Boolean(author?.is_instructor),
+      authorIsVerified: Boolean(author?.has_passport && author?.is_verified),
+      tag: row.tag,
+      body: row.body,
+      media:
+        row.media_type && row.media_url
+          ? {
+              type: row.media_type as 'image' | 'video',
+              url: row.media_url,
+              name: row.media_name ?? undefined,
+            }
+          : undefined,
+      likes: likesCount,
+      likedByMe: false,
+      commentsCount: comments.length + totalRepliesCount,
+      shares: Math.max(
+        Number(row.shares_count ?? 0),
+        repostersByPost.get(row.id)?.size ?? 0
+      ),
+      sharedByMe: false,
+      isAnswerCount: row.tag === 'Question',
+      comments,
+      isFollowing: false,
+      isTopThisWeek:
+        Number.isFinite(createdMs) && createdMs >= weekAgoMs && likesCount >= 1,
+      createdAtOrder: Number.isFinite(createdMs) ? createdMs : Date.now(),
+      dateLabel: formatRelativeTime(row.created_at),
+    };
+  });
+}
+
 export function createPostsRouter(): Router {
   const router = Router();
   ensureScheduledPostPublisher();

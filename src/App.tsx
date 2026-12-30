@@ -273,7 +273,7 @@ import {
   fetchMyProfile,
   fetchProfileDirectory,
   fetchUserSettings,
-  fetchVerifiedPassportById,
+  fetchVerifiedPassportDetails,
   sendPresenceHeartbeat,
   sendPresenceOffline,
   subscribeToOnlinePresence,
@@ -939,6 +939,7 @@ export default function App() {
   });
   const [verifiedPassportProfile, setVerifiedPassportProfile] =
     useState<UserProfile | null>(null);
+  const [verifiedPassportPosts, setVerifiedPassportPosts] = useState<FeedPost[]>([]);
   const [verifyLookupLoading, setVerifyLookupLoading] = useState<boolean>(false);
 
   const hydrateLiveProfiles = useCallback(async () => {
@@ -1572,6 +1573,7 @@ export default function App() {
   useEffect(() => {
     if (!verifyPassportId) {
       setVerifiedPassportProfile(null);
+      setVerifiedPassportPosts([]);
       setVerifyLookupLoading(false);
       return;
     }
@@ -1594,17 +1596,22 @@ export default function App() {
 
     let cancelled = false;
     setVerifyLookupLoading(true);
-    fetchVerifiedPassportById(verifyPassportId)
-      .then((found) => {
+    fetchVerifiedPassportDetails(verifyPassportId)
+      .then(({passport: found, posts: authorPosts}) => {
         if (cancelled) return;
         if (found) {
           setVerifiedPassportProfile(found);
+          setVerifiedPassportPosts(authorPosts);
           return;
         }
         setVerifiedPassportProfile(findLocalVerifiedMatch());
+        setVerifiedPassportPosts([]);
       })
       .catch(() => {
-        if (!cancelled) setVerifiedPassportProfile(findLocalVerifiedMatch());
+        if (!cancelled) {
+          setVerifiedPassportProfile(findLocalVerifiedMatch());
+          setVerifiedPassportPosts([]);
+        }
       })
       .finally(() => {
         if (!cancelled) setVerifyLookupLoading(false);
@@ -6611,17 +6618,26 @@ export default function App() {
     : undefined;
 
   if (verifyPassportId) {
-    const verifyPosts = verifiedPassportProfile
-      ? posts.filter((p) => {
-          if (verifiedPassportProfile.id && p.authorId) {
-            return p.authorId === verifiedPassportProfile.id;
-          }
-          return (
-            p.authorName.trim().toLowerCase() ===
-            verifiedPassportProfile.fullName.trim().toLowerCase()
-          );
-        })
-      : [];
+    const verifyPosts = (() => {
+      if (!verifiedPassportProfile) return [];
+      const merged = new Map<string, FeedPost>();
+      for (const p of verifiedPassportPosts) {
+        if (p?.id) merged.set(p.id, p);
+      }
+      for (const p of posts) {
+        const matchesAuthor =
+          verifiedPassportProfile.id && p.authorId
+            ? p.authorId === verifiedPassportProfile.id
+            : p.authorName.trim().toLowerCase() ===
+              verifiedPassportProfile.fullName.trim().toLowerCase();
+        if (matchesAuthor && p?.id && !merged.has(p.id)) {
+          merged.set(p.id, p);
+        }
+      }
+      return Array.from(merged.values()).sort(
+        (a, b) => (b.createdAtOrder ?? 0) - (a.createdAtOrder ?? 0)
+      );
+    })();
 
     return (
       <div
@@ -6656,7 +6672,7 @@ export default function App() {
               onEditProfile={() => {}}
               onVerifyPassport={() => setVerifyModalOpen(true)}
               recentPosts={verifyPosts}
-              allPosts={posts}
+              allPosts={posts.length > 0 ? posts : verifyPosts}
             />
           ) : (
             <div className="rounded-[18px] border border-[#2C253D] bg-[#121218] p-10 text-center">
