@@ -4,7 +4,11 @@ import {isOfficialOwnerEmail, isPrimaryOwnerEmail} from '../lib/ownerAccess.ts';
 import {rememberUserPassports, resolveDualPassportFlags} from '../lib/passportFlags.ts';
 import {broadcastLiveEvent} from '../lib/liveEvents.ts';
 import {removeStorageFilesByUrls} from '../lib/storageCleanup.ts';
-import {getSupabaseAdmin, verifyBearerUser} from '../lib/supabaseAdmin.ts';
+import {
+  getSupabaseAdmin,
+  invalidateVerifiedTokenCacheForUser,
+  verifyBearerUser,
+} from '../lib/supabaseAdmin.ts';
 
 interface ProfileRow {
   id: string;
@@ -210,7 +214,29 @@ export function createProfilesRouter(): Router {
       .eq('status', 'accepted')
       .or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`);
 
-    res.json({profile: mapProfileRow(row as ProfileRow, count ?? 0)});
+    const mappedProfile = mapProfileRow(row as ProfileRow, count ?? 0);
+    const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+    const hasPortfolioCol = Object.prototype.hasOwnProperty.call(
+      row,
+      'portfolio_links'
+    );
+    const hasEducationCol = Object.prototype.hasOwnProperty.call(row, 'education');
+    if (
+      (!hasPortfolioCol || mappedProfile.portfolioLinks.length === 0) &&
+      Array.isArray(meta.portfolio_links) &&
+      meta.portfolio_links.length > 0
+    ) {
+      mappedProfile.portfolioLinks = meta.portfolio_links;
+    }
+    if (
+      (!hasEducationCol || mappedProfile.education.length === 0) &&
+      Array.isArray(meta.education) &&
+      meta.education.length > 0
+    ) {
+      mappedProfile.education = meta.education;
+    }
+
+    res.json({profile: mappedProfile});
   });
 
   // Update signed-in user's profile with server-enforced E-Passport badge gating
@@ -311,12 +337,14 @@ export function createProfilesRouter(): Router {
       .select('*')
       .single();
 
-    if (
+    let usedMetadataFallback = false;
+    const missingExtendedCol = Boolean(
       updateError &&
-      /education|portfolio_links|column.*does not exist|schema cache/i.test(
-        updateError.message || ''
-      )
-    ) {
+        /education|portfolio_links|column.*does not exist|schema cache/i.test(
+          updateError.message || ''
+        )
+    );
+    if (missingExtendedCol) {
       const retry = await admin
         .from('profiles')
         .update(baseUpdatePayload)
@@ -325,6 +353,7 @@ export function createProfilesRouter(): Router {
         .single();
       updated = retry.data;
       updateError = retry.error;
+      usedMetadataFallback = !updateError && Boolean(updated);
     }
 
     if (updateError || !updated) {
@@ -332,6 +361,41 @@ export function createProfilesRouter(): Router {
         .status(400)
         .json({error: updateError?.message || 'Failed to update profile.'});
       return;
+    }
+
+    let fallbackPortfolioLinks: unknown[] | null = null;
+    let fallbackEducation: unknown[] | null = null;
+    if (usedMetadataFallback) {
+      const existingMeta = (user.user_metadata ?? {}) as Record<string, unknown>;
+      const nextMeta: Record<string, unknown> = {...existingMeta};
+      let shouldWriteMeta = false;
+      if (Array.isArray(body.portfolioLinks)) {
+        nextMeta.portfolio_links = body.portfolioLinks;
+        fallbackPortfolioLinks = body.portfolioLinks;
+        shouldWriteMeta = true;
+      } else if (Array.isArray(existingMeta.portfolio_links)) {
+        fallbackPortfolioLinks = existingMeta.portfolio_links;
+      }
+      if (Array.isArray(body.education)) {
+        nextMeta.education = body.education;
+        fallbackEducation = body.education;
+        shouldWriteMeta = true;
+      } else if (Array.isArray(existingMeta.education)) {
+        fallbackEducation = existingMeta.education;
+      }
+      if (shouldWriteMeta) {
+        const metaUpdate = await admin.auth.admin.updateUserById(user.id, {
+          user_metadata: nextMeta,
+        });
+        if (metaUpdate.error) {
+          res.status(500).json({
+            error:
+              'Database is missing the portfolio_links column (run migration 013) and fallback save failed.',
+          });
+          return;
+        }
+        invalidateVerifiedTokenCacheForUser(user.id);
+      }
     }
 
     const removedUrls: Array<string | null | undefined> = [];
@@ -351,8 +415,16 @@ export function createProfilesRouter(): Router {
       .eq('status', 'accepted')
       .or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`);
 
+    const mappedUpdated = mapProfileRow(updated as ProfileRow, count ?? 0);
+    if (fallbackPortfolioLinks !== null) {
+      mappedUpdated.portfolioLinks = fallbackPortfolioLinks;
+    }
+    if (fallbackEducation !== null) {
+      mappedUpdated.education = fallbackEducation;
+    }
+
     broadcastLiveEvent('profile', {userId: user.id});
-    res.json({profile: mapProfileRow(updated as ProfileRow, count ?? 0)});
+    res.json({profile: mappedUpdated});
   });
 
   // Mark user online when app/website is opened

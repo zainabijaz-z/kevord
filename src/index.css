@@ -150,39 +150,40 @@ html[data-theme="light"] {
 
 /* =====================================================================
    Light Theme: subtle White + Light Purple polish over neutral slate utilities
+   Scoped away from nested [data-theme="dark"] subtrees (e.g. verification link)
    ===================================================================== */
-html[data-theme="light"] .bg-\[\#F8FAFC\] {
+html[data-theme="light"] .bg-\[\#F8FAFC\]:not([data-theme="dark"], [data-theme="dark"] *) {
   background-color: #FAF8FF;
 }
-html[data-theme="light"] .bg-\[\#F1F5F9\] {
+html[data-theme="light"] .bg-\[\#F1F5F9\]:not([data-theme="dark"], [data-theme="dark"] *) {
   background-color: #F3EEFF;
 }
-html[data-theme="light"] .border-\[\#E2E8F0\],
-html[data-theme="light"] .divide-\[\#E2E8F0\] > :not(:first-child) {
+html[data-theme="light"] .border-\[\#E2E8F0\]:not([data-theme="dark"], [data-theme="dark"] *),
+html[data-theme="light"] .divide-\[\#E2E8F0\]:not([data-theme="dark"], [data-theme="dark"] *) > :not(:first-child) {
   border-color: #E9E3F5;
 }
-html[data-theme="light"] .border-\[\#CBD5E1\] {
+html[data-theme="light"] .border-\[\#CBD5E1\]:not([data-theme="dark"], [data-theme="dark"] *) {
   border-color: #D8CCF5;
 }
-html[data-theme="light"] .hover\:bg-\[\#F1F5F9\]:hover {
+html[data-theme="light"] .hover\:bg-\[\#F1F5F9\]:not([data-theme="dark"], [data-theme="dark"] *):hover {
   background-color: #EDE9FE;
 }
-html[data-theme="light"] .hover\:bg-\[\#F8FAFC\]:hover {
+html[data-theme="light"] .hover\:bg-\[\#F8FAFC\]:not([data-theme="dark"], [data-theme="dark"] *):hover {
   background-color: #F5F3FF;
 }
-html[data-theme="light"] .bg-\[\#0F172A\] {
+html[data-theme="light"] .bg-\[\#0F172A\]:not([data-theme="dark"], [data-theme="dark"] *) {
   background-color: #7C3AED;
 }
-html[data-theme="light"] .hover\:bg-\[\#1E293B\]:hover {
+html[data-theme="light"] .hover\:bg-\[\#1E293B\]:not([data-theme="dark"], [data-theme="dark"] *):hover {
   background-color: #6D28D9;
 }
-html[data-theme="light"] .text-\[\#1E3A8A\] {
+html[data-theme="light"] .text-\[\#1E3A8A\]:not([data-theme="dark"], [data-theme="dark"] *) {
   color: #6D28D9;
 }
-html[data-theme="light"] .bg-\[\#0A66C2\] {
+html[data-theme="light"] .bg-\[\#0A66C2\]:not([data-theme="dark"], [data-theme="dark"] *) {
   background-color: #7C3AED;
 }
-html[data-theme="light"] .hover\:bg-\[\#004182\]:hover {
+html[data-theme="light"] .hover\:bg-\[\#004182\]:not([data-theme="dark"], [data-theme="dark"] *):hover {
   background-color: #6D28D9;
 }
 

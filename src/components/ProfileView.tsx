@@ -2368,7 +2368,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           >
             {(() => {
               const portfolioItems = (profile.portfolioLinks ?? []).filter(
-                (lnk) => /^https?:\/\//i.test(lnk.url)
+                (lnk) =>
+                  typeof lnk?.url === 'string' &&
+                  /^https?:\/\//i.test(lnk.url.trim())
               );
               const openAddPortfolio = () => {
                 if (onSavePortfolioList) {
