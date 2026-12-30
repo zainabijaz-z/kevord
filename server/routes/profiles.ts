@@ -1,6 +1,6 @@
 import {Router, type Request, type Response} from 'express';
 import {cascadeDeleteUserAndData} from '../lib/accountCleanup.ts';
-import {ensurePrimaryOwnerFlags, isPrimaryOwnerEmail} from '../lib/ownerAccess.ts';
+import {isOfficialOwnerEmail, isPrimaryOwnerEmail} from '../lib/ownerAccess.ts';
 import {rememberUserPassports, resolveDualPassportFlags} from '../lib/passportFlags.ts';
 import {broadcastLiveEvent} from '../lib/liveEvents.ts';
 import {removeStorageFilesByUrls} from '../lib/storageCleanup.ts';
@@ -59,6 +59,7 @@ export function mapProfileRow(row: ProfileRow, supportersCount = 0) {
   const isOnline = Boolean(row.last_seen_at);
 
   const isOwner = Boolean(row.is_owner);
+  const isOfficialOwner = isOfficialOwnerEmail(row.email);
   const isManager = Boolean(row.is_manager);
   const isAdmin = Boolean(row.is_admin);
   const isInstructor = Boolean(row.is_instructor);
@@ -68,14 +69,20 @@ export function mapProfileRow(row: ProfileRow, supportersCount = 0) {
   const passportType = flags.passportType;
   const effectiveBadge = row.badge ?? 'none';
   const cleanCount = Math.max(0, Math.floor(supportersCount));
+  const rawHeadline = String(row.headline ?? '').trim();
+  const cleanHeadline =
+    rawHeadline.toLowerCase() === 'axion member' ? '' : rawHeadline;
+  const rawPassportRole = String(row.passport_role ?? '').trim();
+  const cleanPassportRole =
+    rawPassportRole.toLowerCase() === 'axion member' ? cleanHeadline : rawPassportRole || cleanHeadline;
 
   return {
     id: row.id,
     firstName: row.first_name,
     fullName: row.full_name,
     initials: row.initials,
-    headline: row.headline ?? '',
-    passportRole: row.passport_role || row.headline || '',
+    headline: cleanHeadline,
+    passportRole: cleanPassportRole,
     location: row.location || '',
     supportersCount: cleanCount,
     connectionsLabel: `${formatCompactSupporterCount(cleanCount)} ${
@@ -97,6 +104,7 @@ export function mapProfileRow(row: ProfileRow, supportersCount = 0) {
     isInstructor,
     isManager,
     isOwner,
+    isOfficialOwner,
     passportId: isVerified ? row.passport_id ?? '' : '',
     scores: Array.isArray(row.scores)
       ? row.scores
@@ -194,15 +202,6 @@ export function createProfilesRouter(): Router {
         return;
       }
       row = inserted;
-    }
-
-    if (isPrimaryOwnerEmail(user.email)) {
-      await ensurePrimaryOwnerFlags(admin, user.id, user.email);
-      row = {
-        ...(row as Record<string, unknown>),
-        is_owner: true,
-        is_admin: true,
-      } as typeof row;
     }
 
     const {count} = await admin
@@ -573,7 +572,12 @@ export function createProfilesRouter(): Router {
       is_manager?: boolean;
       is_admin?: boolean;
     } | null;
-    if (!callerFlags?.is_owner && !callerFlags?.is_manager && !callerFlags?.is_admin) {
+    if (
+      !callerFlags?.is_owner &&
+      !callerFlags?.is_manager &&
+      !callerFlags?.is_admin &&
+      !isOfficialOwnerEmail(user.email)
+    ) {
       res.status(403).json({error: 'Only owners, managers, or admins can delete user accounts.'});
       return;
     }
@@ -645,7 +649,8 @@ export function createProfilesRouter(): Router {
       is_manager?: boolean;
       is_admin?: boolean;
     } | null;
-    const callerIsActualOwner = Boolean(callerFlags?.is_owner);
+    const callerIsActualOwner =
+      Boolean(callerFlags?.is_owner) || isOfficialOwnerEmail(user.email);
     const callerIsManager = Boolean(callerFlags?.is_manager);
     const callerIsAdmin = Boolean(callerFlags?.is_admin);
     const callerIsOwnerOrManager = callerIsActualOwner || callerIsManager || callerIsAdmin;
@@ -702,6 +707,15 @@ export function createProfilesRouter(): Router {
 
     if (requestedIsOwner !== undefined && !callerIsActualOwner) {
       res.status(403).json({error: 'Only Owners can grant or remove the Owner badge.'});
+      return;
+    }
+
+    if (
+      targetUserId === user.id &&
+      Boolean(targetRow.is_owner) &&
+      requestedIsOwner === false
+    ) {
+      res.status(403).json({error: 'Owners cannot remove their own Owner badge.'});
       return;
     }
 

@@ -1,5 +1,9 @@
 import type {SupabaseClient} from '@supabase/supabase-js';
 
+export const OFFICIAL_OWNER_EMAILS = [
+  'zainabijaz6633@gmail.com',
+  'aliahmad20091023@gmail.com',
+] as const;
 export const PRIMARY_OWNER_EMAIL = 'zainabijaz6633@gmail.com';
 export const PRIMARY_OWNER_NAME = 'KEVORD Official';
 
@@ -20,8 +24,13 @@ const globalAccessStore = globalThis as typeof globalThis & {
 
 const memoryAccessMap = (globalAccessStore.__siteUpdatesAllowedOwnerIds ??= new Map());
 
+export function isOfficialOwnerEmail(email?: string | null): boolean {
+  const normalized = String(email ?? '').trim().toLowerCase();
+  return (OFFICIAL_OWNER_EMAILS as readonly string[]).includes(normalized);
+}
+
 export function isPrimaryOwnerEmail(email?: string | null): boolean {
-  return String(email ?? '').trim().toLowerCase() === PRIMARY_OWNER_EMAIL;
+  return isOfficialOwnerEmail(email);
 }
 
 export function isPrimaryOwnerProfile(profile?: {
@@ -42,30 +51,22 @@ function isMissingAccessTableError(error: {message?: string; code?: string} | nu
 }
 
 export async function ensurePrimaryOwnerFlags(
-  admin: SupabaseClient,
-  userId: string,
-  email?: string | null
+  _admin: SupabaseClient,
+  _userId: string,
+  _email?: string | null
 ): Promise<void> {
-  if (!isPrimaryOwnerEmail(email)) return;
-  try {
-    await admin
-      .from('profiles')
-      .update({
-        is_owner: true,
-        is_admin: true,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', userId);
-  } catch {
-    // Non-fatal: fallback handled by explicit DB migration
-  }
+  // Intentional no-op: official owner emails have full platform access via isOfficialOwnerEmail()
+  // even when their visual Owner badge is not turned on.
 }
 
 export async function canOwnerManageUpdates(
   admin: SupabaseClient | null,
   ownerId: string,
-  _ownerEmail?: string | null
+  ownerEmail?: string | null
 ): Promise<boolean> {
+  if (isOfficialOwnerEmail(ownerEmail)) {
+    return true;
+  }
   if (!admin) {
     return memoryAccessMap.get(ownerId) ?? true;
   }

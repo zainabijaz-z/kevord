@@ -327,6 +327,11 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
                           canEditVerified:
                             Boolean(isActualOwner) ||
                             ((isOwner || isAdmin) && !person.isOwner),
+                          disableOwnerRemoval: Boolean(
+                            currentUserId &&
+                              person.id === currentUserId &&
+                              person.isOwner
+                          ),
                           disableManagerRemoval: Boolean(
                             currentUserId &&
                               person.id === currentUserId &&

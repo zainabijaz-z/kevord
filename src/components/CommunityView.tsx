@@ -273,7 +273,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                         onClick={() => onOpenCommunity(group, 'chat')}
                         title={`${unreadCount} unread ${unreadCount === 1 ? 'message' : 'messages'}`}
                         aria-label={`${unreadCount} unread ${unreadCount === 1 ? 'message' : 'messages'} in ${group.name}`}
-                        className="absolute right-3.5 bottom-0 z-20 inline-flex h-[26px] min-w-[26px] translate-y-1/2 items-center justify-center rounded-full border-[2.5px] border-white bg-[#0F172A] px-1.5 text-[11.5px] font-semibold leading-none text-white shadow-sm transition-transform duration-150 hover:scale-[1.06] hover:bg-[#1E293B] tabular-nums cursor-pointer"
+                        className="absolute right-3.5 bottom-0 z-20 inline-flex h-[26px] min-w-[26px] translate-y-1/2 items-center justify-center rounded-full border-[2.5px] border-white bg-[#DC2626] px-1.5 text-[11.5px] font-bold leading-none text-white shadow-sm transition-transform duration-150 hover:scale-[1.06] hover:bg-[#B91C1C] tabular-nums cursor-pointer"
                       >
                         {unreadLabel}
                       </button>

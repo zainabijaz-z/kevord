@@ -343,6 +343,7 @@ export interface UserProfile {
   isInstructor?: boolean;
   isManager?: boolean;
   isOwner?: boolean;
+  isOfficialOwner?: boolean;
   staffRole?: StaffRole;
   passportId: string;
   scores: {

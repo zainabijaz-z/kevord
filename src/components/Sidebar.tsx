@@ -106,7 +106,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   pendingInvitationsCount = 0,
 }) => {
   const canSeeRequests = Boolean(
-    profile.isOwner || profile.isManager || profile.isAdmin
+    profile.isOwner || profile.isOfficialOwner || profile.isManager || profile.isAdmin
   );
   const navEntries: NavEntry[] = canSeeRequests
     ? [

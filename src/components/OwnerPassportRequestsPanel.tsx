@@ -647,7 +647,9 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
           >
             <Bell size={16} strokeWidth={1.9} />
             {actionRequests.length > 0 && (
-              <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#D97706]" />
+              <span className="absolute -top-1.5 -right-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1 py-0.5 text-[10px] font-bold leading-none text-white ring-2 ring-white tabular-nums">
+                {actionRequests.length}
+              </span>
             )}
           </button>
 

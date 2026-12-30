@@ -4,6 +4,7 @@ import {generateTreasuryReference, recordTreasuryEntry} from '../lib/jazzcash.ts
 import {rememberUserPassports, resolveDualPassportFlags} from '../lib/passportFlags.ts';
 import {broadcastLiveEvent} from '../lib/liveEvents.ts';
 import {getSupabaseAdmin, verifyBearerUser} from '../lib/supabaseAdmin.ts';
+import {isOfficialOwnerEmail} from '../lib/ownerAccess.ts';
 import {mapProfileRow} from './profiles.ts';
 
 export type PassportType = 'talent' | 'employer';
@@ -234,7 +235,9 @@ export function createPassportRequestsRouter(): Router {
       }
     }
 
-    const callerIsOwner = Boolean((callerProfile as {is_owner?: boolean} | null)?.is_owner);
+    const callerIsOwner =
+      Boolean((callerProfile as {is_owner?: boolean} | null)?.is_owner) ||
+      isOfficialOwnerEmail(user.email);
     const callerIsManager = Boolean(
       (callerProfile as {is_manager?: boolean} | null)?.is_manager
     );
@@ -342,7 +345,8 @@ export function createPassportRequestsRouter(): Router {
     const callerCanManageRequests = Boolean(
       (callerProfile as {is_owner?: boolean} | null)?.is_owner ||
         (callerProfile as {is_manager?: boolean} | null)?.is_manager ||
-        (callerProfile as {is_admin?: boolean} | null)?.is_admin
+        (callerProfile as {is_admin?: boolean} | null)?.is_admin ||
+        isOfficialOwnerEmail(user.email)
     );
     let record: PassportRequestRecord | null = null;
 
@@ -568,7 +572,8 @@ export function createPassportRequestsRouter(): Router {
     const callerCanAccept = Boolean(
       (callerProfile as {is_owner?: boolean} | null)?.is_owner ||
         (callerProfile as {is_manager?: boolean} | null)?.is_manager ||
-        (callerProfile as {is_admin?: boolean} | null)?.is_admin
+        (callerProfile as {is_admin?: boolean} | null)?.is_admin ||
+        isOfficialOwnerEmail(user.email)
     );
     if (!callerCanAccept) {
       res.status(403).json({
@@ -882,7 +887,8 @@ export function createPassportRequestsRouter(): Router {
     const callerCanConfirm = Boolean(
       (callerProfile as {is_owner?: boolean} | null)?.is_owner ||
         (callerProfile as {is_manager?: boolean} | null)?.is_manager ||
-        (callerProfile as {is_admin?: boolean} | null)?.is_admin
+        (callerProfile as {is_admin?: boolean} | null)?.is_admin ||
+        isOfficialOwnerEmail(user.email)
     );
     if (!callerCanConfirm) {
       res.status(403).json({
@@ -1143,7 +1149,8 @@ export function createPassportRequestsRouter(): Router {
     const callerCanCancel = Boolean(
       (callerProfile as {is_owner?: boolean} | null)?.is_owner ||
         (callerProfile as {is_manager?: boolean} | null)?.is_manager ||
-        (callerProfile as {is_admin?: boolean} | null)?.is_admin
+        (callerProfile as {is_admin?: boolean} | null)?.is_admin ||
+        isOfficialOwnerEmail(user.email)
     );
     if (!callerCanCancel) {
       res.status(403).json({

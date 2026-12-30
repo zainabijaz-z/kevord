@@ -76,7 +76,7 @@ export const PassportCard: React.FC<PassportCardProps> = ({
           canEditAdmin: true,
           canEditInstructor: true,
           canEditVerified: true,
-          disableOwnerRemoval: false,
+          disableOwnerRemoval: Boolean(profile.isOwner),
           loading: updatingBadges,
           onToggleBadge: (badge) => {
             if (badge === 'owner') {

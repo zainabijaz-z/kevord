@@ -986,7 +986,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           canEditVerified:
             hasActualOwnerBadge ||
             ((currentUserIsOwner || currentUserIsAdmin) && !profile.isOwner),
-          disableOwnerRemoval: false,
+          disableOwnerRemoval: Boolean(isOwnProfile && profile.isOwner),
           disableManagerRemoval: Boolean(
             isOwnProfile && !hasActualOwnerBadge && profile.isManager
           ),

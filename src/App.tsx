@@ -3314,15 +3314,24 @@ export default function App() {
     }
   ) => {
     if (!targetUserId) return;
-    if (!profile.isOwner && !profile.isManager && !profile.isAdmin) return;
-    if (typeof badges.isOwner === 'boolean' && !profile.isOwner) {
+    const callerHasActualOwner = Boolean(profile.isOwner || profile.isOfficialOwner);
+    if (!callerHasActualOwner && !profile.isManager && !profile.isAdmin) return;
+    if (typeof badges.isOwner === 'boolean' && !callerHasActualOwner) {
       showToast('Only Owners can grant or remove the Owner badge');
       return;
     }
     if (
       targetUserId === profile.id &&
+      profile.isOwner &&
+      badges.isOwner === false
+    ) {
+      showToast('Owners cannot remove their own Owner badge');
+      return;
+    }
+    if (
+      targetUserId === profile.id &&
       badges.isManager === false &&
-      !profile.isOwner
+      !callerHasActualOwner
     ) {
       showToast('Managers cannot remove their own Manager badge');
       return;
@@ -3331,7 +3340,7 @@ export default function App() {
       (typeof badges.isManager === 'boolean' ||
         typeof badges.isAdmin === 'boolean' ||
         typeof badges.isInstructor === 'boolean') &&
-      !profile.isOwner &&
+      !callerHasActualOwner &&
       !profile.isManager &&
       !profile.isAdmin
     ) {
@@ -3340,7 +3349,7 @@ export default function App() {
     }
     if (
       targetUserId === profile.id &&
-      !profile.isOwner &&
+      !callerHasActualOwner &&
       !profile.isManager &&
       !profile.isAdmin
     ) {
@@ -4172,8 +4181,9 @@ export default function App() {
     );
   };
 
+  const hasActualOwner = Boolean(profile.isOwner || profile.isOfficialOwner);
   const isManagerUser = Boolean(profile.isManager);
-  const isOwnerUser = Boolean(profile.isOwner || profile.isManager || profile.isAdmin);
+  const isOwnerUser = Boolean(hasActualOwner || profile.isManager || profile.isAdmin);
   const canManageRequests = isOwnerUser;
   const isAdminUser = isOwnerUser;
   const isInstructorUser = Boolean(profile.isInstructor);
@@ -7304,7 +7314,7 @@ export default function App() {
               profile={activeDisplayedProfile}
               isOwnProfile={!viewedProfileName}
               currentUserIsOwner={isOwnerUser}
-              currentUserIsActualOwner={Boolean(profile.isOwner)}
+              currentUserIsActualOwner={hasActualOwner}
               currentUserIsAdmin={isAdminUser}
               onBack={() => {
                 navigateToTab(returnTab);
@@ -7614,7 +7624,7 @@ export default function App() {
               currentUserId={activeActorId}
               currentUserName={profile.fullName}
               currentUserIsOwner={isOwnerUser}
-              currentUserIsActualOwner={Boolean(profile.isOwner)}
+              currentUserIsActualOwner={hasActualOwner}
               currentUserIsAdmin={isAdminUser}
               currentUserIsInstructor={isInstructorUser}
               courses={courses}
@@ -8171,7 +8181,7 @@ export default function App() {
               supporters={liveSupporters}
               filter={supporterFilter}
               isOwner={isOwnerUser}
-              isActualOwner={Boolean(profile.isOwner)}
+              isActualOwner={hasActualOwner}
               isAdmin={isAdminUser}
               currentUserId={profile.id}
               onFilterChange={setSupporterFilter}

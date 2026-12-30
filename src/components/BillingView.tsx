@@ -92,7 +92,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
     : planList;
 
   const isOwnerOrManager = Boolean(
-    profile.isOwner || profile.isManager || profile.isAdmin
+    profile.isOwner || profile.isOfficialOwner || profile.isManager || profile.isAdmin
   );
 
   return (

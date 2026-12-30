@@ -18,6 +18,7 @@ import {
 } from '../lib/siteSnapshot.ts';
 import {
   canOwnerManageUpdates,
+  isOfficialOwnerEmail,
   listOwnersWithUpdatesAccess,
   setOwnerUpdatesAccess,
 } from '../lib/ownerAccess.ts';
@@ -339,7 +340,13 @@ async function resolveOwnerViewer(
 
   const email = String(profile?.email || user.email || '').trim().toLowerCase();
 
-  if (!profile || (!profile.is_owner && !profile.is_manager && !profile.is_admin)) {
+  if (
+    !profile ||
+    (!profile.is_owner &&
+      !profile.is_manager &&
+      !profile.is_admin &&
+      !isOfficialOwnerEmail(email))
+  ) {
     res.status(403).json({error: 'Only Owners, Managers, or Admins can access website Updates.'});
     return null;
   }
@@ -1537,7 +1544,12 @@ export function createSiteUpdatesRouter(): Router {
             .select('is_owner, is_manager, is_admin')
             .eq('id', user.id)
             .maybeSingle();
-          if (!profile?.is_owner && !profile?.is_manager && !profile?.is_admin) {
+          if (
+            !profile?.is_owner &&
+            !profile?.is_manager &&
+            !profile?.is_admin &&
+            !isOfficialOwnerEmail(user.email)
+          ) {
             res.status(403).json({error: 'Only Owners, Managers, or Admins can preview staged or archived HTML pages.'});
             return;
           }

@@ -166,9 +166,9 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
   onNotify,
 }) => {
   const canManageRoles = Boolean(
-    profile.isOwner || profile.isManager || profile.isAdmin
+    profile.isOwner || profile.isOfficialOwner || profile.isManager || profile.isAdmin
   );
-  const isActualOwner = Boolean(profile.isOwner);
+  const isActualOwner = Boolean(profile.isOwner || profile.isOfficialOwner);
   const [activeTab, setActiveTab] = useState<OfficialTab | null>(
     initialTab ?? (canManageRoles ? 'roles' : null)
   );
@@ -910,22 +910,45 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
                             size="xs"
                           />
                         </div>
-                        <p className="truncate text-[12px] text-[#64748B]">
-                          {member.headline || member.passportRole || member.location || 'Member'}
-                        </p>
+                        {(() => {
+                          const rawSubtitle = (
+                            member.headline ||
+                            member.passportRole ||
+                            member.location ||
+                            ''
+                          ).trim();
+                          const lower = rawSubtitle.toLowerCase();
+                          const subtitle =
+                            !rawSubtitle ||
+                            lower === 'axion member' ||
+                            lower === 'kevord member'
+                              ? ''
+                              : rawSubtitle;
+                          return subtitle ? (
+                            <p className="truncate text-[12px] text-[#64748B]">
+                              {subtitle}
+                            </p>
+                          ) : null;
+                        })()}
                       </div>
                     </button>
 
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
-                        disabled={disableButtons || !isActualOwner}
+                        disabled={
+                          disableButtons ||
+                          !isActualOwner ||
+                          Boolean(member.id === profile.id && member.isOwner)
+                        }
                         title={
-                          isActualOwner
-                            ? member.isOwner
-                              ? 'Remove Owner badge'
-                              : 'Grant Owner badge'
-                            : 'Only an Owner can change Owner badge'
+                          member.id === profile.id && member.isOwner
+                            ? 'Cannot remove your own Owner badge'
+                            : isActualOwner
+                              ? member.isOwner
+                                ? 'Remove Owner badge'
+                                : 'Grant Owner badge'
+                              : 'Only an Owner can change Owner badge'
                         }
                         onClick={() => toggleRole({isOwner: !member.isOwner})}
                         className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-semibold transition-colors ${

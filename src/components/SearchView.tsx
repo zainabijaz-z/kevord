@@ -750,6 +750,11 @@ export const SearchView: React.FC<SearchViewProps> = ({
                                         Boolean(currentUserIsActualOwner) ||
                                         ((currentUserIsOwner || currentUserIsAdmin) &&
                                           !person.isOwner),
+                                      disableOwnerRemoval: Boolean(
+                                        currentUserId &&
+                                          person.id === currentUserId &&
+                                          person.isOwner
+                                      ),
                                       disableManagerRemoval: Boolean(
                                         currentUserId &&
                                           person.id === currentUserId &&

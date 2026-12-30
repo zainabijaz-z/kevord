@@ -571,7 +571,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
                             {peer.name}
                           </span>
                           {unread > 0 && (
-                            <span className="shrink-0 rounded-full bg-[#0F172A] px-1.5 py-0.5 text-[10px] font-semibold text-white tabular-nums">
+                            <span className="shrink-0 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white tabular-nums">
                               {unread}
                             </span>
                           )}
