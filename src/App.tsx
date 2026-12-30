@@ -1,4 +1,4 @@
-import {ArrowLeft, Menu, ShieldAlert, ShieldCheck, X} from 'lucide-react';
+import {ArrowLeft, CheckCircle2, Menu, ShieldAlert, ShieldCheck, X} from 'lucide-react';
 import {Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {apiRequest} from './lib/api';
 import {
@@ -80,6 +80,30 @@ const SupportersView = lazy(() =>
 const VentPanel = lazy(() =>
   import('./components/VentPanel').then((m) => ({default: m.VentPanel}))
 );
+const OfficialView = lazy(() =>
+  import('./components/OfficialView').then((m) => ({default: m.OfficialView}))
+);
+const MarketplaceView = lazy(() =>
+  import('./components/MarketplaceView').then((m) => ({default: m.MarketplaceView}))
+);
+const CollaborationView = lazy(() =>
+  import('./components/CollaborationView').then((m) => ({default: m.CollaborationView}))
+);
+const EventsView = lazy(() =>
+  import('./components/AppLauncherViews').then((m) => ({default: m.EventsView}))
+);
+const SkillExchangeView = lazy(() =>
+  import('./components/AppLauncherViews').then((m) => ({default: m.SkillExchangeView}))
+);
+const OrganizationsView = lazy(() =>
+  import('./components/AppLauncherViews').then((m) => ({default: m.OrganizationsView}))
+);
+const CredentialsView = lazy(() =>
+  import('./components/AppLauncherViews').then((m) => ({default: m.CredentialsView}))
+);
+const SavedItemsView = lazy(() =>
+  import('./components/AppLauncherViews').then((m) => ({default: m.SavedItemsView}))
+);
 import {
   INITIAL_BILLING,
   INITIAL_COMMUNITIES,
@@ -99,6 +123,7 @@ import type {
   CommunityMember,
   CourseCategory,
   CourseItem,
+  EcosystemRecord,
   FeedPost,
   JobApplicationItem,
   JobFilter,
@@ -106,6 +131,7 @@ import type {
   MessageRetentionPeriod,
   NavTab,
   NotificationItem,
+  OfficialTab,
   OwnerDirectoryEntry,
   PassportPlanInfo,
   PassportRequestRecord,
@@ -123,6 +149,11 @@ import type {
   UserProfile,
   VentMessage,
 } from './types';
+import {
+  createEcosystemRecord,
+  deleteEcosystemRecord,
+  fetchEcosystemRecords,
+} from './services/ecosystemService';
 import {
   broadcastVentEvent,
   deleteVentMessage,
@@ -171,9 +202,12 @@ import {
   deletePostComment,
   fetchPosts,
   fetchScheduledPosts,
+  reportFeedPost,
   subscribeToFeedUpdates,
   toggleCommentOrReplyLike,
   togglePostLike,
+  togglePostRepost,
+  updateFeedPost,
 } from './services/postsService';
 import {
   addCommunityMember,
@@ -188,6 +222,7 @@ import {
   joinCommunity,
   leaveCommunity,
   removeCommunityMember,
+  reportCommunity,
   sendCommunityMessage,
   subscribeToCommunityBroadcast,
   subscribeToCommunityMessages,
@@ -199,9 +234,11 @@ import {
   createCourse,
   deleteCourseById,
   fetchCourses,
+  reportCourse,
   subscribeToCourseUpdates,
   toggleCourseEnrollment,
   updateCourseBanner,
+  updateCourseDetails,
   updateCourseMeetingLink,
   updateCourseOwner,
 } from './services/coursesService';
@@ -220,7 +257,9 @@ import {
   deleteOpportunity,
   fetchOpportunities,
   fetchOpportunityApplications,
+  reportOpportunity,
   subscribeToOpportunityUpdates,
+  updateOpportunity,
   updateOpportunityApplicationStatus,
 } from './services/opportunitiesService';
 import {
@@ -598,6 +637,94 @@ export default function App() {
   const [communityFilter, setCommunityFilter] = useState<CommunityFilter>('All');
   const [updatesFilter, setUpdatesFilter] = useState<UpdatesFilter>('All');
   const [previewPostId, setPreviewPostId] = useState<string | null>(null);
+  const [officialInitialTab, setOfficialInitialTab] = useState<OfficialTab | null>(null);
+  const [profileInitialSection, setProfileInitialSection] = useState<
+    'overview' | 'portfolio' | 'activity' | undefined
+  >(undefined);
+  const [ecosystemLoading, setEcosystemLoading] = useState(false);
+  const [ecoServices, setEcoServices] = useState<EcosystemRecord[]>([]);
+  const [ecoFreelanceProjects, setEcoFreelanceProjects] = useState<EcosystemRecord[]>([]);
+  const [ecoOrders, setEcoOrders] = useState<EcosystemRecord[]>([]);
+  const [ecoCollabProjects, setEcoCollabProjects] = useState<EcosystemRecord[]>([]);
+  const [ecoCollabInvitations, setEcoCollabInvitations] = useState<EcosystemRecord[]>([]);
+  const [ecoCollabTasks, setEcoCollabTasks] = useState<EcosystemRecord[]>([]);
+  const [ecoEvents, setEcoEvents] = useState<EcosystemRecord[]>([]);
+  const [ecoSkillExchanges, setEcoSkillExchanges] = useState<EcosystemRecord[]>([]);
+  const [ecoOrganizations, setEcoOrganizations] = useState<EcosystemRecord[]>([]);
+  const [ecoSavedItems, setEcoSavedItems] = useState<EcosystemRecord[]>(() => {
+    if (isSupabaseConfigured || typeof window === 'undefined') return [];
+    try {
+      const raw = window.localStorage.getItem('kevord_saved_items_v1');
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as EcosystemRecord[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    let active = true;
+    setEcosystemLoading(true);
+    Promise.all([
+      fetchEcosystemRecords('service').catch(() => []),
+      fetchEcosystemRecords('freelance_project').catch(() => []),
+      fetchEcosystemRecords('marketplace_order').catch(() => []),
+      fetchEcosystemRecords('collab_project').catch(() => []),
+      fetchEcosystemRecords('collab_invitation').catch(() => []),
+      fetchEcosystemRecords('collab_task').catch(() => []),
+      fetchEcosystemRecords('event').catch(() => []),
+      fetchEcosystemRecords('skill_exchange').catch(() => []),
+      fetchEcosystemRecords('organization').catch(() => []),
+      fetchEcosystemRecords('saved_item').catch(() => []),
+    ])
+      .then(
+        ([
+          svcs,
+          fls,
+          ords,
+          cProjs,
+          cInvs,
+          cTasks,
+          evts,
+          swaps,
+          orgs,
+          saved,
+        ]) => {
+          if (!active) return;
+          setEcoServices(svcs);
+          setEcoFreelanceProjects(fls);
+          setEcoOrders(ords);
+          setEcoCollabProjects(cProjs);
+          setEcoCollabInvitations(cInvs);
+          setEcoCollabTasks(cTasks);
+          setEcoEvents(evts);
+          setEcoSkillExchanges(swaps);
+          setEcoOrganizations(orgs);
+          if (isSupabaseConfigured || saved.length > 0) {
+            setEcoSavedItems(saved);
+          }
+        }
+      )
+      .finally(() => {
+        if (active) setEcosystemLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isSupabaseConfigured || typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(
+        'kevord_saved_items_v1',
+        JSON.stringify(ecoSavedItems)
+      );
+    } catch {
+      // Ignore storage quota errors in preview mode
+    }
+  }, [ecoSavedItems]);
 
   const initialCachedProfileRef = useRef<UserProfile | null>(
     isSupabaseConfigured ? readCachedProfile() : null
@@ -621,6 +748,22 @@ export default function App() {
       : INITIAL_POSTS
   );
   const [scheduledPosts, setScheduledPosts] = useState<ScheduledPostItem[]>([]);
+  const deepLinkPostHandledRef = useRef(false);
+
+  useEffect(() => {
+    if (deepLinkPostHandledRef.current) return;
+    if (typeof window === 'undefined') return;
+    const postParam = new URLSearchParams(window.location.search).get('post');
+    if (!postParam) {
+      deepLinkPostHandledRef.current = true;
+      return;
+    }
+    const found = posts.find((p) => p.id === postParam);
+    if (found) {
+      deepLinkPostHandledRef.current = true;
+      setPreviewPostId(found.id);
+    }
+  }, [posts]);
   const [communities, setCommunities] = useState<CommunityGroup[]>(
     isSupabaseConfigured
       ? (initialCachedWorkspaceRef.current?.communities ?? [])
@@ -737,14 +880,18 @@ export default function App() {
   const [confirmBusy, setConfirmBusy] = useState(false);
   const [activeCourseDetail, setActiveCourseDetail] = useState<CourseItem | null>(null);
   const [addJobOpen, setAddJobOpen] = useState(false);
+  const [editingJob, setEditingJob] = useState<JobItem | null>(null);
   const [createCourseOpen, setCreateCourseOpen] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<CourseItem | null>(null);
   const [createCommunityOpen, setCreateCommunityOpen] = useState(false);
+  const [editingCommunity, setEditingCommunity] = useState<CommunityGroup | null>(null);
   const [activeCommunityModal, setActiveCommunityModal] = useState<{
     groupId: string;
     initialTab: 'chat' | 'info' | 'settings';
   } | null>(null);
 
   const [toast, setToast] = useState<string | null>(null);
+  const [toastTone, setToastTone] = useState<'default' | 'success'>('default');
   const [isLoggedOut, setIsLoggedOut] = useState<boolean>(
     isSupabaseConfigured ? !initialCachedProfileRef.current : false
   );
@@ -1097,6 +1244,7 @@ export default function App() {
       setPendingRouteCourseId(null);
       setPendingRouteOpportunityId(null);
       setPendingRouteProfileSlug(null);
+      setPreviewPostId(null);
       setActiveTab(tab);
       const basePath = tabToPath(tab);
       const fullPath =
@@ -1108,9 +1256,36 @@ export default function App() {
     [pushAppPath]
   );
 
+  const handleOpenPostPage = useCallback((postId: string) => {
+    setPreviewPostId(postId);
+    if (typeof window !== 'undefined') {
+      const targetUrl = `/?post=${encodeURIComponent(postId)}`;
+      const current = `${window.location.pathname}${window.location.search}`;
+      if (current !== targetUrl) {
+        window.history.pushState(null, '', targetUrl);
+      }
+      window.scrollTo({top: 0, behavior: 'auto'});
+    }
+  }, []);
+
+  const handleClosePostPage = useCallback(() => {
+    setPreviewPostId(null);
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('post')) {
+        params.delete('post');
+        const nextSearch = params.toString();
+        const nextUrl = `${tabToPath(activeTab)}${nextSearch ? `?${nextSearch}` : ''}`;
+        window.history.pushState(null, '', nextUrl);
+      }
+    }
+  }, [activeTab]);
+
   // Sync browser Back / Forward navigation with app views & dedicated URLs
   useEffect(() => {
     const handlePopState = () => {
+      const postParam = new URLSearchParams(window.location.search).get('post');
+      setPreviewPostId(postParam ? postParam : null);
       const parsed = parseAppRoute(window.location.pathname, window.location.search);
       setActiveTab(parsed.tab);
       if (parsed.searchQuery !== undefined) {
@@ -2071,7 +2246,8 @@ export default function App() {
     }
   }, [profile, posts, communities, courses, jobs, billing, supporters, settings]);
 
-  const showToast = (message: string) => {
+  const showToast = (message: string, tone: 'default' | 'success' = 'default') => {
+    setToastTone(tone);
     setToast(message);
     setTimeout(() => {
       setToast((current) => (current === message ? null : current));
@@ -2122,6 +2298,101 @@ export default function App() {
         };
       })
     );
+  };
+
+  const handleToggleRepost = async (postId: string) => {
+    const existing = posts.find((p) => p.id === postId);
+    if (!existing) return;
+    const nextShared = !existing.sharedByMe;
+    setPosts((prev) =>
+      prev.map((post) => {
+        if (post.id !== postId) return post;
+        return {
+          ...post,
+          sharedByMe: nextShared,
+          shares: Math.max(0, (post.shares ?? 0) + (nextShared ? 1 : -1)),
+        };
+      })
+    );
+
+    if (isSupabaseConfigured) {
+      try {
+        const res = await togglePostRepost(postId);
+        setPosts((prev) =>
+          prev.map((post) =>
+            post.id === postId
+              ? {...post, sharedByMe: res.sharedByMe, shares: res.shares}
+              : post
+          )
+        );
+        showToast(res.sharedByMe ? 'Post reposted' : 'Repost removed');
+      } catch (err) {
+        showToast(
+          err instanceof Error ? err.message : 'Unable to update repost'
+        );
+        void hydrateLivePosts();
+      }
+      return;
+    }
+
+    showToast(nextShared ? 'Post reposted' : 'Repost removed');
+  };
+
+  const handleEditPost = async (
+    postId: string,
+    updates: {tag: FeedPost['tag']; body: string}
+  ) => {
+    const target = posts.find((p) => p.id === postId);
+    if (!target) return;
+    const isAuthor = target.authorId
+      ? target.authorId === activeActorId
+      : target.authorName.trim().toLowerCase() ===
+        profile.fullName.trim().toLowerCase();
+    if (!isAuthor) {
+      throw new Error('Only the post author can edit this post.');
+    }
+
+    if (isSupabaseConfigured) {
+      const updated = await updateFeedPost(postId, updates);
+      setPosts((prev) =>
+        prev.map((post) =>
+          post.id === postId
+            ? {
+                ...post,
+                tag: updated.tag,
+                body: updated.body,
+                isAnswerCount: updated.isAnswerCount,
+              }
+            : post
+        )
+      );
+      showToast('Post updated');
+      return;
+    }
+
+    setPosts((prev) =>
+      prev.map((post) =>
+        post.id === postId
+          ? {
+              ...post,
+              tag: updates.tag,
+              body: updates.body,
+              isAnswerCount: updates.tag === 'Question',
+            }
+          : post
+      )
+    );
+    showToast('Post updated');
+  };
+
+  const handleReportPost = async (
+    postId: string,
+    payload: {reason: string; details: string}
+  ) => {
+    if (isSupabaseConfigured) {
+      await reportFeedPost(postId, payload);
+    }
+    showToast('Report submitted. Thank you for keeping KEVORD safe.');
   };
 
   const handleAddComment = async (postId: string, text: string) => {
@@ -2614,21 +2885,20 @@ export default function App() {
   const handleCreateCourse = async (data: {
     title: string;
     instructor: string;
-    category: Exclude<CourseCategory, 'All' | 'Enrolled'>;
+    category: Exclude<CourseCategory, 'All' | 'Enrolled'> | string;
     level: CourseItem['level'];
     totalSeats: number | null;
     price: number;
+    description?: string;
+    benefits?: string;
+    duration?: string;
+    startDate?: string;
+    endDate?: string;
+    dailyTime?: string;
+    imageUrl?: string;
     meetingLink?: string;
     bannerUrl?: string;
   }) => {
-    if (!profile.isOwner && !profile.isManager && !profile.isInstructor) {
-      showToast('Only verified Owners, Managers, or Instructors can create courses');
-      return;
-    }
-    if (!hasActivePassport(profile)) {
-      showToast('Verify your E-Passport in Finance to create courses');
-      return;
-    }
     const meetingCheck = normalizeGoogleMeetLink(data.meetingLink ?? '');
     if (!meetingCheck.valid) {
       showToast(meetingCheck.error || 'Enter a valid Google Meet link');
@@ -2637,7 +2907,9 @@ export default function App() {
     const payload = {
       ...data,
       meetingLink: meetingCheck.value ?? undefined,
+      meetingUpdatedAt: meetingCheck.value ? new Date().toISOString() : undefined,
       bannerUrl: data.bannerUrl || undefined,
+      imageUrl: data.imageUrl || undefined,
     };
     if (isSupabaseConfigured) {
       try {
@@ -2655,6 +2927,8 @@ export default function App() {
     const created: CourseItem = {
       id: `course-${Date.now()}`,
       creatorId: activeActorId,
+      creatorAvatarUrl: profile.avatarUrl,
+      creatorInitials: profile.initials,
       ownerName: profile.fullName,
       title: payload.title,
       instructor: payload.instructor,
@@ -2662,14 +2936,96 @@ export default function App() {
       level: payload.level,
       seatsLeft: payload.totalSeats,
       price: payload.price,
+      description: payload.description,
+      benefits: payload.benefits,
+      duration: payload.duration,
+      startDate: payload.startDate,
+      endDate: payload.endDate,
+      dailyTime: payload.dailyTime,
+      imageUrl: payload.imageUrl,
       meetingLink: payload.meetingLink,
+      meetingUpdatedAt: payload.meetingUpdatedAt,
       bannerUrl: payload.bannerUrl,
       shadeVariant: (courses.length % 3) as 0 | 1 | 2,
       enrolled: false,
       enrolledUsers: [],
     };
     setCourses((prev) => [created, ...prev]);
-    showToast(`Published "${created.title}"`);
+    showToast(`Published "${created.title}"`, 'success');
+  };
+
+  const handleUpdateCourse = async (
+    courseId: string,
+    updates: Partial<CourseItem> & {totalSeats?: number | null}
+  ) => {
+    const target = courses.find((c) => c.id === courseId);
+    if (!target) return;
+    const isCourseCreator = Boolean(
+      activeActorId && target.creatorId === activeActorId
+    );
+    if (!isCourseCreator && !profile.isOwner && !profile.isManager && !profile.isAdmin) {
+      showToast('Only the course creator or an admin can edit this course');
+      return;
+    }
+
+    const meetingCheck =
+      updates.meetingLink !== undefined
+        ? normalizeGoogleMeetLink(updates.meetingLink ?? '')
+        : {valid: true, value: target.meetingLink ?? null};
+    if (!meetingCheck.valid) {
+      showToast(meetingCheck.error || 'Enter a valid Google Meet link');
+      return;
+    }
+
+    const nextMeetingLink =
+      updates.meetingLink !== undefined
+        ? meetingCheck.value ?? undefined
+        : target.meetingLink;
+
+    if (isSupabaseConfigured) {
+      try {
+        const updated = await updateCourseDetails(courseId, {
+          title: updates.title,
+          instructor: updates.instructor,
+          category: updates.category,
+          level: updates.level,
+          seatsLeft: updates.seatsLeft,
+          totalSeats: updates.totalSeats,
+          price: updates.price,
+          description: updates.description,
+          benefits: updates.benefits,
+          duration: updates.duration,
+          startDate: updates.startDate,
+          endDate: updates.endDate,
+          dailyTime: updates.dailyTime,
+          imageUrl: updates.imageUrl,
+          bannerUrl: updates.bannerUrl,
+          meetingLink: updates.meetingLink !== undefined ? meetingCheck.value ?? '' : undefined,
+        });
+        setCourses((prev) => prev.map((c) => (c.id === courseId ? updated : c)));
+        showToast('Course updated', 'success');
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Unable to update course');
+      }
+      return;
+    }
+
+    setCourses((prev) =>
+      prev.map((c) =>
+        c.id === courseId
+          ? {
+              ...c,
+              ...updates,
+              meetingLink: nextMeetingLink,
+              meetingUpdatedAt:
+                updates.meetingLink !== undefined && updates.meetingLink !== target.meetingLink
+                  ? new Date().toISOString()
+                  : c.meetingUpdatedAt,
+            }
+          : c
+      )
+    );
+    showToast('Course updated', 'success');
   };
 
   const handleUpdateCourseMeetingLink = async (
@@ -2708,7 +3064,11 @@ export default function App() {
     setCourses((prev) =>
       prev.map((c) =>
         c.id === courseId
-          ? {...c, meetingLink: validation.value ?? undefined}
+          ? {
+              ...c,
+              meetingLink: validation.value ?? undefined,
+              meetingUpdatedAt: validation.value ? new Date().toISOString() : undefined,
+            }
           : c
       )
     );
@@ -2770,16 +3130,19 @@ export default function App() {
   };
 
   const handleDeleteCourse = (courseId: string) => {
-    if (!profile.isOwner && !profile.isManager && !profile.isAdmin) {
-      showToast('Only owners, managers, or admins can delete courses');
+    const target = courses.find((c) => c.id === courseId);
+    const isCourseCreator = Boolean(
+      target && activeActorId && target.creatorId === activeActorId
+    );
+    if (!isCourseCreator && !profile.isOwner && !profile.isManager && !profile.isAdmin) {
+      showToast('Only the course creator, owners, managers, or admins can delete courses');
       return;
     }
-    const target = courses.find((c) => c.id === courseId);
     requestConfirm({
       title: 'Delete course?',
       message: target
-        ? `"${target.title}" and its banner image will be permanently deleted.`
-        : 'This course and its banner image will be permanently deleted.',
+        ? `"${target.title}" and its images will be permanently deleted.`
+        : 'This course and its images will be permanently deleted.',
       confirmLabel: 'Delete course',
       onConfirm: () => executeDeleteCourse(courseId),
     });
@@ -3752,7 +4115,7 @@ export default function App() {
   const hasTalentPass = hasTalentPassport(profile);
   const hasEmployerPass = hasEmployerPassport(profile);
   const hasCourseCreatorRole = Boolean(isOwnerUser || profile.isInstructor);
-  const canCreateCourse = Boolean(isOwnerUser || profile.isInstructor);
+  const canCreateCourse = true;
   const needsVerificationToCreateCourse = false;
   const pendingSupportersCount = supporters.filter(
     (s) =>
@@ -5009,7 +5372,7 @@ export default function App() {
 
   const handleCreateCommunity = async (data: {
     name: string;
-    category: CommunityCategory;
+    category: CommunityCategory | string;
     description: string;
     avatarUrl?: string;
     bannerUrl?: string;
@@ -5651,6 +6014,106 @@ export default function App() {
     });
   };
 
+  const handleReportCommunity = async (
+    groupId: string,
+    reason: string,
+    details: string
+  ) => {
+    const target = communities.find((g) => g.id === groupId);
+    if (isSupabaseConfigured) {
+      try {
+        await reportCommunity(groupId, reason, details);
+        showToast(
+          target
+            ? `Report submitted for "${target.name}"`
+            : 'Community report submitted',
+          'success'
+        );
+      } catch (err) {
+        showToast(
+          err instanceof Error ? err.message : 'Could not submit report'
+        );
+      }
+      return;
+    }
+    showToast(
+      target
+        ? `Report submitted for "${target.name}"`
+        : 'Community report submitted',
+      'success'
+    );
+  };
+
+  const handleReportCourse = async (
+    courseId: string,
+    reason: string,
+    details: string
+  ) => {
+    const target = courses.find((c) => c.id === courseId);
+    if (isSupabaseConfigured) {
+      try {
+        await reportCourse(courseId, reason, details);
+        showToast(
+          target ? `Report submitted for "${target.title}"` : 'Course report submitted',
+          'success'
+        );
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Could not submit report');
+      }
+      return;
+    }
+    showToast(
+      target ? `Report submitted for "${target.title}"` : 'Course report submitted',
+      'success'
+    );
+  };
+
+  const handleUpdateJob = async (
+    jobId: string,
+    updates: Omit<JobItem, 'id' | 'postedAgo'>
+  ) => {
+    if (isSupabaseConfigured) {
+      try {
+        const updated = await updateOpportunity(jobId, updates);
+        setJobs((prev) => prev.map((j) => (j.id === jobId ? updated : j)));
+        setDetailsJob((cur) => (cur?.id === jobId ? updated : cur));
+        showToast(`Updated "${updated.title}"`, 'success');
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Unable to update opportunity');
+      }
+      return;
+    }
+    setJobs((prev) =>
+      prev.map((j) => (j.id === jobId ? {...j, ...updates} : j))
+    );
+    setDetailsJob((cur) => (cur?.id === jobId ? {...cur, ...updates} : cur));
+    showToast(`Updated "${updates.title}"`, 'success');
+  };
+
+  const handleReportJob = async (
+    jobId: string,
+    reason: string,
+    details: string
+  ) => {
+    const target = jobs.find((j) => j.id === jobId);
+    if (isSupabaseConfigured) {
+      try {
+        await reportOpportunity(jobId, reason, details);
+        showToast(
+          target ? `Report submitted for "${target.title}"` : 'Opportunity report submitted',
+          'success'
+        );
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Could not submit report');
+      }
+      return;
+    }
+    showToast(
+      target ? `Report submitted for "${target.title}"` : 'Opportunity report submitted',
+      'success'
+    );
+  };
+
   const handleOpenUserProfile = (name: string) => {
     const isSelf =
       name.trim().toLowerCase() === profile.fullName.trim().toLowerCase();
@@ -6180,6 +6643,25 @@ export default function App() {
     setIsLoggedOut(true);
   };
 
+  const savedTargetIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const s of ecoSavedItems) {
+      const targetId = String(s.payload?.targetId ?? '');
+      if (targetId) ids.add(targetId);
+    }
+    return ids;
+  }, [ecoSavedItems]);
+
+  const pendingInvitationsCount = useMemo(
+    () => ecoCollabInvitations.filter((inv) => inv.status === 'pending').length,
+    [ecoCollabInvitations]
+  );
+
+  const allEcosystemProjects = useMemo(
+    () => [...ecoFreelanceProjects, ...ecoCollabProjects],
+    [ecoFreelanceProjects, ecoCollabProjects]
+  );
+
   if (isLoggedOut) {
     if (activeCustomHtml) {
       return <CustomHtmlOverrideView config={activeCustomHtml} />;
@@ -6215,13 +6697,131 @@ export default function App() {
     return <CustomHtmlOverrideView config={activeCustomHtml} />;
   }
 
+  const handleToggleSaveItem = async (
+    item: {
+      targetId: string;
+      targetType: string;
+      title: string;
+      subtitle: string;
+      routeTab: NavTab;
+    },
+    options?: {savedMessage?: string; savedTone?: 'default' | 'success'}
+  ) => {
+    const existing = ecoSavedItems.find(
+      (s) => String(s.payload?.targetId ?? '') === item.targetId
+    );
+    if (existing) {
+      if (!isSupabaseConfigured) {
+        setEcoSavedItems((prev) => prev.filter((s) => s.id !== existing.id));
+        showToast('Removed from Saved Items');
+        return;
+      }
+      try {
+        await deleteEcosystemRecord('saved_item', existing.id);
+        setEcoSavedItems((prev) => prev.filter((s) => s.id !== existing.id));
+        showToast('Removed from Saved Items');
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Could not remove bookmark');
+      }
+      return;
+    }
+
+    if (!isSupabaseConfigured) {
+      const now = new Date().toISOString();
+      const localRecord: EcosystemRecord = {
+        id: `saved-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        kind: 'saved_item',
+        ownerId: activeActorId || 'local',
+        status: 'saved',
+        title: item.title,
+        payload: {
+          targetId: item.targetId,
+          targetType: item.targetType,
+          subtitle: item.subtitle,
+          routeTab: item.routeTab,
+        },
+        createdAt: now,
+        updatedAt: now,
+      };
+      setEcoSavedItems((prev) => [localRecord, ...prev]);
+      showToast(
+        options?.savedMessage ?? 'Added to Saved Items',
+        options?.savedTone ?? 'default'
+      );
+      return;
+    }
+
+    try {
+      const created = await createEcosystemRecord('saved_item', {
+        title: item.title,
+        status: 'saved',
+        payload: {
+          targetId: item.targetId,
+          targetType: item.targetType,
+          subtitle: item.subtitle,
+          routeTab: item.routeTab,
+        },
+      });
+      setEcoSavedItems((prev) => [created, ...prev]);
+      showToast(
+        options?.savedMessage ?? 'Added to Saved Items',
+        options?.savedTone ?? 'default'
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not save item');
+    }
+  };
+
+  const handleToggleSavePost = (post: FeedPost) => {
+    void handleToggleSaveItem(
+      {
+        targetId: post.id,
+        targetType: 'Post',
+        title: post.authorName,
+        subtitle: post.body
+          ? post.body.slice(0, 90)
+          : post.media
+            ? `${post.tag} · ${post.media.type}`
+            : post.tag,
+        routeTab: 'home',
+      },
+      {
+        savedMessage: 'Your post saved successfully',
+        savedTone: 'success',
+      }
+    );
+  };
+
+  const handleRemoveSavedItem = async (recordId: string) => {
+    if (!isSupabaseConfigured) {
+      setEcoSavedItems((prev) => prev.filter((s) => s.id !== recordId));
+      showToast('Removed from Saved Items');
+      return;
+    }
+    try {
+      await deleteEcosystemRecord('saved_item', recordId);
+      setEcoSavedItems((prev) => prev.filter((s) => s.id !== recordId));
+      showToast('Removed from Saved Items');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not remove bookmark');
+    }
+  };
+
+  const totalVentUnread = Object.values(ventUnreadByPeer).reduce((sum, n) => sum + n, 0);
+
   return (
-    <div className="min-h-screen bg-[#F6F5FA] text-[#1F2937]">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={(tab) => {
           if (tab === 'vent') {
             setVentActivePeerId(null);
+          }
+          if (tab === 'official') {
+            setOfficialInitialTab(null);
+          }
+          if (tab === 'profile') {
+            setProfileInitialSection('overview');
           }
           navigateToTab(tab);
           scrollToTop();
@@ -6236,16 +6836,183 @@ export default function App() {
         pendingSupportersCount={pendingSupportersCount}
         pendingPassportRequestsCount={pendingPassportRequestsCount}
         communityMessagesCount={communityMessagesCount}
-        ventUnreadCount={Object.values(ventUnreadByPeer).reduce((sum, n) => sum + n, 0)}
+        ventUnreadCount={totalVentUnread}
+        pendingInvitationsCount={pendingInvitationsCount}
       />
 
-      {/* Main Content Area: offset by left sidebar and white right sidebar (Home only) */}
+      {/* Main Content Area: offset by left sidebar and white right sidebar (Home feed only) */}
       <main
         className={`min-h-screen transition-[padding] duration-200 ${
-          sidebarCollapsed ? 'min-[701px]:pl-[76px]' : 'min-[701px]:pl-[232px]'
-        } ${activeTab === 'home' ? 'lg:pr-[290px] xl:pr-[300px]' : ''}`}
+          sidebarCollapsed ? 'min-[701px]:pl-[72px]' : 'min-[701px]:pl-[244px]'
+        } ${activeTab === 'home' && !(previewPostId && posts.some((p) => p.id === previewPostId)) ? 'lg:pr-[290px] xl:pr-[300px]' : ''}`}
       >
-        <div className="mx-auto max-w-[1200px] p-5 sm:p-8 [@media(max-height:780px)]:py-4">
+        <TopBar
+          activeTab={activeTab}
+          profile={liveProfile}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          onSearchSubmit={() => navigateToTab('search', {searchQuery})}
+          searchScope={searchScope}
+          onSearchScopeChange={setSearchScope}
+          postFilter={postFilter}
+          onPostFilterChange={setPostFilter}
+          courseCategory={courseCategory}
+          onCourseCategoryChange={setCourseCategory}
+          jobFilter={jobFilter}
+          onJobFilterChange={setJobFilter}
+          supporterFilter={supporterFilter}
+          onSupporterFilterChange={setSupporterFilter}
+          communityFilter={communityFilter}
+          onCommunityFilterChange={setCommunityFilter}
+          updatesFilter={updatesFilter}
+          onUpdatesFilterChange={setUpdatesFilter}
+          isOwnerOrManager={isOwnerUser}
+          currentUserId={activeActorId}
+          onResetFilters={() => {
+            setSearchScope('All');
+            setPostFilter('Latest');
+            setCourseCategory('All');
+            setJobFilter('All');
+            setSupporterFilter('All');
+            setCommunityFilter('All');
+            setUpdatesFilter('All');
+          }}
+          posts={posts}
+          courses={courses}
+          jobs={jobs}
+          communities={communities}
+          supporters={liveSupporters}
+          services={ecoServices}
+          projects={allEcosystemProjects}
+          organizations={ecoOrganizations}
+          ventUnreadCount={totalVentUnread}
+          onNavigate={(tab) => {
+            if (tab === 'official') setOfficialInitialTab(null);
+            if (tab === 'profile') setProfileInitialSection('overview');
+            navigateToTab(tab);
+            scrollToTop();
+          }}
+          onOpenPortfolio={() => {
+            setViewedProfileName(null);
+            setProfileInitialSection('portfolio');
+            navigateToTab('profile');
+            scrollToTop();
+          }}
+          onOpenHelpCenter={() => {
+            setOfficialInitialTab('support');
+            navigateToTab('official');
+            scrollToTop();
+          }}
+          onSignOut={handleQuickSignOut}
+          onOpenUserProfile={handleOpenUserProfile}
+          onShowJobDetails={(job) => {
+            setDetailsJob(job);
+            pushAppPath(buildOpportunityPath(job.id, job.title));
+          }}
+          onOpenPostModal={(post) => setPreviewPostId(post.id)}
+          notifications={notifications}
+          onMarkAllRead={() => {
+            setNotifications((prev) => prev.map((n) => ({...n, unread: false})));
+            void markAllNotificationsRead();
+          }}
+          onDeleteAllNotifications={() => {
+            setNotifications([]);
+            void deleteAllNotifications().catch(() => {
+              void hydrateLiveNotifications();
+            });
+          }}
+          onDeleteNotification={(item) => {
+            setNotifications((prev) => prev.filter((n) => n.id !== item.id));
+            void deleteNotification(item.id).catch(() => {
+              void hydrateLiveNotifications();
+            });
+          }}
+          onNotificationClick={(item) => {
+            setNotifications((prev) =>
+              prev.map((n) => (n.id === item.id ? {...n, unread: false} : n))
+            );
+            void markNotificationRead(item.id);
+            const target = String(item.targetTab ?? 'home');
+            if (target.startsWith('epassport_payment:')) {
+              const reqId = target.slice('epassport_payment:'.length).trim();
+              const existing = passportRequests.find((r) => r.id === reqId);
+              if (existing) {
+                setPaymentModalRequest(existing);
+              } else if (isSupabaseConfigured && reqId) {
+                void fetchPassportRequestById(reqId)
+                  .then((loaded) => {
+                    setPaymentModalRequest(loaded);
+                    setPassportRequests((prev) => [
+                      loaded,
+                      ...prev.filter((r) => r.id !== loaded.id),
+                    ]);
+                  })
+                  .catch(() => {
+                    showToast('Could not load Raast payment details.');
+                  });
+              } else {
+                setActiveTab('billing');
+              }
+              return;
+            }
+            if (target === 'owner_requests') {
+              if (canManageRequests) {
+                void hydratePassportRequests();
+                setActiveTab('owner_requests');
+              }
+              return;
+            }
+            if (target === 'owner_updates') {
+              if (isOwnerUser) {
+                setActiveTab('owner_updates');
+              }
+              return;
+            }
+            const validTabs: NavTab[] = [
+              'profile',
+              'home',
+              'search',
+              'community',
+              'vent',
+              'courses',
+              'jobs',
+              'marketplace_freelance',
+              'marketplace_services',
+              'marketplace_listings',
+              'marketplace_orders',
+              'collab_my_projects',
+              'collab_explore',
+              'collab_my_collabs',
+              'collab_workspace',
+              'collab_invitations',
+              'official',
+              'events',
+              'skill_exchange',
+              'organizations',
+              'credentials',
+              'saved',
+              'supporters',
+              'billing',
+              'owner_requests',
+              'owner_updates',
+              'settings',
+            ];
+            if (validTabs.includes(target as NavTab)) {
+              setActiveTab(target as NavTab);
+            } else {
+              setActiveTab('home');
+            }
+          }}
+          onMarkNotificationUnread={(item) => {
+            setNotifications((prev) =>
+              prev.map((n) => (n.id === item.id ? {...n, unread: true} : n))
+            );
+            void markNotificationUnread(item.id).catch(() => {});
+          }}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+        />
+
+        <div className="mx-auto max-w-[1200px] p-4 sm:p-6 lg:p-8 [@media(max-height:780px)]:py-4">
           {siteLiveState?.config.liveBannerEnabled &&
             siteLiveState.config.liveBannerText && (
               <div
@@ -6287,160 +7054,57 @@ export default function App() {
               </div>
             )}
 
-          {activeTab !== 'profile' &&
-          activeTab !== 'settings' &&
-          activeTab !== 'billing' &&
-          activeTab !== 'owner_requests' &&
-          activeTab !== 'vent' ? (
-            <TopBar
-              activeTab={activeTab}
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              onSearchSubmit={() => navigateToTab('search', {searchQuery})}
-              searchScope={searchScope}
-              onSearchScopeChange={setSearchScope}
-              postFilter={postFilter}
-              onPostFilterChange={setPostFilter}
-              courseCategory={courseCategory}
-              onCourseCategoryChange={setCourseCategory}
-              jobFilter={jobFilter}
-              onJobFilterChange={setJobFilter}
-              supporterFilter={supporterFilter}
-              onSupporterFilterChange={setSupporterFilter}
-              communityFilter={communityFilter}
-              onCommunityFilterChange={setCommunityFilter}
-              updatesFilter={updatesFilter}
-              onUpdatesFilterChange={setUpdatesFilter}
-              isOwnerOrManager={isOwnerUser}
-              currentUserId={activeActorId}
-              onResetFilters={() => {
-                setSearchScope('All');
-                setPostFilter('Latest');
-                setCourseCategory('All');
-                setJobFilter('All');
-                setSupporterFilter('All');
-                setCommunityFilter('All');
-                setUpdatesFilter('All');
-              }}
-              posts={posts}
-              courses={courses}
-              jobs={jobs}
-              communities={communities}
-              supporters={liveSupporters}
-              onNavigate={navigateToTab}
-              onOpenUserProfile={handleOpenUserProfile}
-              onShowJobDetails={(job) => {
-                setDetailsJob(job);
-                pushAppPath(buildOpportunityPath(job.id, job.title));
-              }}
-              onOpenPostModal={(post) => setPreviewPostId(post.id)}
-              notifications={notifications}
-              onMarkAllRead={() => {
-                setNotifications((prev) =>
-                  prev.map((n) => ({...n, unread: false}))
-                );
-                void markAllNotificationsRead();
-              }}
-              onDeleteAllNotifications={() => {
-                setNotifications([]);
-                void deleteAllNotifications().catch(() => {
-                  void hydrateLiveNotifications();
-                });
-              }}
-              onDeleteNotification={(item) => {
-                setNotifications((prev) =>
-                  prev.filter((n) => n.id !== item.id)
-                );
-                void deleteNotification(item.id).catch(() => {
-                  void hydrateLiveNotifications();
-                });
-              }}
-              onNotificationClick={(item) => {
-                setNotifications((prev) =>
-                  prev.map((n) =>
-                    n.id === item.id ? {...n, unread: false} : n
-                  )
-                );
-                void markNotificationRead(item.id);
-                const target = String(item.targetTab ?? 'home');
-                if (target.startsWith('epassport_payment:')) {
-                  const reqId = target.slice('epassport_payment:'.length).trim();
-                  const existing = passportRequests.find((r) => r.id === reqId);
-                  if (existing) {
-                    setPaymentModalRequest(existing);
-                  } else if (isSupabaseConfigured && reqId) {
-                    void fetchPassportRequestById(reqId)
-                      .then((loaded) => {
-                        setPaymentModalRequest(loaded);
-                        setPassportRequests((prev) => [
-                          loaded,
-                          ...prev.filter((r) => r.id !== loaded.id),
-                        ]);
-                      })
-                      .catch(() => {
-                        showToast('Could not load Raast payment details.');
-                      });
-                  } else {
-                    setActiveTab('billing');
-                  }
-                  return;
-                }
-                if (target === 'owner_requests') {
-                  if (canManageRequests) {
-                    void hydratePassportRequests();
-                    setActiveTab('owner_requests');
-                  }
-                  return;
-                }
-                if (target === 'owner_updates') {
-                  if (isOwnerUser) {
-                    setActiveTab('owner_updates');
-                  }
-                  return;
-                }
-                const validTabs: NavTab[] = [
-                  'profile',
-                  'home',
-                  'search',
-                  'community',
-                  'vent',
-                  'courses',
-                  'jobs',
-                  'supporters',
-                  'billing',
-                  'owner_requests',
-                  'owner_updates',
-                  'settings',
-                ];
-                if (validTabs.includes(target as NavTab)) {
-                  setActiveTab(target as NavTab);
-                } else {
-                  setActiveTab('home');
-                }
-              }}
-              onMarkNotificationUnread={(item) => {
-                setNotifications((prev) =>
-                  prev.map((n) =>
-                    n.id === item.id ? {...n, unread: true} : n
-                  )
-                );
-                void markNotificationUnread(item.id).catch(() => {});
-              }}
-              onOpenMobileMenu={() => setMobileMenuOpen(true)}
-            />
-          ) : (
-            <div className="mb-4 min-[701px]:hidden">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(true)}
-                aria-label="Open navigation menu"
-                className="flex h-[40px] w-[40px] items-center justify-center rounded-[10px] border border-[#E7E6EB] bg-white text-[#4B5563] hover:bg-[#EDE9FE] hover:text-[#4C1D95] cursor-pointer"
-              >
-                <Menu size={18} />
-              </button>
-            </div>
-          )}
+          {/* Top navigation bar is now rendered persistently above */}
 
+          {previewPostId && posts.some((p) => p.id === previewPostId) ? (
+            (() => {
+              const fullPost = posts.find((p) => p.id === previewPostId)!;
+              return (
+                <section className="mx-auto w-full max-w-[780px] space-y-4 pb-10">
+                  <div className="flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={handleClosePostPage}
+                      className="inline-flex h-[36px] items-center gap-2 rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 text-[13px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
+                    >
+                      <ArrowLeft size={15} />
+                      <span>Back to {activeTab === 'search' ? 'search' : 'feed'}</span>
+                    </button>
+                    <span className="rounded-full bg-[#F1F5F9] px-3 py-1 text-[12px] font-semibold text-[#0F172A]">
+                      {fullPost.tag}
+                    </span>
+                  </div>
+                  <PostCard
+                    key={fullPost.id}
+                    post={fullPost}
+                    isFullPage
+                    currentUserId={activeActorId}
+                    currentUserName={profile.fullName}
+                    currentUserIsOwner={isOwnerUser}
+                    currentUserIsAdmin={isAdminUser}
+                    saved={savedTargetIds.has(fullPost.id)}
+                    onToggleLike={handleToggleLike}
+                    onToggleRepost={handleToggleRepost}
+                    onEditPost={handleEditPost}
+                    onToggleSavePost={handleToggleSavePost}
+                    onReportPost={handleReportPost}
+                    onNotify={showToast}
+                    onAddComment={handleAddComment}
+                    onDeleteComment={handleDeleteComment}
+                    onToggleCommentLike={handleToggleCommentLike}
+                    onAddCommentReply={handleAddCommentReply}
+                    onDeleteCommentReply={handleDeleteCommentReply}
+                    onAuthorClick={(name) => {
+                      handleClosePostPage();
+                      handleOpenUserProfile(name);
+                    }}
+                    onDeletePost={handleDeletePost}
+                  />
+                </section>
+              );
+            })()
+          ) : (
+          <>
           {activeTab === 'home' && (
             <HomeView
               profile={liveProfile}
@@ -6458,6 +7122,13 @@ export default function App() {
               onOpenNewPost={() => setNewPostOpen(true)}
               scheduledPosts={scheduledPosts}
               onCancelScheduledPost={handleCancelScheduledPost}
+              savedPostIds={savedTargetIds}
+              onToggleRepost={handleToggleRepost}
+              onEditPost={handleEditPost}
+              onToggleSavePost={handleToggleSavePost}
+              onReportPost={handleReportPost}
+              onNotify={showToast}
+              onOpenPost={handleOpenPostPage}
             />
           )}
 
@@ -6500,6 +7171,12 @@ export default function App() {
               onAdminManageSupporters={(target) =>
                 void handleOpenAdminManageSupporters(target)
               }
+              initialSection={profileInitialSection}
+              recentPosts={posts.filter(
+                (p) =>
+                  p.authorId === activeDisplayedProfile.id ||
+                  p.authorName === activeDisplayedProfile.fullName
+              )}
             />
           )}
 
@@ -6531,6 +7208,9 @@ export default function App() {
               }
               communities={communities}
               supporters={liveSupporters}
+              services={ecoServices}
+              projects={allEcosystemProjects}
+              organizations={ecoOrganizations}
               onNavigate={setActiveTab}
               onToggleEnroll={handleToggleEnroll}
               onDeleteCourse={handleDeleteCourse}
@@ -6549,6 +7229,13 @@ export default function App() {
               onAddCommentReply={handleAddCommentReply}
               onDeleteCommentReply={handleDeleteCommentReply}
               onDeletePost={handleDeletePost}
+              savedPostIds={savedTargetIds}
+              onToggleRepost={handleToggleRepost}
+              onEditPost={handleEditPost}
+              onToggleSavePost={handleToggleSavePost}
+              onReportPost={handleReportPost}
+              onNotify={showToast}
+              onOpenPost={handleOpenPostPage}
             />
           )}
 
@@ -6565,7 +7252,19 @@ export default function App() {
                 pushAppPath(buildCommunityPath(group.id, group.name));
               }}
               onJoinCommunity={handleJoinCommunity}
-              onOpenCreateCommunity={() => setCreateCommunityOpen(true)}
+              onOpenCreateCommunity={() => {
+                setEditingCommunity(null);
+                setCreateCommunityOpen(true);
+              }}
+              onEditCommunity={(group) => {
+                setEditingCommunity(group);
+                setCreateCommunityOpen(true);
+              }}
+              onDeleteCommunity={handleDeleteCommunity}
+              onReportCommunity={(groupId, reason, details) => {
+                void handleReportCommunity(groupId, reason, details);
+              }}
+              onNotify={showToast}
             />
           )}
 
@@ -6610,10 +7309,11 @@ export default function App() {
               onCategoryChange={setCourseCategory}
               onToggleEnroll={handleToggleEnroll}
               onOpenCreateCourse={() => {
-                if (!canCreateCourse) {
-                  showToast('Only Instructors or Owners can create courses');
-                  return;
-                }
+                setEditingCourse(null);
+                setCreateCourseOpen(true);
+              }}
+              onEditCourse={(course) => {
+                setEditingCourse(course);
                 setCreateCourseOpen(true);
               }}
               onGoToBilling={() => navigateToTab('billing')}
@@ -6625,6 +7325,10 @@ export default function App() {
                 setActiveCourseDetail(course);
                 pushAppPath(buildCoursePath(course.id, course.title));
               }}
+              onReportCourse={(courseId, reason, details) => {
+                void handleReportCourse(courseId, reason, details);
+              }}
+              onNotify={(message, tone) => showToast(message, tone)}
             />
           )}
 
@@ -6639,10 +7343,21 @@ export default function App() {
                 setDetailsJob(job);
                 pushAppPath(buildOpportunityPath(job.id, job.title));
               }}
-              onOpenAddJob={() => setAddJobOpen(true)}
+              onOpenAddJob={() => {
+                setEditingJob(null);
+                setAddJobOpen(true);
+              }}
+              onEditJob={(job) => {
+                setEditingJob(job);
+                setAddJobOpen(true);
+              }}
               onDeleteJob={handleDeleteJob}
+              onReportJob={(jobId, reason, details) => {
+                void handleReportJob(jobId, reason, details);
+              }}
               onViewApplicants={(job) => void handleOpenJobApplicants(job)}
               onGoToBilling={() => navigateToTab('billing')}
+              onNotify={(message, tone) => showToast(message, tone)}
             />
           )}
 
@@ -6667,6 +7382,124 @@ export default function App() {
               onOpenPassportQr={() => setBillingModalMode('passport_qr')}
               onOpenPassportVerify={() => setVerifyModalOpen(true)}
               onBrowseOpportunities={() => navigateToTab('jobs')}
+              onOpenRequests={
+                canManageRequests
+                  ? () => {
+                      void hydratePassportRequests();
+                      navigateToTab('owner_requests');
+                    }
+                  : undefined
+              }
+              onOpenUpdates={
+                isOwnerUser ? () => navigateToTab('owner_updates') : undefined
+              }
+            />
+          )}
+
+          {activeTab === 'official' && (
+            <OfficialView
+              profile={liveProfile}
+              initialTab={officialInitialTab}
+              onNavigate={(tab) => {
+                if (tab === 'owner_requests') void hydratePassportRequests();
+                navigateToTab(tab);
+              }}
+              onNotify={showToast}
+            />
+          )}
+
+          {(activeTab === 'marketplace_freelance' ||
+            activeTab === 'marketplace_services' ||
+            activeTab === 'marketplace_listings' ||
+            activeTab === 'marketplace_orders') && (
+            <MarketplaceView
+              mode={activeTab}
+              profile={liveProfile}
+              services={ecoServices}
+              freelanceProjects={ecoFreelanceProjects}
+              orders={ecoOrders}
+              savedIds={savedTargetIds}
+              loading={ecosystemLoading}
+              onNavigate={navigateToTab}
+              onServicesChange={setEcoServices}
+              onFreelanceChange={setEcoFreelanceProjects}
+              onOrdersChange={setEcoOrders}
+              onToggleSave={handleToggleSaveItem}
+              onNotify={showToast}
+            />
+          )}
+
+          {(activeTab === 'collab_my_projects' ||
+            activeTab === 'collab_explore' ||
+            activeTab === 'collab_my_collabs' ||
+            activeTab === 'collab_workspace' ||
+            activeTab === 'collab_invitations') && (
+            <CollaborationView
+              mode={activeTab}
+              profile={liveProfile}
+              projects={ecoCollabProjects}
+              invitations={ecoCollabInvitations}
+              tasks={ecoCollabTasks}
+              savedIds={savedTargetIds}
+              loading={ecosystemLoading}
+              onNavigate={navigateToTab}
+              onProjectsChange={setEcoCollabProjects}
+              onInvitationsChange={setEcoCollabInvitations}
+              onTasksChange={setEcoCollabTasks}
+              onToggleSave={handleToggleSaveItem}
+              onNotify={showToast}
+            />
+          )}
+
+          {activeTab === 'events' && (
+            <EventsView
+              profile={liveProfile}
+              events={ecoEvents}
+              savedIds={savedTargetIds}
+              loading={ecosystemLoading}
+              onEventsChange={setEcoEvents}
+              onToggleSave={handleToggleSaveItem}
+              onNotify={showToast}
+            />
+          )}
+
+          {activeTab === 'skill_exchange' && (
+            <SkillExchangeView
+              profile={liveProfile}
+              exchanges={ecoSkillExchanges}
+              loading={ecosystemLoading}
+              onExchangesChange={setEcoSkillExchanges}
+              onNotify={showToast}
+            />
+          )}
+
+          {activeTab === 'organizations' && (
+            <OrganizationsView
+              profile={liveProfile}
+              organizations={ecoOrganizations}
+              savedIds={savedTargetIds}
+              loading={ecosystemLoading}
+              onOrganizationsChange={setEcoOrganizations}
+              onToggleSave={handleToggleSaveItem}
+              onNotify={showToast}
+            />
+          )}
+
+          {activeTab === 'credentials' && (
+            <CredentialsView
+              profile={liveProfile}
+              completedCoursesCount={courses.filter((c) => c.enrolled).length}
+              onNavigate={navigateToTab}
+            />
+          )}
+
+          {activeTab === 'saved' && (
+            <SavedItemsView
+              savedItems={ecoSavedItems}
+              loading={ecosystemLoading}
+              onRemove={handleRemoveSavedItem}
+              onNavigate={navigateToTab}
+              onOpenPost={handleOpenPostPage}
             />
           )}
 
@@ -6827,17 +7660,21 @@ export default function App() {
             />
           )}
           </Suspense>
+          </>
+          )}
         </div>
       </main>
 
-      {/* Fixed White Right Sidebar (Home only on desktop) */}
-      <RightSidebar
-        activeTab={activeTab}
-        profile={liveProfile}
-        onVerifyPassport={() => setVerifyModalOpen(true)}
-        onAdminUpdateBadges={handleAdminUpdateBadges}
-        updatingBadges={updatingUserBadges}
-      />
+      {/* Fixed White Right Sidebar (Home feed only on desktop) */}
+      {!(previewPostId && posts.some((p) => p.id === previewPostId)) && (
+        <RightSidebar
+          activeTab={activeTab}
+          profile={liveProfile}
+          onVerifyPassport={() => setVerifyModalOpen(true)}
+          onAdminUpdateBadges={handleAdminUpdateBadges}
+          updatingBadges={updatingUserBadges}
+        />
+      )}
 
       {/* Modals */}
 
@@ -6963,25 +7800,45 @@ export default function App() {
             : null
         }
         currentUserId={activeActorId}
+        isOwner={isOwnerUser}
         onClose={() => {
           setActiveCourseDetail(null);
           pushAppPath(tabToPath(activeTab), true);
         }}
         onToggleEnroll={handleToggleEnroll}
+        onEditCourse={(course) => {
+          setEditingCourse(course);
+          setCreateCourseOpen(true);
+        }}
+        onUpdateMeetingLink={handleUpdateCourseMeetingLink}
       />
 
       <AddJobModal
         open={addJobOpen}
         defaultCompany={profile.experience[0]?.company ?? ''}
-        onClose={() => setAddJobOpen(false)}
+        editingJob={editingJob}
+        onClose={() => {
+          setAddJobOpen(false);
+          setEditingJob(null);
+        }}
         onAddJob={handleAddJob}
+        onUpdateJob={(jobId, updates) => {
+          void handleUpdateJob(jobId, updates);
+        }}
       />
 
       <CreateCourseModal
         open={createCourseOpen}
         defaultInstructor={profile.fullName}
-        onClose={() => setCreateCourseOpen(false)}
+        editingCourse={editingCourse}
+        onClose={() => {
+          setCreateCourseOpen(false);
+          setEditingCourse(null);
+        }}
         onCreate={handleCreateCourse}
+        onUpdate={(courseId, updates) => {
+          void handleUpdateCourse(courseId, updates);
+        }}
       />
 
       <PassportVerifyModal
@@ -7063,8 +7920,15 @@ export default function App() {
               open={createCommunityOpen}
               currentUser={liveProfile}
               availablePeople={communityAvailablePeople}
-              onClose={() => setCreateCommunityOpen(false)}
+              editingCommunity={editingCommunity}
+              onClose={() => {
+                setCreateCommunityOpen(false);
+                setEditingCommunity(null);
+              }}
               onCreate={handleCreateCommunity}
+              onUpdate={(groupId, updates) => {
+                void handleUpdateCommunity(groupId, updates);
+              }}
             />
 
             <CommunityDetailModal
@@ -7143,61 +8007,6 @@ export default function App() {
         );
       })()}
 
-      {/* Search Result Post Preview Modal */}
-      {previewPostId &&
-        (() => {
-          const previewPost = posts.find((p) => p.id === previewPostId);
-          if (!previewPost) return null;
-          return (
-            <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F2937]/40 p-4"
-              onMouseDown={(e) => {
-                if (e.target === e.currentTarget) setPreviewPostId(null);
-              }}
-            >
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-label={`Post by ${previewPost.authorName}`}
-                className="relative max-h-[88vh] w-full max-w-[640px] overflow-y-auto rounded-[18px] bg-[#F6F5FA] p-4"
-                style={{boxShadow: 'var(--shadow-passport)'}}
-              >
-                <div className="mb-3 flex items-center justify-between px-1">
-                  <span className="font-display text-[14px] font-semibold text-[#4C1D95]">
-                    Post details
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewPostId(null)}
-                    aria-label="Close post details"
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#4B5563] hover:bg-[#EDE9FE] hover:text-[#4C1D95] cursor-pointer"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-                <PostCard
-                  post={previewPost}
-                  currentUserId={activeActorId}
-                  currentUserName={profile.fullName}
-                  currentUserIsOwner={isOwnerUser}
-                  currentUserIsAdmin={isAdminUser}
-                  onToggleLike={handleToggleLike}
-                  onAddComment={handleAddComment}
-                  onDeleteComment={handleDeleteComment}
-                  onToggleCommentLike={handleToggleCommentLike}
-                  onAddCommentReply={handleAddCommentReply}
-                  onDeleteCommentReply={handleDeleteCommentReply}
-                  onAuthorClick={(name) => {
-                    setPreviewPostId(null);
-                    handleOpenUserProfile(name);
-                  }}
-                  onDeletePost={handleDeletePost}
-                />
-              </div>
-            </div>
-          );
-        })()}
-
       <ConfirmDialog
         open={Boolean(pendingConfirm)}
         title={pendingConfirm?.title ?? 'Confirm delete'}
@@ -7225,10 +8034,13 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#4C1D95] px-5 py-2.5 text-[13px] font-semibold text-white"
+          className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#0F172A] px-5 py-2.5 text-[13px] font-semibold text-white whitespace-nowrap"
           style={{boxShadow: 'var(--shadow-passport)'}}
         >
-          {toast}
+          {toastTone === 'success' && (
+            <CheckCircle2 size={17} className="shrink-0 text-[#22C55E]" />
+          )}
+          <span>{toast}</span>
         </div>
       )}
     </div>

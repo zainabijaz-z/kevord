@@ -51,7 +51,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         aria-modal="true"
         aria-labelledby="kevord-confirm-title"
         aria-describedby="kevord-confirm-message"
-        className="w-full max-w-[420px] rounded-[18px] border border-[#E7E6EB] bg-white p-6"
+        className="w-full max-w-[420px] rounded-[18px] border border-[#E2E8F0] bg-white p-6"
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
         <div className="flex items-start justify-between gap-3">
@@ -60,7 +60,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] ${
                 destructive
                   ? 'bg-[#FEE2E2] text-[#DC2626]'
-                  : 'bg-[#EDE9FE] text-[#6D28D9]'
+                  : 'bg-[#F1F5F9] text-[#0F172A]'
               }`}
             >
               <AlertTriangle size={19} />
@@ -86,7 +86,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             disabled={busy}
             onClick={onCancel}
             aria-label="Close confirmation dialog"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#6B7280] hover:bg-[#F6F5FA] hover:text-[#1F2937] disabled:opacity-50 cursor-pointer"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#6B7280] hover:bg-[#F8FAFC] hover:text-[#1F2937] disabled:opacity-50 cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -97,7 +97,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             type="button"
             disabled={busy}
             onClick={onCancel}
-            className="h-[38px] rounded-[10px] border border-[#E7E6EB] bg-white px-4 text-[13px] font-semibold text-[#374151] hover:bg-[#F6F5FA] disabled:opacity-50 cursor-pointer"
+            className="h-[38px] rounded-[10px] border border-[#E2E8F0] bg-white px-4 text-[13px] font-semibold text-[#374151] hover:bg-[#F8FAFC] disabled:opacity-50 cursor-pointer"
           >
             {cancelLabel}
           </button>
@@ -108,7 +108,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             className={`h-[38px] rounded-[10px] px-5 text-[13px] font-semibold text-white transition-colors disabled:opacity-60 cursor-pointer ${
               destructive
                 ? 'bg-[#DC2626] hover:bg-[#B91C1C]'
-                : 'bg-[#6D28D9] hover:bg-[#5B21B6]'
+                : 'bg-[#0F172A] hover:bg-[#1E293B]'
             }`}
           >
             {busy ? 'Working...' : confirmLabel}

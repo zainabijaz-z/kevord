@@ -117,6 +117,46 @@ async function startServer() {
             'Manage your Kevord account privacy, notifications, and security settings.',
           noIndex: true,
         },
+        official: {
+          title: 'KEVORD Official — Updates, News & Support | Kevord',
+          description:
+            'Official platform updates, announcements, events, community guidelines, and direct support from Kevord.',
+        },
+        marketplace: {
+          title: 'Marketplace — Jobs, Freelance & Services | Kevord',
+          description:
+            'Discover verified jobs, freelance projects, and professional services on Kevord Marketplace.',
+        },
+        collaboration: {
+          title: 'Collaboration — Projects & Team Workspaces | Kevord',
+          description:
+            'Explore active collaborations, manage projects, coordinate tasks, and review team invitations on Kevord.',
+        },
+        events: {
+          title: 'Events — Live Sessions & Meetups | Kevord',
+          description:
+            'Join official workshops, community sessions, and builder meetups across Kevord.',
+        },
+        'skill-exchange': {
+          title: 'Skill Exchange — Peer Mentorship & Swaps | Kevord',
+          description:
+            'Trade expertise with verified professionals across design, engineering, cloud, and product disciplines.',
+        },
+        organizations: {
+          title: 'Organizations — Teams, Labs & Companies | Kevord',
+          description:
+            'Discover verified teams, open-source labs, and organizations building on Kevord.',
+        },
+        credentials: {
+          title: 'Credentials & Achievements | Kevord',
+          description:
+            'Manage verified certificates, skill checks, badges, challenges, and recognition milestones.',
+        },
+        saved: {
+          title: 'Saved Items | Kevord',
+          description: 'Your saved opportunities, services, events, projects, and organizations.',
+          noIndex: true,
+        },
       };
 
       const selected = metaMap[firstSeg];

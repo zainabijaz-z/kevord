@@ -37,7 +37,7 @@ export const RightSidebarContent: React.FC<RightSidebarProps> = ({
   if (!profile.id && !profile.fullName) {
     return (
       <div
-        className="flex min-h-0 flex-1 flex-col rounded-[18px] border border-[#DDD6FE] bg-[#F8F7FC] lg:h-full"
+        className="flex min-h-0 flex-1 flex-col rounded-[18px] border border-[#E2E8F0] bg-[#F8FAFC] lg:h-full"
         aria-hidden="true"
       />
     );
@@ -64,7 +64,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = (props) => {
   return (
     <aside
       aria-label="Right sidebar"
-      className="hidden lg:fixed lg:inset-y-0 lg:right-0 lg:z-30 lg:flex lg:w-[290px] xl:w-[300px] lg:flex-col overflow-hidden border-l border-[#E7E6EB] bg-white p-3.5"
+      className="hidden lg:fixed lg:inset-y-0 lg:right-0 lg:z-30 lg:flex lg:w-[290px] xl:w-[300px] lg:flex-col overflow-hidden border-l border-[#E2E8F0] bg-white p-3.5"
     >
       <RightSidebarContent {...props} />
     </aside>

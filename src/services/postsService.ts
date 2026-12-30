@@ -52,6 +52,38 @@ export async function togglePostLike(
   );
 }
 
+export async function updateFeedPost(
+  postId: string,
+  updates: {tag: FeedPost['tag']; body: string}
+): Promise<{id: string; tag: FeedPost['tag']; body: string; isAnswerCount: boolean}> {
+  const res = await apiRequest<{
+    post: {id: string; tag: FeedPost['tag']; body: string; isAnswerCount: boolean};
+  }>(`/api/posts/${encodeURIComponent(postId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(updates),
+  });
+  return res.post;
+}
+
+export async function togglePostRepost(
+  postId: string
+): Promise<{sharedByMe: boolean; shares: number}> {
+  return apiRequest<{sharedByMe: boolean; shares: number}>(
+    `/api/posts/${encodeURIComponent(postId)}/repost`,
+    {method: 'POST'}
+  );
+}
+
+export async function reportFeedPost(
+  postId: string,
+  payload: {reason: string; details: string}
+): Promise<void> {
+  await apiRequest(`/api/posts/${encodeURIComponent(postId)}/report`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function addPostComment(
   postId: string,
   text: string

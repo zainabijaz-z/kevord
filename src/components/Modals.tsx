@@ -41,6 +41,7 @@ import {
 import {INITIAL_PROFILE} from '../data/mockData';
 import {uploadMediaFile} from '../services/storageService';
 import {ImageCropModal} from './ImageCropModal';
+import {ImageLightbox} from './ImageLightbox';
 import type {
   CertificateItem,
   CommunityCategory,
@@ -186,18 +187,18 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Create a new post"
-        className="w-full max-w-lg rounded-[16px] border border-[#E7E6EB] bg-white p-6"
+        className="w-full max-w-lg rounded-[16px] border border-[#E2E8F0] bg-white p-6"
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-[18px] font-semibold text-[#4C1D95]">
+          <h2 className="font-display text-[18px] font-semibold text-[#0F172A]">
             Create post
           </h2>
           <button
             type="button"
             onClick={handleClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -220,7 +221,7 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
                 id="new-post-category"
                 value={tag}
                 onChange={(e) => setTag(e.target.value as FeedPost['tag'])}
-                className="h-[40px] w-full appearance-none rounded-[12px] border border-[#E7E6EB] bg-white pr-9 pl-3.5 text-[14px] font-medium text-[#1F2937] focus:border-[#6D28D9] focus:outline-none cursor-pointer"
+                className="h-[40px] w-full appearance-none rounded-[12px] border border-[#E2E8F0] bg-white pr-9 pl-3.5 text-[14px] font-medium text-[#1F2937] focus:border-[#0F172A] focus:outline-none cursor-pointer"
               >
                 {POST_TAGS.map((t) => (
                   <option key={t} value={t}>
@@ -248,7 +249,7 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="Share a tip, guide, question, or milestone with the Kevord community..."
-              className="mt-1.5 w-full rounded-[12px] border border-[#E7E6EB] bg-white p-3 text-[14px] text-[#1F2937] placeholder:text-[#757575] focus:border-[#6D28D9] focus:outline-none"
+              className="mt-1.5 w-full rounded-[12px] border border-[#E2E8F0] bg-white p-3 text-[14px] text-[#1F2937] placeholder:text-[#757575] focus:border-[#0F172A] focus:outline-none"
             />
           </div>
 
@@ -257,9 +258,9 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
               Media (optional)
             </label>
             <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
-              <label className="inline-flex h-[38px] items-center gap-2 rounded-[10px] border border-[#DDD6FE] bg-[#F8F7FC] px-3.5 text-[13px] font-semibold text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] cursor-pointer">
-                <ImagePlus size={16} className="text-[#6D28D9]" />
-                <Video size={16} className="text-[#6D28D9]" />
+              <label className="inline-flex h-[38px] items-center gap-2 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-[13px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer">
+                <ImagePlus size={16} className="text-[#0F172A]" />
+                <Video size={16} className="text-[#0F172A]" />
                 <span>
                   {uploadingMedia
                     ? 'Uploading media...'
@@ -278,7 +279,7 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setMedia(undefined)}
-                  className="inline-flex h-[34px] items-center gap-1 rounded-[10px] border border-[#E7E6EB] px-3 text-[12px] font-semibold text-[#4B5563] hover:bg-[#FEE2E2] hover:text-[#DC2626] cursor-pointer"
+                  className="inline-flex h-[34px] items-center gap-1 rounded-[10px] border border-[#E2E8F0] px-3 text-[12px] font-semibold text-[#4B5563] hover:bg-[#FEE2E2] hover:text-[#DC2626] cursor-pointer"
                 >
                   <Trash2 size={13} />
                   <span>Remove</span>
@@ -293,7 +294,7 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
             )}
 
             {media && (
-              <div className="mt-2.5 w-fit max-w-[240px] overflow-hidden rounded-[10px] border border-[#E7E6EB] bg-[#F6F5FA]">
+              <div className="mt-2.5 w-fit max-w-[240px] overflow-hidden rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC]">
                 {media.type === 'image' ? (
                   <img
                     src={media.url}
@@ -312,10 +313,10 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
           </div>
 
           {/* Schedule Post Toggle */}
-          <div className="rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-3">
+          <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[13px] font-semibold text-[#1F2937]">
-                <Clock size={15} className="text-[#6D28D9]" />
+                <Clock size={15} className="text-[#0F172A]" />
                 <span>Schedule for later</span>
               </div>
               <button
@@ -335,7 +336,7 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
                   });
                 }}
                 className={`relative h-[22px] w-[40px] rounded-full transition-colors cursor-pointer ${
-                  isScheduled ? 'bg-[#6D28D9]' : 'bg-[#D1D5DB]'
+                  isScheduled ? 'bg-[#0F172A]' : 'bg-[#D1D5DB]'
                 }`}
               >
                 <span
@@ -363,7 +364,7 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
                     setScheduleValue(e.target.value);
                     setScheduleError('');
                   }}
-                  className="h-[38px] w-full rounded-[10px] border border-[#DDD6FE] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                  className="h-[38px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                 />
                 {scheduleError && (
                   <p className="text-[11.5px] font-medium text-[#DC2626]">
@@ -378,14 +379,14 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
             <button
               type="button"
               onClick={handleClose}
-              className="h-[38px] rounded-[10px] border border-[#6D28D9] bg-white px-[18px] text-[13px] font-semibold text-[#6D28D9] hover:bg-[#EDE9FE] cursor-pointer"
+              className="h-[38px] rounded-[10px] border border-[#0F172A] bg-white px-[18px] text-[13px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={uploadingMedia || (!body.trim() && !media)}
-              className="inline-flex h-[38px] items-center gap-1.5 rounded-[10px] bg-[#6D28D9] px-[18px] text-[13px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+              className="inline-flex h-[38px] items-center gap-1.5 rounded-[10px] bg-[#0F172A] px-[18px] text-[13px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
             >
               {isScheduled && <Clock size={14} />}
               <span>
@@ -715,19 +716,19 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Edit profile"
-        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-[18px] border border-[#E7E6EB] bg-white"
+        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-white"
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-[#E7E6EB] px-6 py-4">
-          <h2 className="font-display text-[18px] font-semibold text-[#4C1D95]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4">
+          <h2 className="font-display text-[18px] font-semibold text-[#0F172A]">
             Edit profile
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -743,7 +744,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
             {/* Left-side navigation */}
             <nav
               aria-label="Edit profile sections"
-              className="flex shrink-0 gap-1 overflow-x-auto border-b border-[#E7E6EB] bg-[#F8F7FC] p-3 sm:w-[192px] sm:flex-col sm:border-r sm:border-b-0"
+              className="flex shrink-0 gap-1 overflow-x-auto border-b border-[#E2E8F0] bg-[#F8FAFC] p-3 sm:w-[192px] sm:flex-col sm:border-r sm:border-b-0"
             >
               {EDIT_PROFILE_SECTIONS.map((section) => {
                 const Icon = section.icon;
@@ -755,13 +756,13 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                     onClick={() => setActiveSection(section.id)}
                     className={`flex h-[38px] shrink-0 items-center gap-2.5 rounded-[10px] px-3 text-[13px] transition-colors cursor-pointer whitespace-nowrap ${
                       isActive
-                        ? 'bg-[#EDE9FE] font-semibold text-[#4C1D95]'
+                        ? 'bg-[#F1F5F9] font-semibold text-[#0F172A]'
                         : 'font-medium text-[#4B5563] hover:bg-white hover:text-[#1F2937]'
                     }`}
                   >
                     <Icon
                       size={16}
-                      className={isActive ? 'text-[#4C1D95]' : 'text-[#6B7280]'}
+                      className={isActive ? 'text-[#0F172A]' : 'text-[#6B7280]'}
                     />
                     <span>{section.label}</span>
                   </button>
@@ -774,8 +775,8 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               {activeSection === 'basic' && (
                 <div className="space-y-4">
                   {/* Profile Picture & Banner Uploader */}
-                  <div className="rounded-[14px] border border-[#E7E6EB] bg-[#F8F7FC]">
-                    <div className="relative h-[78px] w-full overflow-hidden rounded-t-[13px] border-b border-[#DDD6FE] bg-[#EDE9FE]">
+                  <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC]">
+                    <div className="relative h-[78px] w-full overflow-hidden rounded-t-[13px] border-b border-[#E2E8F0] bg-[#F1F5F9]">
                       {bannerUrl ? (
                         <img
                           src={bannerUrl}
@@ -792,12 +793,12 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                         >
                           <path
                             d="M0 30 Q100 10 200 30 T400 30"
-                            stroke="#C4B5FD"
+                            stroke="#CBD5E1"
                             strokeWidth="1.2"
                           />
                           <path
                             d="M0 50 Q100 30 200 50 T400 50"
-                            stroke="#DDD6FE"
+                            stroke="#E2E8F0"
                             strokeWidth="1"
                           />
                         </svg>
@@ -806,7 +807,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
 
                     <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                       <div className="relative -mt-9 inline-flex shrink-0">
-                        <div className="flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full border-[3px] border-[#F8F7FC] bg-[#C4B5FD] font-display text-[17px] font-semibold text-[#4C1D95]">
+                        <div className="flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full border-[3px] border-[#F8FAFC] bg-[#CBD5E1] font-display text-[17px] font-semibold text-[#0F172A]">
                           {avatarUrl ? (
                             <img
                               src={avatarUrl}
@@ -820,12 +821,12 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                         <span
                           title={badgeMeta.meaning}
                           aria-label={badgeMeta.meaning}
-                          className={`absolute -right-0.5 -bottom-0.5 h-[18px] w-[18px] rounded-full border-[3px] border-[#F8F7FC] ${badgeMeta.dotClass}`}
+                          className={`absolute -right-0.5 -bottom-0.5 h-[18px] w-[18px] rounded-full border-[3px] border-[#F8FAFC] ${badgeMeta.dotClass}`}
                         />
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        <label className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#DDD6FE] bg-white px-2.5 text-[12px] font-semibold text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] cursor-pointer">
+                        <label className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#E2E8F0] bg-white px-2.5 text-[12px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer">
                           <ImagePlus size={13} />
                           <span>
                             {uploadingTarget === 'avatar'
@@ -840,7 +841,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                           />
                         </label>
 
-                        <label className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#DDD6FE] bg-white px-2.5 text-[12px] font-semibold text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] cursor-pointer">
+                        <label className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#E2E8F0] bg-white px-2.5 text-[12px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer">
                           <ImagePlus size={13} />
                           <span>
                             {uploadingTarget === 'banner'
@@ -864,8 +865,8 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                             aria-label="Profile status"
                             className={`inline-flex h-[32px] items-center gap-2 rounded-[9px] border px-2.5 text-[12px] font-semibold transition-colors cursor-pointer ${
                               badgeMenuOpen
-                                ? 'border-[#6D28D9] bg-[#EDE9FE] text-[#4C1D95]'
-                                : 'border-[#DDD6FE] bg-white text-[#4C1D95] hover:bg-[#EDE9FE]'
+                                ? 'border-[#0F172A] bg-[#F1F5F9] text-[#0F172A]'
+                                : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F1F5F9]'
                             }`}
                           >
                             <span
@@ -875,7 +876,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                             <span>Status: {PROFILE_BADGE_META[badge].label}</span>
                             <ChevronDown
                               size={13}
-                              className={`text-[#6D28D9] transition-transform duration-150 ${
+                              className={`text-[#0F172A] transition-transform duration-150 ${
                                 badgeMenuOpen ? 'rotate-180' : ''
                               }`}
                             />
@@ -885,7 +886,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                             <div
                               role="listbox"
                               aria-label="Select profile status"
-                              className="absolute right-0 z-40 mt-2 w-[228px] rounded-[14px] border border-[#E7E6EB] bg-white p-1.5"
+                              className="absolute right-0 z-40 mt-2 w-[228px] rounded-[14px] border border-[#E2E8F0] bg-white p-1.5"
                               style={{boxShadow: 'var(--shadow-passport)'}}
                             >
                               {PROFILE_BADGE_OPTIONS.map((optionKey) => {
@@ -909,8 +910,8 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                                       locked
                                         ? 'cursor-not-allowed opacity-55 text-[#6B7280]'
                                         : selected
-                                          ? 'bg-[#EDE9FE] text-[#4C1D95] cursor-pointer'
-                                          : 'text-[#1F2937] hover:bg-[#F6F5FA] cursor-pointer'
+                                          ? 'bg-[#F1F5F9] text-[#0F172A] cursor-pointer'
+                                          : 'text-[#1F2937] hover:bg-[#F8FAFC] cursor-pointer'
                                     }`}
                                   >
                                     <span className="flex min-w-0 items-center gap-2.5">
@@ -938,7 +939,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                                       selected && (
                                         <Check
                                           size={14}
-                                          className="shrink-0 text-[#6D28D9]"
+                                          className="shrink-0 text-[#0F172A]"
                                         />
                                       )
                                     )}
@@ -953,7 +954,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                                     onClose();
                                     onGoToBilling();
                                   }}
-                                  className="mt-1 flex w-full items-center justify-center rounded-[9px] bg-[#EDE9FE] px-2.5 py-1.5 text-[11px] font-semibold text-[#4C1D95] hover:bg-[#DDD6FE] cursor-pointer"
+                                  className="mt-1 flex w-full items-center justify-center rounded-[9px] bg-[#F1F5F9] px-2.5 py-1.5 text-[11px] font-semibold text-[#0F172A] hover:bg-[#E2E8F0] cursor-pointer"
                                 >
                                   Buy E-Passport in Finance
                                 </button>
@@ -973,7 +974,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[14px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                      className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[14px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                     />
                   </div>
 
@@ -986,7 +987,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                       value={headline}
                       onChange={(e) => setHeadline(e.target.value)}
                       placeholder="e.g. Frontend Systems Engineer (optional)"
-                      className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[14px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                      className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[14px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                     />
                   </div>
 
@@ -998,7 +999,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                       type="text"
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[14px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                      className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[14px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                     />
                   </div>
 
@@ -1010,7 +1011,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                       rows={3}
                       value={about}
                       onChange={(e) => setAbout(e.target.value)}
-                      className="mt-1 w-full rounded-[12px] border border-[#E7E6EB] p-3 text-[14px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                      className="mt-1 w-full rounded-[12px] border border-[#E2E8F0] p-3 text-[14px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                     />
                   </div>
 
@@ -1019,7 +1020,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
 
               {activeSection === 'skills' && (
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-end gap-2 rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-3">
+                  <div className="flex flex-wrap items-end gap-2 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                     <div className="min-w-[160px] flex-1">
                       <label className="block text-[11px] font-semibold text-[#4B5563]">
                         Add skill
@@ -1029,7 +1030,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                         value={newSkillName}
                         onChange={(e) => setNewSkillName(e.target.value)}
                         placeholder="e.g. Kubernetes"
-                        className="mt-1 h-[36px] w-full rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                        className="mt-1 h-[36px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                       />
                     </div>
                     <div className="w-[82px]">
@@ -1042,13 +1043,13 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                         max={100}
                         value={newSkillScore}
                         onChange={(e) => setNewSkillScore(e.target.value)}
-                        className="mt-1 h-[36px] w-full rounded-[10px] border border-[#E7E6EB] bg-white px-2.5 text-[13px] text-[#1F2937] tabular-nums focus:border-[#6D28D9] focus:outline-none"
+                        className="mt-1 h-[36px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-2.5 text-[13px] text-[#1F2937] tabular-nums focus:border-[#0F172A] focus:outline-none"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={handleAddSkill}
-                      className="inline-flex h-[36px] items-center gap-1 rounded-[10px] bg-[#6D28D9] px-3.5 text-[12px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                      className="inline-flex h-[36px] items-center gap-1 rounded-[10px] bg-[#0F172A] px-3.5 text-[12px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
                     >
                       <Plus size={14} />
                       <span>Add</span>
@@ -1059,7 +1060,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                     {skills.map((skill, idx) => (
                       <div
                         key={`${idx}-${skill.name}`}
-                        className="flex items-center gap-2 rounded-[12px] border border-[#E7E6EB] bg-white p-2.5"
+                        className="flex items-center gap-2 rounded-[12px] border border-[#E2E8F0] bg-white p-2.5"
                       >
                         <input
                           type="text"
@@ -1071,7 +1072,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                               )
                             )
                           }
-                          className="h-[34px] min-w-0 flex-1 rounded-[8px] border border-[#E7E6EB] px-2.5 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                          className="h-[34px] min-w-0 flex-1 rounded-[8px] border border-[#E2E8F0] px-2.5 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                         />
                         <input
                           type="number"
@@ -1087,7 +1088,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                               )
                             )
                           }
-                          className="h-[34px] w-[70px] rounded-[8px] border border-[#E7E6EB] px-2 text-[13px] text-[#1F2937] tabular-nums focus:border-[#6D28D9] focus:outline-none"
+                          className="h-[34px] w-[70px] rounded-[8px] border border-[#E2E8F0] px-2 text-[13px] text-[#1F2937] tabular-nums focus:border-[#0F172A] focus:outline-none"
                         />
                         <button
                           type="button"
@@ -1114,7 +1115,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                     <button
                       type="button"
                       onClick={handleAddExperience}
-                      className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] bg-[#EDE9FE] px-3 text-[12px] font-semibold text-[#4C1D95] hover:bg-[#DDD6FE] cursor-pointer"
+                      className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] bg-[#F1F5F9] px-3 text-[12px] font-semibold text-[#0F172A] hover:bg-[#E2E8F0] cursor-pointer"
                     >
                       <Plus size={14} />
                       <span>Add experience</span>
@@ -1124,10 +1125,10 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   {experience.map((exp, idx) => (
                     <div
                       key={exp.id}
-                      className="space-y-2.5 rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-3.5"
+                      className="space-y-2.5 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-[#4C1D95]">
+                        <span className="text-[11px] font-semibold text-[#0F172A]">
                           Role #{idx + 1}
                         </span>
                         <button
@@ -1157,7 +1158,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                               )
                             )
                           }
-                          className="h-[36px] rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                          className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                         />
                         <input
                           type="text"
@@ -1172,7 +1173,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                               )
                             )
                           }
-                          className="h-[36px] rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                          className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                         />
                       </div>
                       <input
@@ -1188,7 +1189,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                             )
                           )
                         }
-                        className="h-[36px] w-full rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                        className="h-[36px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                       />
                     </div>
                   ))}
@@ -1204,7 +1205,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                     <button
                       type="button"
                       onClick={handleAddCertificate}
-                      className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] bg-[#EDE9FE] px-3 text-[12px] font-semibold text-[#4C1D95] hover:bg-[#DDD6FE] cursor-pointer"
+                      className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] bg-[#F1F5F9] px-3 text-[12px] font-semibold text-[#0F172A] hover:bg-[#E2E8F0] cursor-pointer"
                     >
                       <Plus size={14} />
                       <span>Add certificate</span>
@@ -1214,10 +1215,10 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   {certificates.map((cert, idx) => (
                     <div
                       key={cert.id}
-                      className="space-y-2.5 rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-3.5"
+                      className="space-y-2.5 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-[#4C1D95]">
+                        <span className="text-[11px] font-semibold text-[#0F172A]">
                           Certificate #{idx + 1}
                         </span>
                         <button
@@ -1246,7 +1247,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                             )
                           )
                         }
-                        className="h-[36px] w-full rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                        className="h-[36px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                       />
                       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         <input
@@ -1262,7 +1263,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                               )
                             )
                           }
-                          className="h-[36px] rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                          className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                         />
                         <input
                           type="text"
@@ -1277,7 +1278,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                               )
                             )
                           }
-                          className="h-[36px] rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                          className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                         />
                       </div>
                       <label className="inline-flex items-center gap-2 text-[12px] font-medium text-[#1F2937] cursor-pointer">
@@ -1293,7 +1294,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                               )
                             )
                           }
-                          className="h-4 w-4 accent-[#6D28D9]"
+                          className="h-4 w-4 accent-[#0F172A]"
                         />
                         <span>Verified credential</span>
                       </label>
@@ -1311,7 +1312,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                     <button
                       type="button"
                       onClick={handleAddProject}
-                      className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] bg-[#EDE9FE] px-3 text-[12px] font-semibold text-[#4C1D95] hover:bg-[#DDD6FE] cursor-pointer"
+                      className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] bg-[#F1F5F9] px-3 text-[12px] font-semibold text-[#0F172A] hover:bg-[#E2E8F0] cursor-pointer"
                     >
                       <Plus size={14} />
                       <span>Add project</span>
@@ -1321,10 +1322,10 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   {projects.map((project, idx) => (
                     <div
                       key={project.id}
-                      className="space-y-2.5 rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-3.5"
+                      className="space-y-2.5 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-[#4C1D95]">
+                        <span className="text-[11px] font-semibold text-[#0F172A]">
                           Project #{idx + 1}
                         </span>
                         <button
@@ -1354,7 +1355,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                               )
                             )
                           }
-                          className="h-[36px] rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                          className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                         />
                         <input
                           type="text"
@@ -1369,7 +1370,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                               )
                             )
                           }
-                          className="h-[36px] rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] tabular-nums focus:border-[#6D28D9] focus:outline-none"
+                          className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] tabular-nums focus:border-[#0F172A] focus:outline-none"
                         />
                       </div>
                       <textarea
@@ -1385,7 +1386,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                             )
                           )
                         }
-                        className="w-full rounded-[10px] border border-[#E7E6EB] bg-white p-2.5 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                        className="w-full rounded-[10px] border border-[#E2E8F0] bg-white p-2.5 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                       />
                       <input
                         type="text"
@@ -1400,7 +1401,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                             )
                           )
                         }
-                        className="h-[36px] w-full rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                        className="h-[36px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                       />
                     </div>
                   ))}
@@ -1410,7 +1411,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
           </div>
 
           {/* Modal Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E7E6EB] bg-white px-6 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E2E8F0] bg-white px-6 py-3.5">
             {saveError ? (
               <p className="text-[12px] font-medium text-[#DC2626]">
                 {saveError}
@@ -1422,14 +1423,14 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-[38px] rounded-[10px] border border-[#6D28D9] bg-white px-[18px] text-[13px] font-semibold text-[#6D28D9] hover:bg-[#EDE9FE] cursor-pointer"
+                className="h-[38px] rounded-[10px] border border-[#0F172A] bg-white px-[18px] text-[13px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving || uploadingTarget !== null}
-                className="h-[38px] rounded-[10px] bg-[#6D28D9] px-[18px] text-[13px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+                className="h-[38px] rounded-[10px] bg-[#0F172A] px-[18px] text-[13px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
               >
                 {saving ? 'Saving...' : 'Save changes'}
               </button>
@@ -1575,11 +1576,11 @@ export const BillingActionModal: React.FC<BillingActionModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[16px] border border-[#E7E6EB] bg-white p-6"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[16px] border border-[#E2E8F0] bg-white p-6"
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-[18px] font-semibold text-[#4C1D95]">
+          <h2 className="font-display text-[18px] font-semibold text-[#0F172A]">
             {mode === 'deposit'
               ? 'Deposit Funds'
               : mode === 'passport_qr'
@@ -1590,7 +1591,7 @@ export const BillingActionModal: React.FC<BillingActionModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -1610,7 +1611,7 @@ export const BillingActionModal: React.FC<BillingActionModalProps> = ({
           </p>
 
           {isWithdraw && (
-            <div className="grid grid-cols-3 gap-2 rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-3 text-[11px]">
+            <div className="grid grid-cols-3 gap-2 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[11px]">
               <div>
                 <span className="block text-[#6B7280]">Available</span>
                 <span className="font-semibold text-[#166534] tabular-nums">
@@ -1625,7 +1626,7 @@ export const BillingActionModal: React.FC<BillingActionModalProps> = ({
               </div>
               <div>
                 <span className="block text-[#6B7280]">Total earned</span>
-                <span className="font-semibold text-[#4C1D95] tabular-nums">
+                <span className="font-semibold text-[#0F172A] tabular-nums">
                   PKR {Math.round(totalEarnings).toLocaleString()}
                 </span>
               </div>
@@ -1645,7 +1646,7 @@ export const BillingActionModal: React.FC<BillingActionModalProps> = ({
                       setAmount(String(Math.floor(availableBalance)));
                       setError('');
                     }}
-                    className="text-[11px] font-semibold text-[#6D28D9] hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-[#0F172A] hover:underline cursor-pointer"
                   >
                     Use max (PKR {Math.floor(availableBalance).toLocaleString()})
                   </button>
@@ -1662,7 +1663,7 @@ export const BillingActionModal: React.FC<BillingActionModalProps> = ({
                   setError('');
                 }}
                 placeholder="Enter amount in PKR"
-                className="mt-1 h-[40px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[14px] text-[#1F2937] tabular-nums focus:border-[#6D28D9] focus:outline-none"
+                className="mt-1 h-[40px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[14px] text-[#1F2937] tabular-nums focus:border-[#0F172A] focus:outline-none"
               />
             </div>
           )}
@@ -1684,7 +1685,7 @@ export const BillingActionModal: React.FC<BillingActionModalProps> = ({
                   setAccountNumber(e.target.value);
                   setError('');
                 }}
-                className="mt-1 h-[40px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                className="mt-1 h-[40px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
               />
             </div>
 
@@ -1698,7 +1699,7 @@ export const BillingActionModal: React.FC<BillingActionModalProps> = ({
                   placeholder="Account holder name"
                   value={accountTitle}
                   onChange={(e) => setAccountTitle(e.target.value)}
-                  className="mt-1 h-[40px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                  className="mt-1 h-[40px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                 />
               </div>
             ) : (
@@ -1716,7 +1717,7 @@ export const BillingActionModal: React.FC<BillingActionModalProps> = ({
                     setReferenceNote(e.target.value);
                     setError('');
                   }}
-                  className="mt-1 h-[40px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                  className="mt-1 h-[40px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                 />
               </div>
             )}
@@ -1729,14 +1730,14 @@ export const BillingActionModal: React.FC<BillingActionModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="h-[38px] rounded-[10px] border border-[#6D28D9] bg-white px-[18px] text-[13px] font-semibold text-[#6D28D9] hover:bg-[#EDE9FE] cursor-pointer"
+              className="h-[38px] rounded-[10px] border border-[#0F172A] bg-white px-[18px] text-[13px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || (isWithdraw && availableBalance < 1)}
-              className="h-[38px] rounded-[10px] bg-[#6D28D9] px-[18px] text-[13px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+              className="h-[38px] rounded-[10px] bg-[#0F172A] px-[18px] text-[13px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
             >
               {submitting
                 ? 'Processing...'
@@ -1855,18 +1856,18 @@ export const JobApplyModal: React.FC<JobApplyModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-lg rounded-[16px] border border-[#E7E6EB] bg-white p-6"
+        className="w-full max-w-lg rounded-[16px] border border-[#E2E8F0] bg-white p-6"
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-[18px] font-semibold text-[#4C1D95]">
+          <h2 className="font-display text-[18px] font-semibold text-[#0F172A]">
             Apply for {job.title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -1882,9 +1883,9 @@ export const JobApplyModal: React.FC<JobApplyModalProps> = ({
             Attach CV (PDF, DOC, DOCX, or image · max 5 MB)
           </label>
           {cvUrl && cvName ? (
-            <div className="mt-1.5 flex items-center justify-between gap-3 rounded-[12px] border border-[#DDD6FE] bg-[#F5F3FF] px-3.5 py-2.5">
+            <div className="mt-1.5 flex items-center justify-between gap-3 rounded-[12px] border border-[#E2E8F0] bg-[#F5F3FF] px-3.5 py-2.5">
               <div className="flex min-w-0 items-center gap-2.5">
-                <FileText size={16} className="shrink-0 text-[#6D28D9]" />
+                <FileText size={16} className="shrink-0 text-[#0F172A]" />
                 <span className="truncate text-[13px] font-medium text-[#1F2937]">
                   {cvName}
                 </span>
@@ -1903,8 +1904,8 @@ export const JobApplyModal: React.FC<JobApplyModalProps> = ({
               </button>
             </div>
           ) : (
-            <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-dashed border-[#C4B5FD] bg-[#F8F7FC] px-4 py-3 text-[13px] font-semibold text-[#4C1D95] transition-colors hover:border-[#6D28D9] hover:bg-[#EDE9FE]">
-              <Upload size={15} className="text-[#6D28D9]" />
+            <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 text-[13px] font-semibold text-[#0F172A] transition-colors hover:border-[#0F172A] hover:bg-[#F1F5F9]">
+              <Upload size={15} className="text-[#0F172A]" />
               <span>{uploadingCv ? 'Uploading CV...' : 'Upload your CV'}</span>
               <input
                 type="file"
@@ -1930,7 +1931,7 @@ export const JobApplyModal: React.FC<JobApplyModalProps> = ({
             rows={4}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="mt-1.5 w-full rounded-[12px] border border-[#E7E6EB] p-3 text-[14px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+            className="mt-1.5 w-full rounded-[12px] border border-[#E2E8F0] p-3 text-[14px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
           />
         </div>
 
@@ -1938,7 +1939,7 @@ export const JobApplyModal: React.FC<JobApplyModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="h-[38px] rounded-[10px] border border-[#6D28D9] bg-white px-[18px] text-[13px] font-semibold text-[#6D28D9] hover:bg-[#EDE9FE] cursor-pointer"
+            className="h-[38px] rounded-[10px] border border-[#0F172A] bg-white px-[18px] text-[13px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
           >
             Cancel
           </button>
@@ -1953,7 +1954,7 @@ export const JobApplyModal: React.FC<JobApplyModalProps> = ({
               });
               onClose();
             }}
-            className="h-[38px] rounded-[10px] bg-[#6D28D9] px-[18px] text-[13px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+            className="h-[38px] rounded-[10px] bg-[#0F172A] px-[18px] text-[13px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
           >
             Submit application
           </button>
@@ -2039,12 +2040,12 @@ export const JobApplicantsModal: React.FC<JobApplicantsModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={`Applicants for ${job.title}`}
-        className="flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-[18px] border border-[#E7E6EB] bg-white"
+        className="flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-white"
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#E7E6EB] px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] px-6 py-4">
           <div className="min-w-0">
-            <h2 className="truncate font-display text-[18px] font-semibold text-[#4C1D95]">
+            <h2 className="truncate font-display text-[18px] font-semibold text-[#0F172A]">
               Applicants · {job.title}
             </h2>
             <p className="mt-0.5 text-[12px] text-[#6B7280]">
@@ -2055,7 +2056,7 @@ export const JobApplicantsModal: React.FC<JobApplicantsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close applicants modal"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -2067,8 +2068,8 @@ export const JobApplicantsModal: React.FC<JobApplicantsModalProps> = ({
               Loading applicants...
             </div>
           ) : applications.length === 0 ? (
-            <div className="rounded-[14px] border border-dashed border-[#DDD6FE] bg-[#F8F7FC] py-12 text-center">
-              <Users size={26} className="mx-auto text-[#8B5CF6]" />
+            <div className="rounded-[14px] border border-dashed border-[#E2E8F0] bg-[#F8FAFC] py-12 text-center">
+              <Users size={26} className="mx-auto text-[#334155]" />
               <p className="mt-2 font-display text-[14px] font-semibold text-[#1F2937]">
                 No applicants yet
               </p>
@@ -2084,7 +2085,7 @@ export const JobApplicantsModal: React.FC<JobApplicantsModalProps> = ({
               return (
                 <div
                   key={app.id}
-                  className="rounded-[14px] border border-[#E7E6EB] bg-white p-4 transition-colors hover:border-[#C4B5FD]"
+                  className="rounded-[14px] border border-[#E2E8F0] bg-white p-4 transition-colors hover:border-[#CBD5E1]"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
@@ -2094,7 +2095,7 @@ export const JobApplicantsModal: React.FC<JobApplicantsModalProps> = ({
                           onClose();
                           onOpenProfile(app.applicantId);
                         }}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#C4B5FD] text-[13px] font-semibold text-[#4C1D95] cursor-pointer"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#CBD5E1] text-[13px] font-semibold text-[#0F172A] cursor-pointer"
                         title={`Open ${app.applicantName}'s profile`}
                       >
                         {app.applicantAvatarUrl ? (
@@ -2115,7 +2116,7 @@ export const JobApplicantsModal: React.FC<JobApplicantsModalProps> = ({
                               onClose();
                               onOpenProfile(app.applicantId);
                             }}
-                            className="truncate text-left font-display text-[15px] font-semibold text-[#1F2937] underline-offset-2 hover:text-[#6D28D9] hover:underline cursor-pointer"
+                            className="truncate text-left font-display text-[15px] font-semibold text-[#1F2937] underline-offset-2 hover:text-[#0F172A] hover:underline cursor-pointer"
                           >
                             {app.applicantName}
                           </button>
@@ -2125,7 +2126,7 @@ export const JobApplicantsModal: React.FC<JobApplicantsModalProps> = ({
                                 ? 'bg-[#DCFCE7] text-[#15803D]'
                                 : isRejected
                                   ? 'bg-[#FEE2E2] text-[#B91C1C]'
-                                  : 'bg-[#EDE9FE] text-[#4C1D95]'
+                                  : 'bg-[#F1F5F9] text-[#0F172A]'
                             }`}
                           >
                             {isHired
@@ -2136,7 +2137,7 @@ export const JobApplicantsModal: React.FC<JobApplicantsModalProps> = ({
                           </span>
                         </div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-[#6B7280]">
-                          <span className="font-mono font-medium text-[#4C1D95]">
+                          <span className="font-mono font-medium text-[#0F172A]">
                             ID: {app.applicantCode}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -2153,7 +2154,7 @@ export const JobApplicantsModal: React.FC<JobApplicantsModalProps> = ({
                         className={`inline-flex h-[34px] items-center gap-1.5 rounded-[9px] px-3 text-[12px] font-semibold transition-colors cursor-pointer disabled:opacity-60 ${
                           isHired
                             ? 'border border-[#16A34A] bg-[#DCFCE7] text-[#15803D] cursor-default'
-                            : 'bg-[#6D28D9] text-white hover:bg-[#5B21B6]'
+                            : 'bg-[#0F172A] text-white hover:bg-[#1E293B]'
                         }`}
                       >
                         <UserCheck size={14} />
@@ -2178,7 +2179,7 @@ export const JobApplicantsModal: React.FC<JobApplicantsModalProps> = ({
                   </div>
 
                   {app.coverNote && (
-                    <p className="mt-3 rounded-[10px] bg-[#F8F7FC] px-3 py-2 text-[12.5px] leading-relaxed text-[#374151]">
+                    <p className="mt-3 rounded-[10px] bg-[#F8FAFC] px-3 py-2 text-[12.5px] leading-relaxed text-[#374151]">
                       {app.coverNote}
                     </p>
                   )}
@@ -2188,9 +2189,9 @@ export const JobApplicantsModal: React.FC<JobApplicantsModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleOpenCv(app.cvUrl!, app.cvName)}
-                        className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#DDD6FE] bg-[#F5F3FF] px-3 text-[12px] font-semibold text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] cursor-pointer"
+                        className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#E2E8F0] bg-[#F5F3FF] px-3 text-[12px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
                       >
-                        <Download size={13} className="text-[#6D28D9]" />
+                        <Download size={13} className="text-[#0F172A]" />
                         <span className="max-w-[260px] truncate">
                           {app.cvName || 'View / Download CV'}
                         </span>
@@ -2208,11 +2209,11 @@ export const JobApplicantsModal: React.FC<JobApplicantsModalProps> = ({
           )}
         </div>
 
-        <div className="flex justify-end border-t border-[#E7E6EB] bg-white px-6 py-3.5">
+        <div className="flex justify-end border-t border-[#E2E8F0] bg-white px-6 py-3.5">
           <button
             type="button"
             onClick={onClose}
-            className="h-[36px] rounded-[10px] border border-[#6D28D9] bg-white px-5 text-[13px] font-semibold text-[#6D28D9] hover:bg-[#EDE9FE] cursor-pointer"
+            className="h-[36px] rounded-[10px] border border-[#0F172A] bg-white px-5 text-[13px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
           >
             Close
           </button>
@@ -2267,18 +2268,18 @@ export const PassportVerifyModal: React.FC<PassportVerifyModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-md rounded-[16px] border border-[#E7E6EB] bg-white p-6"
+        className="w-full max-w-md rounded-[16px] border border-[#E2E8F0] bg-white p-6"
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-[18px] font-semibold text-[#4C1D95]">
+          <h2 className="font-display text-[18px] font-semibold text-[#0F172A]">
             E-Passport verification link
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -2307,14 +2308,14 @@ export const PassportVerifyModal: React.FC<PassportVerifyModalProps> = ({
               </span>
             </p>
 
-            <div className="mt-4 flex items-center gap-2 rounded-[12px] border border-[#E7E6EB] bg-[#F6F5FA] p-2.5">
+            <div className="mt-4 flex items-center gap-2 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
               <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-[#1F2937]">
                 {verifyUrl}
               </span>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex h-[32px] shrink-0 items-center gap-1.5 rounded-[8px] bg-[#6D28D9] px-3 text-[12px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                className="inline-flex h-[32px] shrink-0 items-center gap-1.5 rounded-[8px] bg-[#0F172A] px-3 text-[12px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
               >
                 {copied ? <Check size={13} /> : <Copy size={13} />}
                 <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -2329,7 +2330,7 @@ export const PassportVerifyModal: React.FC<PassportVerifyModalProps> = ({
                     onClose();
                     onPreviewVerification(profile.passportId);
                   }}
-                  className="h-[34px] rounded-[10px] border border-[#DDD6FE] bg-[#F8F7FC] px-3.5 text-[12px] font-semibold text-[#4C1D95] hover:bg-[#EDE9FE] cursor-pointer"
+                  className="h-[34px] rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-[12px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
                 >
                   Open verification view
                 </button>
@@ -2338,10 +2339,10 @@ export const PassportVerifyModal: React.FC<PassportVerifyModalProps> = ({
           </>
         ) : (
           <>
-            <div className="mt-3 flex items-start gap-3 rounded-[12px] border border-[#DDD6FE] bg-[#F8F7FC] p-3.5">
+            <div className="mt-3 flex items-start gap-3 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
               <ShieldAlert
                 size={18}
-                className="mt-0.5 shrink-0 text-[#6D28D9]"
+                className="mt-0.5 shrink-0 text-[#0F172A]"
               />
               <p className="text-[13px] leading-relaxed text-[#4B5563]">
                 This account does not have an active E-Passport yet. Purchase an E-Passport in{' '}
@@ -2358,7 +2359,7 @@ export const PassportVerifyModal: React.FC<PassportVerifyModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="h-[36px] rounded-[10px] border border-[#E7E6EB] bg-white px-4 text-[12px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
+                  className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-4 text-[12px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
                 >
                   Close
                 </button>
@@ -2368,7 +2369,7 @@ export const PassportVerifyModal: React.FC<PassportVerifyModalProps> = ({
                     onClose();
                     onGoToBilling();
                   }}
-                  className="h-[36px] rounded-[10px] bg-[#6D28D9] px-4 text-[12px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                  className="h-[36px] rounded-[10px] bg-[#0F172A] px-4 text-[12px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
                 >
                   Go to Finance
                 </button>
@@ -2409,38 +2410,57 @@ async function uploadCommunityImageFile(
   }
 }
 
-/* 6a. Create Community Modal */
+/* 6a. Create / Edit Community Modal */
 interface CreateCommunityModalProps {
   open: boolean;
   currentUser: UserProfile;
   availablePeople: SupporterItem[];
+  editingCommunity?: CommunityGroup | null;
   onClose: () => void;
   onCreate: (data: {
     name: string;
-    category: CommunityCategory;
+    category: CommunityCategory | string;
     description: string;
     avatarUrl?: string;
     bannerUrl?: string;
     inviteOnly: boolean;
     initialMembers: CommunityMember[];
   }) => void;
+  onUpdate?: (
+    groupId: string,
+    updates: Partial<
+      Pick<
+        CommunityGroup,
+        | 'name'
+        | 'category'
+        | 'description'
+        | 'avatarUrl'
+        | 'bannerUrl'
+        | 'inviteOnly'
+      >
+    >
+  ) => void;
 }
 
 export const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
   open,
   currentUser,
   availablePeople,
+  editingCommunity = null,
   onClose,
   onCreate,
+  onUpdate,
 }) => {
+  const isEditing = Boolean(editingCommunity);
   const [name, setName] = useState('');
-  const [category, setCategory] = useState<CommunityCategory>('Frontend');
+  const [category, setCategory] = useState<string>('');
   const [description, setDescription] = useState('');
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
   const [bannerUrl, setBannerUrl] = useState<string | undefined>(undefined);
   const [inviteOnly, setInviteOnly] = useState(false);
   const [selectedPeople, setSelectedPeople] = useState<CommunityMember[]>([]);
   const [peopleSearch, setPeopleSearch] = useState('');
+  const [formError, setFormError] = useState('');
   const [cropState, setCropState] = useState<{
     file: File;
     target: 'avatar' | 'banner';
@@ -2449,18 +2469,28 @@ export const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
 
   useEffect(() => {
     if (open) {
-      setName('');
-      setCategory('Frontend');
-      setDescription('');
-      setAvatarUrl(undefined);
-      setBannerUrl(undefined);
-      setInviteOnly(false);
+      if (editingCommunity) {
+        setName(editingCommunity.name);
+        setCategory(editingCommunity.category);
+        setDescription(editingCommunity.description);
+        setAvatarUrl(editingCommunity.avatarUrl);
+        setBannerUrl(editingCommunity.bannerUrl);
+        setInviteOnly(Boolean(editingCommunity.inviteOnly));
+      } else {
+        setName('');
+        setCategory('');
+        setDescription('');
+        setAvatarUrl(undefined);
+        setBannerUrl(undefined);
+        setInviteOnly(false);
+      }
       setSelectedPeople([]);
       setPeopleSearch('');
+      setFormError('');
       setCropState(null);
       setUploadingImage(false);
     }
-  }, [open]);
+  }, [open, editingCommunity]);
 
   if (!open) return null;
 
@@ -2509,10 +2539,28 @@ export const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      setFormError('Please enter a community name.');
+      return;
+    }
+    const cleanCategory = category.trim() || 'General';
+    setFormError('');
+    if (isEditing && editingCommunity && onUpdate) {
+      onUpdate(editingCommunity.id, {
+        name: name.trim(),
+        category: cleanCategory,
+        description:
+          description.trim() || 'Community workspace for focused collaboration.',
+        avatarUrl,
+        bannerUrl,
+        inviteOnly,
+      });
+      onClose();
+      return;
+    }
     onCreate({
       name: name.trim(),
-      category,
+      category: cleanCategory,
       description:
         description.trim() || 'Community workspace for focused collaboration.',
       avatarUrl,
@@ -2528,19 +2576,19 @@ export const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Create community"
-        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[18px] border border-[#E7E6EB] bg-white"
+        aria-label={isEditing ? 'Edit community' : 'Create community'}
+        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-white"
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
-        <div className="flex items-center justify-between border-b border-[#E7E6EB] px-6 py-4">
-          <h2 className="font-display text-[18px] font-semibold text-[#4C1D95]">
-            Create community
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4">
+          <h2 className="font-display text-[18px] font-semibold text-[#0F172A]">
+            {isEditing ? 'Edit community' : 'Create community'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -2554,7 +2602,7 @@ export const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
             {/* Banner + Profile Pic Upload Preview */}
             <div>
-              <div className="relative h-[90px] w-full overflow-hidden rounded-[12px] border border-[#DDD6FE] bg-[#EDE9FE]">
+              <div className="relative h-[90px] w-full overflow-hidden rounded-[12px] border border-[#E2E8F0] bg-[#F1F5F9]">
                 {bannerUrl && (
                   <img
                     src={bannerUrl}
@@ -2565,7 +2613,7 @@ export const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
               </div>
 
               <div className="-mt-7 flex flex-wrap items-end justify-between gap-3 px-3">
-                <div className="relative z-10 flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#C4B5FD] font-display text-[16px] font-semibold text-[#4C1D95] shadow-sm">
+                <div className="relative z-10 flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#CBD5E1] font-display text-[16px] font-semibold text-[#0F172A] shadow-sm">
                   {avatarUrl ? (
                     <img
                       src={avatarUrl}
@@ -2578,7 +2626,7 @@ export const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 pt-3">
-                  <label className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#DDD6FE] bg-white px-3 text-[12px] font-semibold text-[#4C1D95] hover:bg-[#EDE9FE] cursor-pointer">
+                  <label className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#E2E8F0] bg-white px-3 text-[12px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer">
                     <ImagePlus size={13} />
                     <span>Profile photo</span>
                     <input
@@ -2597,7 +2645,7 @@ export const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
                       className="hidden"
                     />
                   </label>
-                  <label className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#DDD6FE] bg-white px-3 text-[12px] font-semibold text-[#4C1D95] hover:bg-[#EDE9FE] cursor-pointer">
+                  <label className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#E2E8F0] bg-white px-3 text-[12px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer">
                     <ImagePlus size={13} />
                     <span>Banner</span>
                     <input
@@ -2631,7 +2679,7 @@ export const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Distributed Systems Lab"
-                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[14px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[14px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                 />
               </div>
 
@@ -2639,25 +2687,14 @@ export const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
                 <label className="block text-[12px] font-semibold text-[#4B5563]">
                   Category
                 </label>
-                <div className="relative mt-1">
-                  <select
-                    value={category}
-                    onChange={(e) =>
-                      setCategory(e.target.value as CommunityCategory)
-                    }
-                    className="h-[38px] w-full appearance-none rounded-[12px] border border-[#E7E6EB] bg-white pr-9 pl-3 text-[13px] font-medium text-[#1F2937] focus:border-[#6D28D9] focus:outline-none cursor-pointer"
-                  >
-                    {COMMUNITY_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown
-                    size={15}
-                    className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[#6B7280]"
-                  />
-                </div>
+                <input
+                  type="text"
+                  maxLength={40}
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  placeholder="Type any category (e.g. Web3, Design)"
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] bg-white px-3 text-[13px] font-medium text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                />
               </div>
             </div>
 
@@ -2670,30 +2707,88 @@ export const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="What this community focuses on, guidelines, and topics..."
-                className="mt-1 w-full rounded-[12px] border border-[#E7E6EB] p-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                className="mt-1 w-full rounded-[12px] border border-[#E2E8F0] p-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
               />
             </div>
 
-            {/* Invite-only Privacy Toggle */}
-            <label className="flex items-start justify-between gap-3 rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-3.5 cursor-pointer">
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#1F2937]">
-                  <Lock size={14} className="text-[#6D28D9]" />
-                  <span>Invite-only community</span>
-                </div>
-                <p className="mt-0.5 text-[12px] text-[#6B7280]">
-                  No one can join on their own. Only people added by you will join.
-                </p>
-              </div>
-              <input
-                type="checkbox"
-                checked={inviteOnly}
-                onChange={(e) => setInviteOnly(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[#6D28D9]"
-              />
-            </label>
+            {/* Public vs Locked Community Tick Choice */}
+            <div>
+              <span className="block text-[12px] font-semibold text-[#4B5563]">
+                Community privacy (choose one)
+              </span>
+              <div className="mt-1.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={!inviteOnly}
+                  onClick={() => setInviteOnly(false)}
+                  className={`flex items-start justify-between gap-2.5 rounded-[12px] border p-3 text-left transition-colors cursor-pointer ${
+                    !inviteOnly
+                      ? 'border-[#0F172A] bg-[#F8FAFC]'
+                      : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#0F172A]">
+                      <Globe size={14} className="shrink-0" />
+                      <span>Public community</span>
+                    </div>
+                    <p className="mt-0.5 text-[11.5px] text-[#64748B]">
+                      Anyone can discover and join directly.
+                    </p>
+                  </div>
+                  <span
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                      !inviteOnly
+                        ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                        : 'border-[#CBD5E1] bg-white'
+                    }`}
+                  >
+                    {!inviteOnly && <Check size={12} strokeWidth={3} />}
+                  </span>
+                </button>
 
-            {/* Add initial people */}
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={inviteOnly}
+                  onClick={() => setInviteOnly(true)}
+                  className={`flex items-start justify-between gap-2.5 rounded-[12px] border p-3 text-left transition-colors cursor-pointer ${
+                    inviteOnly
+                      ? 'border-[#0F172A] bg-[#F8FAFC]'
+                      : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#0F172A]">
+                      <Lock size={14} className="shrink-0" />
+                      <span>Locked community</span>
+                    </div>
+                    <p className="mt-0.5 text-[11.5px] text-[#64748B]">
+                      Only people added by you can join.
+                    </p>
+                  </div>
+                  <span
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                      inviteOnly
+                        ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                        : 'border-[#CBD5E1] bg-white'
+                    }`}
+                  >
+                    {inviteOnly && <Check size={12} strokeWidth={3} />}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {formError && (
+              <p className="rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] font-medium text-[#DC2626]">
+                {formError}
+              </p>
+            )}
+
+            {/* Add initial people (only on create) */}
+            {!isEditing && (
             <div>
               <div className="flex items-center justify-between gap-2">
                 <label className="text-[12px] font-semibold text-[#4B5563]">
@@ -2705,18 +2800,18 @@ export const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
                 value={peopleSearch}
                 onChange={(e) => setPeopleSearch(e.target.value)}
                 placeholder="Search people to add..."
-                className="mt-1.5 h-[34px] w-full rounded-[10px] border border-[#E7E6EB] px-3 text-[12px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                className="mt-1.5 h-[34px] w-full rounded-[10px] border border-[#E2E8F0] px-3 text-[12px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
               />
-              <div className="mt-2 max-h-[150px] space-y-1.5 overflow-y-auto rounded-[12px] border border-[#E7E6EB] p-2">
+              <div className="mt-2 max-h-[150px] space-y-1.5 overflow-y-auto rounded-[12px] border border-[#E2E8F0] p-2">
                 {filteredDirectory.slice(0, 12).map((person) => {
                   const selected = selectedPeople.some((m) => m.id === person.id);
                   return (
                     <div
                       key={person.id}
-                      className="flex items-center justify-between gap-2 rounded-[9px] px-2 py-1.5 hover:bg-[#F6F5FA]"
+                      className="flex items-center justify-between gap-2 rounded-[9px] px-2 py-1.5 hover:bg-[#F8FAFC]"
                     >
                       <div className="flex min-w-0 items-center gap-2">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#C4B5FD] text-[10px] font-semibold text-[#4C1D95]">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#CBD5E1] text-[10px] font-semibold text-[#0F172A]">
                           {person.initials}
                         </div>
                         <div className="min-w-0">
@@ -2733,8 +2828,8 @@ export const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
                         onClick={() => togglePerson(person)}
                         className={`inline-flex h-[28px] shrink-0 items-center gap-1 rounded-[8px] px-2.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                           selected
-                            ? 'bg-[#EDE9FE] text-[#4C1D95]'
-                            : 'bg-[#6D28D9] text-white hover:bg-[#5B21B6]'
+                            ? 'bg-[#F1F5F9] text-[#0F172A]'
+                            : 'bg-[#0F172A] text-white hover:bg-[#1E293B]'
                         }`}
                       >
                         {selected ? (
@@ -2754,21 +2849,22 @@ export const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
                 })}
               </div>
             </div>
+            )}
           </div>
 
-          <div className="flex justify-end gap-2.5 border-t border-[#E7E6EB] bg-white px-6 py-3.5">
+          <div className="flex justify-end gap-2.5 border-t border-[#E2E8F0] bg-white px-6 py-3.5">
             <button
               type="button"
               onClick={onClose}
-              className="h-[38px] rounded-[10px] border border-[#6D28D9] bg-white px-[18px] text-[13px] font-semibold text-[#6D28D9] hover:bg-[#EDE9FE] cursor-pointer"
+              className="h-[38px] rounded-[10px] border border-[#0F172A] bg-white px-[18px] text-[13px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="h-[38px] rounded-[10px] bg-[#6D28D9] px-[18px] text-[13px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+              className="h-[38px] rounded-[10px] bg-[#0F172A] px-[18px] text-[13px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
             >
-              Create community
+              {isEditing ? 'Save changes' : 'Create community'}
             </button>
           </div>
         </form>
@@ -2877,6 +2973,11 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
     target: 'avatar' | 'banner';
   } | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<{
+    src: string;
+    alt: string;
+    caption: string;
+  } | null>(null);
   const [contextMenu, setContextMenu] = useState<{
     messageId: string;
     x: number;
@@ -3017,27 +3118,40 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={group.name}
-        className="flex h-[min(680px,86vh)] max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[18px] border border-[#E7E6EB] bg-white"
+        className="flex h-[min(680px,86vh)] max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-white"
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
         {/* Full-Width Edge-to-Edge Banner */}
         <div
-          className={`relative h-[104px] w-full shrink-0 overflow-hidden border-b border-[#DDD6FE]/70 ${
+          className={`relative h-[104px] w-full shrink-0 overflow-hidden border-b border-[#E2E8F0]/70 ${
             group.bannerUrl
-              ? 'bg-[#EDE9FE]'
+              ? 'bg-[#F1F5F9]'
               : group.shadeVariant === 1
-                ? 'bg-gradient-to-br from-[#DDD6FE] via-[#C4B5FD] to-[#A78BFA]/70'
+                ? 'bg-gradient-to-br from-[#E2E8F0] via-[#CBD5E1] to-[#A78BFA]/70'
                 : group.shadeVariant === 2
-                  ? 'bg-gradient-to-br from-[#F5F3FF] via-[#EDE9FE] to-[#DDD6FE]'
-                  : 'bg-gradient-to-br from-[#EDE9FE] via-[#DDD6FE] to-[#C4B5FD]'
+                  ? 'bg-gradient-to-br from-[#F5F3FF] via-[#F1F5F9] to-[#E2E8F0]'
+                  : 'bg-gradient-to-br from-[#F1F5F9] via-[#E2E8F0] to-[#CBD5E1]'
           }`}
         >
           {group.bannerUrl ? (
-            <img
-              src={group.bannerUrl}
-              alt={`${group.name} banner`}
-              className="h-full w-full object-cover"
-            />
+            <button
+              type="button"
+              onClick={() =>
+                setLightboxImage({
+                  src: group.bannerUrl!,
+                  alt: `${group.name} banner`,
+                  caption: `${group.name} — Banner`,
+                })
+              }
+              title="View full banner"
+              className="block h-full w-full cursor-zoom-in"
+            >
+              <img
+                src={group.bannerUrl}
+                alt={`${group.name} banner`}
+                className="h-full w-full object-cover"
+              />
+            </button>
           ) : (
             <svg
               aria-hidden="true"
@@ -3077,25 +3191,38 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
         </div>
 
         {/* Overlapping 68px Community Profile Pic + Name/Owner + Modal Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E6EB] bg-white px-6 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-6 py-3">
           <div className="flex min-w-0 items-center gap-3.5">
-            <div className="relative z-10 -mt-10 flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3.5px] border-white bg-[#C4B5FD] font-display text-[20px] font-semibold text-[#4C1D95] shadow-md">
-              {group.avatarUrl ? (
+            {group.avatarUrl ? (
+              <button
+                type="button"
+                onClick={() =>
+                  setLightboxImage({
+                    src: group.avatarUrl!,
+                    alt: `${group.name} profile image`,
+                    caption: group.name,
+                  })
+                }
+                title="View profile image"
+                className="relative z-10 -mt-10 flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3.5px] border-white bg-[#CBD5E1] shadow-md cursor-zoom-in"
+              >
                 <img
                   src={group.avatarUrl}
                   alt={group.name}
                   className="h-full w-full object-cover"
                 />
-              ) : (
-                group.initials
-              )}
-            </div>
+              </button>
+            ) : (
+              <div className="relative z-10 -mt-10 flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3.5px] border-white bg-[#CBD5E1] font-display text-[20px] font-semibold text-[#0F172A] shadow-md">
+                {group.initials}
+              </div>
+            )}
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="truncate font-display text-[17px] font-semibold text-[#1F2937]">
                   {group.name}
                 </h2>
-                <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[11px] font-semibold text-[#4C1D95]">
+                <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A]">
                   {group.category}
                 </span>
               </div>
@@ -3119,8 +3246,8 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
               }}
               className={`inline-flex h-[32px] items-center gap-1.5 rounded-[9px] px-3 text-[12px] font-semibold transition-colors cursor-pointer ${
                 activeTab === 'chat'
-                  ? 'bg-[#6D28D9] text-white'
-                  : 'bg-[#EDE9FE] text-[#4C1D95] hover:bg-[#DDD6FE]'
+                  ? 'bg-[#0F172A] text-white'
+                  : 'bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
               }`}
             >
               <MessageCircle size={13} />
@@ -3131,8 +3258,8 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
               onClick={() => setActiveTab('info')}
               className={`inline-flex h-[32px] items-center gap-1.5 rounded-[9px] px-3 text-[12px] font-semibold transition-colors cursor-pointer ${
                 activeTab === 'info'
-                  ? 'bg-[#6D28D9] text-white'
-                  : 'bg-[#EDE9FE] text-[#4C1D95] hover:bg-[#DDD6FE]'
+                  ? 'bg-[#0F172A] text-white'
+                  : 'bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
               }`}
             >
               <Info size={13} />
@@ -3144,8 +3271,8 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                 onClick={() => setActiveTab('settings')}
                 className={`inline-flex h-[32px] items-center gap-1.5 rounded-[9px] px-3 text-[12px] font-semibold transition-colors cursor-pointer ${
                   activeTab === 'settings'
-                    ? 'bg-[#6D28D9] text-white'
-                    : 'bg-[#EDE9FE] text-[#4C1D95] hover:bg-[#DDD6FE]'
+                    ? 'bg-[#0F172A] text-white'
+                    : 'bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
                 }`}
               >
                 <Settings size={13} />
@@ -3167,7 +3294,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
             >
               {group.messages.length === 0 ? (
                 <div className="my-auto flex flex-col items-center justify-center text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EDE9FE] text-[#6D28D9]">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F1F5F9] text-[#0F172A]">
                     <MessageCircle size={22} />
                   </div>
                   <p className="mt-3 font-display text-[14px] font-semibold text-[#1F2937]">
@@ -3221,15 +3348,15 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                           title={msg.senderName}
                           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold shadow-xs ${
                             isMine
-                              ? 'bg-[#6D28D9] text-white'
-                              : 'bg-[#DDD6FE] text-[#4C1D95]'
+                              ? 'bg-[#0F172A] text-white'
+                              : 'bg-[#E2E8F0] text-[#0F172A]'
                           }`}
                         >
                           {msg.senderInitials}
                         </div>
 
                         {isEditing ? (
-                          <div className="flex w-full max-w-[78%] flex-col gap-1.5 rounded-[14px] border border-[#C4B5FD] bg-white p-2.5 shadow-xs">
+                          <div className="flex w-full max-w-[78%] flex-col gap-1.5 rounded-[14px] border border-[#CBD5E1] bg-white p-2.5 shadow-xs">
                             <textarea
                               rows={2}
                               autoFocus
@@ -3249,7 +3376,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                                   setEditingDraft('');
                                 }
                               }}
-                              className="w-full resize-none rounded-[8px] border border-[#E7E6EB] bg-[#F8F7FC] px-2.5 py-1.5 text-[13px] text-[#1F2937] outline-none focus:border-[#6D28D9] focus:bg-white"
+                              className="w-full resize-none rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-[13px] text-[#1F2937] outline-none focus:border-[#0F172A] focus:bg-white"
                             />
                             <div className="flex items-center justify-end gap-1.5">
                               <button
@@ -3258,7 +3385,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                                   setEditingMessageId(null);
                                   setEditingDraft('');
                                 }}
-                                className="inline-flex h-7 items-center gap-1 rounded-[8px] border border-[#E7E6EB] bg-white px-2.5 text-[11.5px] font-medium text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+                                className="inline-flex h-7 items-center gap-1 rounded-[8px] border border-[#E2E8F0] bg-white px-2.5 text-[11.5px] font-medium text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
                               >
                                 <X size={12} />
                                 <span>Cancel</span>
@@ -3274,7 +3401,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                                     setEditingDraft('');
                                   }
                                 }}
-                                className="inline-flex h-7 items-center gap-1 rounded-[8px] bg-[#6D28D9] px-2.5 text-[11.5px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-45 cursor-pointer"
+                                className="inline-flex h-7 items-center gap-1 rounded-[8px] bg-[#0F172A] px-2.5 text-[11.5px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-45 cursor-pointer"
                               >
                                 <Check size={12} />
                                 <span>Save</span>
@@ -3285,8 +3412,8 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                           <div
                             className={`max-w-[78%] rounded-[16px] px-4 py-2.5 shadow-xs ${
                               isMine
-                                ? 'rounded-br-[4px] bg-gradient-to-br from-[#6D28D9] to-[#5B21B6] text-white'
-                                : 'rounded-bl-[4px] border border-[#E7E6EB] bg-white text-[#1F2937]'
+                                ? 'rounded-br-[4px] bg-gradient-to-br from-[#0F172A] to-[#1E293B] text-white'
+                                : 'rounded-bl-[4px] border border-[#E2E8F0] bg-white text-[#1F2937]'
                             }`}
                           >
                             <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[13px] leading-[1.45]">
@@ -3315,7 +3442,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                                 }}
                                 title="Edit message"
                                 aria-label="Edit message"
-                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#9CA3AF] hover:bg-[#EDE9FE] hover:text-[#4C1D95] cursor-pointer"
+                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#9CA3AF] hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
                               >
                                 <Pencil size={12.5} />
                               </button>
@@ -3346,7 +3473,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                 role="menu"
                 onClick={(e) => e.stopPropagation()}
                 style={{top: contextMenu.y, left: contextMenu.x}}
-                className="fixed z-[100] w-[188px] rounded-[12px] border border-[#E7E6EB] bg-white p-1 shadow-lg"
+                className="fixed z-[100] w-[188px] rounded-[12px] border border-[#E2E8F0] bg-white p-1 shadow-lg"
               >
                 {(() => {
                   const target = group.messages.find((m) => m.id === contextMenu.messageId);
@@ -3367,7 +3494,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                             setEditingMessageId(target.id);
                             setEditingDraft(target.text);
                           }}
-                          className="flex w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px] font-semibold text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] cursor-pointer"
+                          className="flex w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
                         >
                           <Pencil size={14} />
                           <span>Edit message</span>
@@ -3397,9 +3524,9 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
             {canChat ? (
               <form
                 onSubmit={handleChatSubmit}
-                className="border-t border-[#E7E6EB] bg-white px-5 py-3.5 sm:px-6"
+                className="border-t border-[#E2E8F0] bg-white px-5 py-3.5 sm:px-6"
               >
-                <div className="flex items-end gap-2 rounded-[14px] border border-[#E7E6EB] bg-[#F8F7FC] p-1.5 pl-4 transition-colors focus-within:border-[#6D28D9] focus-within:bg-white">
+                <div className="flex items-end gap-2 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] p-1.5 pl-4 transition-colors focus-within:border-[#0F172A] focus-within:bg-white">
                   <textarea
                     rows={1}
                     value={draftMessage}
@@ -3411,7 +3538,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                   <button
                     type="submit"
                     disabled={!draftMessage.trim()}
-                    className="inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[10px] bg-[#6D28D9] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#5B21B6] disabled:cursor-not-allowed disabled:bg-[#C4B5FD] cursor-pointer whitespace-nowrap"
+                    className="inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[10px] bg-[#0F172A] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:bg-[#CBD5E1] cursor-pointer whitespace-nowrap"
                   >
                     <Send size={13} />
                     <span>Send</span>
@@ -3419,7 +3546,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                 </div>
               </form>
             ) : (
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E7E6EB] bg-white px-6 py-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] bg-white px-6 py-3.5">
                 <p className="text-[12px] text-[#4B5563]">
                   {group.inviteOnly
                     ? 'Invite-only community. Only people added by the owner can join and chat.'
@@ -3429,7 +3556,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={() => onJoinCommunity(group.id)}
-                    className="h-[34px] rounded-[10px] bg-[#6D28D9] px-4 text-[12px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                    className="h-[34px] rounded-[10px] bg-[#0F172A] px-4 text-[12px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
                   >
                     Join community
                   </button>
@@ -3442,7 +3569,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
         {activeTab === 'info' && (
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
             <div>
-              <h3 className="font-display text-[14px] font-semibold text-[#4C1D95]">
+              <h3 className="font-display text-[14px] font-semibold text-[#0F172A]">
                 About this community
               </h3>
               <p className="mt-1.5 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-[#1F2937]">
@@ -3451,15 +3578,15 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-3">
+              <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                 <div className="text-[10px] font-semibold tracking-[0.06em] text-[#6B7280] uppercase">
                   Category
                 </div>
-                <div className="mt-1 text-[13px] font-semibold text-[#4C1D95]">
+                <div className="mt-1 text-[13px] font-semibold text-[#0F172A]">
                   {group.category}
                 </div>
               </div>
-              <div className="rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-3">
+              <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                 <div className="text-[10px] font-semibold tracking-[0.06em] text-[#6B7280] uppercase">
                   Access
                 </div>
@@ -3467,7 +3594,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                   {group.inviteOnly ? 'Invite only' : 'Open to join'}
                 </div>
               </div>
-              <div className="rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-3">
+              <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                 <div className="text-[10px] font-semibold tracking-[0.06em] text-[#6B7280] uppercase">
                   Owner
                 </div>
@@ -3479,8 +3606,8 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
 
             <div>
               <div className="flex items-center gap-2">
-                <Users size={15} className="text-[#6D28D9]" />
-                <h3 className="font-display text-[14px] font-semibold text-[#4C1D95]">
+                <Users size={15} className="text-[#0F172A]" />
+                <h3 className="font-display text-[14px] font-semibold text-[#0F172A]">
                   Members ({formatCompactCount(group.members.length)})
                 </h3>
               </div>
@@ -3488,10 +3615,10 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                 {group.members.map((member) => (
                   <div
                     key={member.id}
-                    className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E7E6EB] bg-white px-3 py-2"
+                    className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-2"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#C4B5FD] text-[11px] font-semibold text-[#4C1D95]">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#CBD5E1] text-[11px] font-semibold text-[#0F172A]">
                         {member.initials}
                       </div>
                       <div className="min-w-0">
@@ -3506,7 +3633,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                       </div>
                     </div>
                     {member.id === group.ownerId && (
-                      <span className="shrink-0 rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[10px] font-semibold text-[#4C1D95]">
+                      <span className="shrink-0 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-semibold text-[#0F172A]">
                         Owner
                       </span>
                     )}
@@ -3515,7 +3642,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#E7E6EB] pt-4">
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#E2E8F0] pt-4">
               {isMember && !isOwner && (
                 <button
                   type="button"
@@ -3529,7 +3656,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                 <button
                   type="button"
                   onClick={() => onJoinCommunity(group.id)}
-                  className="h-[36px] rounded-[10px] bg-[#6D28D9] px-5 text-[13px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                  className="h-[36px] rounded-[10px] bg-[#0F172A] px-5 text-[13px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
                 >
                   Join community
                 </button>
@@ -3546,10 +3673,10 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
           >
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
               {/* Invite-only access toggle */}
-              <label className="flex items-start justify-between gap-3 rounded-[12px] border border-[#DDD6FE] bg-[#F8F7FC] p-3.5 cursor-pointer">
+              <label className="flex items-start justify-between gap-3 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 cursor-pointer">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#4C1D95]">
-                    <Lock size={14} className="text-[#6D28D9]" />
+                  <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#0F172A]">
+                    <Lock size={14} className="text-[#0F172A]" />
                     <span>Invite-only community (no self-join)</span>
                   </div>
                   <p className="mt-0.5 text-[12px] text-[#6B7280]">
@@ -3564,15 +3691,15 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                     setEditInviteOnly(nextVal);
                     onUpdateCommunity(group.id, {inviteOnly: nextVal});
                   }}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#6D28D9]"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#0F172A]"
                 />
               </label>
 
               {/* Message deletion toggle */}
-              <label className="flex items-start justify-between gap-3 rounded-[12px] border border-[#DDD6FE] bg-[#F8F7FC] p-3.5 cursor-pointer">
+              <label className="flex items-start justify-between gap-3 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 cursor-pointer">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#4C1D95]">
-                    <Trash2 size={14} className="text-[#6D28D9]" />
+                  <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#0F172A]">
+                    <Trash2 size={14} className="text-[#0F172A]" />
                     <span>Allow message deletion</span>
                   </div>
                   <p className="mt-0.5 text-[12px] text-[#6B7280]">
@@ -3589,13 +3716,13 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                       allowMessageDeletion: nextVal,
                     });
                   }}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#6D28D9]"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#0F172A]"
                 />
               </label>
 
               {/* Add & Manage People */}
               <div>
-                <h3 className="font-display text-[14px] font-semibold text-[#4C1D95]">
+                <h3 className="font-display text-[14px] font-semibold text-[#0F172A]">
                   Add people to community
                 </h3>
                 <input
@@ -3603,9 +3730,9 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                   value={memberSearch}
                   onChange={(e) => setMemberSearch(e.target.value)}
                   placeholder="Search people by name or role..."
-                  className="mt-2 h-[36px] w-full rounded-[10px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                  className="mt-2 h-[36px] w-full rounded-[10px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                 />
-                <div className="mt-2 max-h-[175px] space-y-1.5 overflow-y-auto rounded-[12px] border border-[#E7E6EB] p-2">
+                <div className="mt-2 max-h-[175px] space-y-1.5 overflow-y-auto rounded-[12px] border border-[#E2E8F0] p-2">
                   {filteredDirectory.map((person) => {
                     const alreadyIn = group.members.some(
                       (m) =>
@@ -3617,10 +3744,10 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                     return (
                       <div
                         key={person.id}
-                        className="flex items-center justify-between gap-2 rounded-[9px] px-2 py-1.5 hover:bg-[#F6F5FA]"
+                        className="flex items-center justify-between gap-2 rounded-[9px] px-2 py-1.5 hover:bg-[#F8FAFC]"
                       >
                         <div className="flex min-w-0 items-center gap-2">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#C4B5FD] text-[10px] font-semibold text-[#4C1D95]">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#CBD5E1] text-[10px] font-semibold text-[#0F172A]">
                             {person.initials}
                           </div>
                           <div className="min-w-0">
@@ -3634,14 +3761,14 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                         </div>
 
                         {isPersonOwner ? (
-                          <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[10px] font-semibold text-[#4C1D95]">
+                          <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[10px] font-semibold text-[#0F172A]">
                             Owner
                           </span>
                         ) : alreadyIn ? (
                           <button
                             type="button"
                             onClick={() => onRemoveMember(group.id, person.id)}
-                            className="inline-flex h-[28px] shrink-0 items-center gap-1 rounded-[8px] bg-[#EDE9FE] px-2.5 text-[11px] font-semibold text-[#4C1D95] hover:bg-[#FEE2E2] hover:text-[#DC2626] cursor-pointer"
+                            className="inline-flex h-[28px] shrink-0 items-center gap-1 rounded-[8px] bg-[#F1F5F9] px-2.5 text-[11px] font-semibold text-[#0F172A] hover:bg-[#FEE2E2] hover:text-[#DC2626] cursor-pointer"
                           >
                             <UserMinus size={12} />
                             <span>Remove</span>
@@ -3657,7 +3784,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                                 role: person.role,
                               })
                             }
-                            className="inline-flex h-[28px] shrink-0 items-center gap-1 rounded-[8px] bg-[#6D28D9] px-2.5 text-[11px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                            className="inline-flex h-[28px] shrink-0 items-center gap-1 rounded-[8px] bg-[#0F172A] px-2.5 text-[11px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
                           >
                             <UserPlus size={12} />
                             <span>Add</span>
@@ -3670,13 +3797,13 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
               </div>
 
               {/* Edit Profile Pic, Banner, Name, Category & Info */}
-              <div className="space-y-3 border-t border-[#E7E6EB] pt-4">
-                <h3 className="font-display text-[14px] font-semibold text-[#4C1D95]">
+              <div className="space-y-3 border-t border-[#E2E8F0] pt-4">
+                <h3 className="font-display text-[14px] font-semibold text-[#0F172A]">
                   Community details
                 </h3>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#DDD6FE] bg-white px-3 text-[12px] font-semibold text-[#4C1D95] hover:bg-[#EDE9FE] cursor-pointer">
+                  <label className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#E2E8F0] bg-white px-3 text-[12px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer">
                     <ImagePlus size={13} />
                     <span>Change profile pic</span>
                     <input
@@ -3695,7 +3822,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                       className="hidden"
                     />
                   </label>
-                  <label className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#DDD6FE] bg-white px-3 text-[12px] font-semibold text-[#4C1D95] hover:bg-[#EDE9FE] cursor-pointer">
+                  <label className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#E2E8F0] bg-white px-3 text-[12px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer">
                     <ImagePlus size={13} />
                     <span>Change banner</span>
                     <input
@@ -3726,30 +3853,21 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                       required
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      className="mt-1 h-[36px] w-full rounded-[10px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                      className="mt-1 h-[36px] w-full rounded-[10px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                     />
                   </div>
                   <div>
                     <label className="block text-[12px] font-semibold text-[#4B5563]">
                       Category
                     </label>
-                    <div className="relative mt-1">
-                      <select
-                        value={editCategory}
-                        onChange={(e) => setEditCategory(e.target.value)}
-                        className="h-[36px] w-full appearance-none rounded-[10px] border border-[#E7E6EB] bg-white pr-9 pl-3 text-[13px] font-medium text-[#1F2937] focus:border-[#6D28D9] focus:outline-none cursor-pointer"
-                      >
-                        {COMMUNITY_CATEGORIES.map((cat) => (
-                          <option key={cat} value={cat}>
-                            {cat}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown
-                        size={14}
-                        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[#6B7280]"
-                      />
-                    </div>
+                    <input
+                      type="text"
+                      maxLength={40}
+                      value={editCategory}
+                      onChange={(e) => setEditCategory(e.target.value)}
+                      placeholder="Type any category"
+                      className="mt-1 h-[36px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] font-medium text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                    />
                   </div>
                 </div>
 
@@ -3761,7 +3879,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                     rows={2}
                     value={editDescription}
                     onChange={(e) => setEditDescription(e.target.value)}
-                    className="mt-1 w-full rounded-[10px] border border-[#E7E6EB] p-2.5 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                    className="mt-1 w-full rounded-[10px] border border-[#E2E8F0] p-2.5 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                   />
                 </div>
 
@@ -3774,7 +3892,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                       <select
                         value={editOwnerId}
                         onChange={(e) => setEditOwnerId(e.target.value)}
-                        className="h-[36px] w-full appearance-none rounded-[10px] border border-[#E7E6EB] bg-white pr-9 pl-3 text-[13px] font-medium text-[#1F2937] focus:border-[#6D28D9] focus:outline-none cursor-pointer"
+                        className="h-[36px] w-full appearance-none rounded-[10px] border border-[#E2E8F0] bg-white pr-9 pl-3 text-[13px] font-medium text-[#1F2937] focus:border-[#0F172A] focus:outline-none cursor-pointer"
                       >
                         {uniqueDirectory.map((person) => (
                           <option key={person.id} value={person.id}>
@@ -3792,7 +3910,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E6EB] bg-white px-6 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] bg-white px-6 py-3.5">
               {onDeleteCommunity ? (
                 <button
                   type="button"
@@ -3810,13 +3928,13 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="h-[36px] rounded-[10px] border border-[#6D28D9] bg-white px-4 text-[13px] font-semibold text-[#6D28D9] hover:bg-[#EDE9FE] cursor-pointer"
+                  className="h-[36px] rounded-[10px] border border-[#0F172A] bg-white px-4 text-[13px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
                 >
                   Close
                 </button>
                 <button
                   type="submit"
-                  className="h-[36px] rounded-[10px] bg-[#6D28D9] px-4 text-[13px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                  className="h-[36px] rounded-[10px] bg-[#0F172A] px-4 text-[13px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
                 >
                   Save changes
                 </button>
@@ -3850,6 +3968,12 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
           }
         }}
       />
+      <ImageLightbox
+        src={lightboxImage?.src}
+        alt={lightboxImage?.alt ?? ''}
+        caption={lightboxImage?.caption}
+        onClose={() => setLightboxImage(null)}
+      />
     </div>
   );
 };
@@ -3876,7 +4000,17 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
   onClose,
   onApply,
 }) => {
+  const [logoPreviewOpen, setLogoPreviewOpen] = useState(false);
+
   if (!job) return null;
+
+  const safeLogoUrl = getSafeImageUrl(job.companyLogoUrl);
+  const companyInitials = job.company
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('') || 'CO';
 
   const effectivelyCanApply = !isOwnJob && canApply;
   const blockedMessage = isOwnJob
@@ -3895,30 +4029,50 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={job.title}
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[18px] border border-[#E7E6EB] bg-white"
+        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-white"
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#E7E6EB] px-6 py-4">
-          <div className="min-w-0">
-            <h2 className="font-display text-[19px] font-semibold text-[#1F2937]">
-              {job.title}
-            </h2>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#6B7280]">
-              <span className="inline-flex items-center gap-1 text-[#4C1D95]">
-                <Building2 size={13} className="text-[#6D28D9]" />
-                {job.company}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1">
-                <MapPin size={13} className="text-[#6D28D9]" />
-                {job.country}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1">
-                <Clock size={13} className="text-[#6D28D9]" />
-                {job.postedAgo}
-              </span>
+        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] px-6 py-4">
+          <div className="flex min-w-0 items-start gap-3.5">
+            {safeLogoUrl ? (
+              <button
+                type="button"
+                onClick={() => setLogoPreviewOpen(true)}
+                title="View company logo"
+                className="flex h-[48px] w-[48px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] cursor-zoom-in"
+              >
+                <img
+                  src={safeLogoUrl}
+                  alt={`${job.company} logo`}
+                  className="h-full w-full object-cover"
+                />
+              </button>
+            ) : (
+              <div className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[12px] border border-[#E2E8F0] bg-[#F1F5F9] font-display text-[15px] font-semibold text-[#0F172A]">
+                {companyInitials}
+              </div>
+            )}
+            <div className="min-w-0">
+              <h2 className="font-display text-[19px] font-semibold text-[#1F2937]">
+                {job.title}
+              </h2>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#6B7280]">
+                <span className="inline-flex items-center gap-1 text-[#0F172A]">
+                  <Building2 size={13} className="text-[#0F172A]" />
+                  {job.company}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <MapPin size={13} className="text-[#0F172A]" />
+                  {job.country}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock size={13} className="text-[#0F172A]" />
+                  {job.postedAgo}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -3926,7 +4080,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -3936,16 +4090,16 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
           {/* Key Facts Grid */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] px-3.5 py-2.5">
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5">
               <div className="text-[10px] font-semibold tracking-[0.06em] text-[#6B7280] uppercase">
                 Compensation
               </div>
-              <div className="mt-1 font-display text-[15px] font-semibold text-[#4C1D95] tabular-nums">
+              <div className="mt-1 font-display text-[15px] font-semibold text-[#0F172A] tabular-nums">
                 {job.rateLabel}
               </div>
             </div>
 
-            <div className="rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] px-3.5 py-2.5">
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5">
               <div className="text-[10px] font-semibold tracking-[0.06em] text-[#6B7280] uppercase">
                 Pricing type
               </div>
@@ -3954,17 +4108,17 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
               </div>
             </div>
 
-            <div className="rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] px-3.5 py-2.5">
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5">
               <div className="text-[10px] font-semibold tracking-[0.06em] text-[#6B7280] uppercase">
                 Work mode
               </div>
               <div className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-[#1F2937]">
-                <Globe size={13} className="text-[#6D28D9]" />
+                <Globe size={13} className="text-[#0F172A]" />
                 <span>{job.isRemote ? 'Remote' : 'On-site'}</span>
               </div>
             </div>
 
-            <div className="rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] px-3.5 py-2.5">
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5">
               <div className="text-[10px] font-semibold tracking-[0.06em] text-[#6B7280] uppercase">
                 {job.duration ? 'Duration' : 'Level'}
               </div>
@@ -3972,24 +4126,35 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                 {job.duration || job.experienceLevel || 'Flexible'}
               </div>
             </div>
+
+            {typeof job.positions === 'number' && job.positions > 0 && (
+              <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5">
+                <div className="text-[10px] font-semibold tracking-[0.06em] text-[#6B7280] uppercase">
+                  Open positions
+                </div>
+                <div className="mt-1 text-[13px] font-semibold text-[#0F172A] tabular-nums">
+                  {job.positions} {job.positions === 1 ? 'position' : 'positions'}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Skills / Tags */}
           <div>
-            <h3 className="text-[12px] font-semibold tracking-[0.04em] text-[#4C1D95] uppercase">
+            <h3 className="text-[12px] font-semibold tracking-[0.04em] text-[#0F172A] uppercase">
               Skills & tags
             </h3>
             <div className="mt-2 flex flex-wrap gap-2">
               {job.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full bg-[#EDE9FE] px-3 py-1 text-[12px] font-semibold text-[#4C1D95]"
+                  className="rounded-full bg-[#F1F5F9] px-3 py-1 text-[12px] font-semibold text-[#0F172A]"
                 >
                   {tag}
                 </span>
               ))}
               {job.experienceLevel && (
-                <span className="rounded-full border border-[#E7E6EB] bg-[#F6F5FA] px-3 py-1 text-[12px] font-medium text-[#4B5563]">
+                <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-[12px] font-medium text-[#4B5563]">
                   {job.experienceLevel}
                 </span>
               )}
@@ -3998,7 +4163,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
           {/* Overview */}
           <div>
-            <h3 className="font-display text-[14px] font-semibold text-[#4C1D95]">
+            <h3 className="font-display text-[14px] font-semibold text-[#0F172A]">
               Role overview
             </h3>
             <p className="mt-1.5 text-[14px] leading-[1.55] text-[#1F2937]">
@@ -4010,7 +4175,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
           {/* Responsibilities */}
           {job.responsibilities && job.responsibilities.length > 0 && (
             <div>
-              <h3 className="font-display text-[14px] font-semibold text-[#4C1D95]">
+              <h3 className="font-display text-[14px] font-semibold text-[#0F172A]">
                 Key responsibilities
               </h3>
               <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13px] leading-[1.5] text-[#374151]">
@@ -4024,7 +4189,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
           {/* Requirements */}
           {job.requirements && job.requirements.length > 0 && (
             <div>
-              <h3 className="font-display text-[14px] font-semibold text-[#4C1D95]">
+              <h3 className="font-display text-[14px] font-semibold text-[#0F172A]">
                 Requirements
               </h3>
               <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13px] leading-[1.5] text-[#374151]">
@@ -4036,19 +4201,19 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
           )}
 
           {!job.applied && blockedMessage && (
-            <div className="flex items-center gap-2 rounded-[12px] border border-[#DDD6FE] bg-[#EDE9FE]/70 px-3.5 py-2.5 text-[12px] text-[#4C1D95]">
-              <ShieldAlert size={15} className="shrink-0 text-[#6D28D9]" />
+            <div className="flex items-center gap-2 rounded-[12px] border border-[#E2E8F0] bg-[#F1F5F9]/70 px-3.5 py-2.5 text-[12px] text-[#0F172A]">
+              <ShieldAlert size={15} className="shrink-0 text-[#0F172A]" />
               <span>{blockedMessage}</span>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2.5 border-t border-[#E7E6EB] bg-white px-6 py-3.5">
+        <div className="flex items-center justify-end gap-2.5 border-t border-[#E2E8F0] bg-white px-6 py-3.5">
           <button
             type="button"
             onClick={onClose}
-            className="h-[38px] rounded-[10px] border border-[#6D28D9] bg-white px-[18px] text-[13px] font-semibold text-[#6D28D9] hover:bg-[#EDE9FE] cursor-pointer"
+            className="h-[38px] rounded-[10px] border border-[#0F172A] bg-white px-[18px] text-[13px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
           >
             Close
           </button>
@@ -4061,12 +4226,12 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
             }}
             className={`inline-flex h-[38px] items-center gap-1.5 rounded-[10px] px-[18px] text-[13px] font-semibold transition-colors ${
               isOwnJob
-                ? 'border border-[#E7E6EB] bg-[#F3F4F6] text-[#6B7280] cursor-not-allowed'
+                ? 'border border-[#E2E8F0] bg-[#F3F4F6] text-[#6B7280] cursor-not-allowed'
                 : job.applied
-                  ? 'border border-[#6D28D9] bg-white text-[#6D28D9] hover:bg-[#EDE9FE] cursor-pointer'
+                  ? 'border border-[#0F172A] bg-white text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer'
                   : effectivelyCanApply
-                    ? 'bg-[#6D28D9] text-white hover:bg-[#5B21B6] cursor-pointer'
-                    : 'border border-[#E7E6EB] bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed'
+                    ? 'bg-[#0F172A] text-white hover:bg-[#1E293B] cursor-pointer'
+                    : 'border border-[#E2E8F0] bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed'
             }`}
           >
             {(isOwnJob || (!job.applied && !effectivelyCanApply)) && <Lock size={13} />}
@@ -4080,26 +4245,42 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
           </button>
         </div>
       </div>
+      {logoPreviewOpen && safeLogoUrl && (
+        <ImageLightbox
+          src={safeLogoUrl}
+          alt={`${job.company} logo`}
+          caption={job.company}
+          onClose={() => setLogoPreviewOpen(false)}
+        />
+      )}
     </div>
   );
 };
 
-/* 8. Add Job Modal (Hiring Badge) */
+/* 8. Add / Edit Job Modal */
 interface AddJobModalProps {
   open: boolean;
   defaultCompany: string;
+  editingJob?: JobItem | null;
   onClose: () => void;
   onAddJob: (job: Omit<JobItem, 'id' | 'postedAgo'>) => void;
+  onUpdateJob?: (jobId: string, updates: Omit<JobItem, 'id' | 'postedAgo'>) => void;
 }
 
 export const AddJobModal: React.FC<AddJobModalProps> = ({
   open,
   defaultCompany,
+  editingJob,
   onClose,
   onAddJob,
+  onUpdateJob,
 }) => {
+  const isEditMode = Boolean(editingJob);
   const [title, setTitle] = useState('');
   const [company, setCompany] = useState(defaultCompany);
+  const [companyLogoUrl, setCompanyLogoUrl] = useState<string | undefined>(undefined);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [logoError, setLogoError] = useState('');
   const [country, setCountry] = useState('Pakistan');
   const [pricingType, setPricingType] = useState<'Fixed price' | 'Hourly'>(
     'Fixed price'
@@ -4108,6 +4289,7 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
   const [isRemote, setIsRemote] = useState(true);
   const [duration, setDuration] = useState('2 weeks');
   const [experienceLevel, setExperienceLevel] = useState('Mid–Senior');
+  const [positions, setPositions] = useState('1');
   const [tagsText, setTagsText] = useState('Frontend, TypeScript');
   const [description, setDescription] = useState('');
   const [responsibilitiesText, setResponsibilitiesText] = useState('');
@@ -4115,26 +4297,83 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
 
   useEffect(() => {
     if (open) {
-      setTitle('');
-      setCompany(defaultCompany || '');
-      setCountry('Pakistan');
-      setPricingType('Fixed price');
-      setRateLabel('PKR 50,000');
-      setIsRemote(true);
-      setDuration('2 weeks');
-      setExperienceLevel('Mid–Senior');
-      setTagsText('Frontend, TypeScript');
-      setDescription('');
-      setResponsibilitiesText('');
-      setRequirementsText('');
+      if (editingJob) {
+        setTitle(editingJob.title);
+        setCompany(editingJob.company || defaultCompany || '');
+        setCompanyLogoUrl(editingJob.companyLogoUrl);
+        setUploadingLogo(false);
+        setLogoError('');
+        setCountry(editingJob.country || 'Pakistan');
+        setPricingType(editingJob.pricingType || 'Fixed price');
+        setRateLabel(editingJob.rateLabel || 'PKR 50,000');
+        setIsRemote(Boolean(editingJob.isRemote));
+        setDuration(editingJob.duration || '');
+        setExperienceLevel(editingJob.experienceLevel || '');
+        setPositions(
+          typeof editingJob.positions === 'number' && editingJob.positions > 0
+            ? String(editingJob.positions)
+            : '1'
+        );
+        setTagsText((editingJob.tags ?? []).join(', '));
+        setDescription(editingJob.description || '');
+        setResponsibilitiesText((editingJob.responsibilities ?? []).join('\n'));
+        setRequirementsText((editingJob.requirements ?? []).join('\n'));
+      } else {
+        setTitle('');
+        setCompany(defaultCompany || '');
+        setCompanyLogoUrl(undefined);
+        setUploadingLogo(false);
+        setLogoError('');
+        setCountry('Pakistan');
+        setPricingType('Fixed price');
+        setRateLabel('PKR 50,000');
+        setIsRemote(true);
+        setDuration('2 weeks');
+        setExperienceLevel('Mid–Senior');
+        setPositions('1');
+        setTagsText('Frontend, TypeScript');
+        setDescription('');
+        setResponsibilitiesText('');
+        setRequirementsText('');
+      }
     }
-  }, [open, defaultCompany]);
+  }, [open, defaultCompany, editingJob]);
 
   if (!open) return null;
 
+  const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!ALLOWED_BANNER_MIME_TYPES.includes(file.type.toLowerCase())) {
+      setLogoError('Company logo must be a PNG, JPEG, WebP, or GIF image.');
+      return;
+    }
+    if (file.size > MAX_BANNER_FILE_BYTES) {
+      setLogoError('Company logo must be 3 MB or smaller.');
+      return;
+    }
+    setUploadingLogo(true);
+    setLogoError('');
+    try {
+      const uploaded = await uploadMediaFile(file, 'opportunities');
+      setCompanyLogoUrl(uploaded);
+    } catch {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setCompanyLogoUrl(reader.result);
+        }
+      };
+      reader.readAsDataURL(file);
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim() || uploadingLogo) return;
 
     const parsedTags = tagsText
       .split(',')
@@ -4155,9 +4394,16 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
       .map((line) => line.trim())
       .filter(Boolean);
 
-    onAddJob({
+    const parsedPositions = Number.parseInt(positions, 10);
+    const cleanPositions =
+      Number.isFinite(parsedPositions) && parsedPositions > 0
+        ? Math.min(500, parsedPositions)
+        : 1;
+
+    const payload: Omit<JobItem, 'id' | 'postedAgo'> = {
       title: title.trim(),
       company: company.trim() || 'Kevord Partner',
+      companyLogoUrl: getSafeImageUrl(companyLogoUrl),
       country: country.trim() || 'Pakistan',
       rateLabel: rateLabel.trim() || 'PKR 50,000',
       tags: parsedTags.length > 0 ? parsedTags : [pricingType],
@@ -4166,10 +4412,17 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
       matchesSkills: true,
       duration: duration.trim() || undefined,
       experienceLevel: experienceLevel.trim() || undefined,
+      positions: cleanPositions,
       description: description.trim() || undefined,
       responsibilities: responsibilities.length > 0 ? responsibilities : undefined,
       requirements: requirements.length > 0 ? requirements : undefined,
-    });
+    };
+
+    if (isEditMode && editingJob && onUpdateJob) {
+      onUpdateJob(editingJob.id, payload);
+    } else {
+      onAddJob(payload);
+    }
     onClose();
   };
 
@@ -4178,19 +4431,19 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Add opportunity"
-        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[18px] border border-[#E7E6EB] bg-white"
+        aria-label={isEditMode ? 'Edit opportunity' : 'Add opportunity'}
+        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-white"
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
-        <div className="flex items-center justify-between border-b border-[#E7E6EB] px-6 py-4">
-          <h2 className="font-display text-[18px] font-semibold text-[#4C1D95]">
-            Post an opportunity
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4">
+          <h2 className="font-display text-[18px] font-semibold text-[#0F172A]">
+            {isEditMode ? 'Edit opportunity' : 'Post an opportunity'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -4212,8 +4465,65 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Senior React Performance Consultant"
-                className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[14px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[14px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
               />
+            </div>
+
+            {/* Company Logo Upload */}
+            <div>
+              <label className="block text-[12px] font-semibold text-[#4B5563]">
+                Company logo
+              </label>
+              <div className="mt-1.5 flex items-center gap-3.5 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <div className="flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-[#E2E8F0] bg-white font-display text-[15px] font-semibold text-[#0F172A]">
+                  {getSafeImageUrl(companyLogoUrl) ? (
+                    <img
+                      src={getSafeImageUrl(companyLogoUrl)!}
+                      alt="Company logo preview"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    (company.trim().slice(0, 2) || 'CO').toUpperCase()
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#E2E8F0] bg-white px-3 text-[12px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer">
+                    <ImagePlus size={13} />
+                    <span>
+                      {uploadingLogo
+                        ? 'Uploading...'
+                        : companyLogoUrl
+                          ? 'Change logo'
+                          : 'Upload logo'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      className="hidden"
+                      disabled={uploadingLogo}
+                      onChange={(e) => void handleLogoFileChange(e)}
+                    />
+                  </label>
+                  {companyLogoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setCompanyLogoUrl(undefined)}
+                      className="inline-flex h-[32px] items-center gap-1 rounded-[9px] border border-[#E2E8F0] bg-white px-2.5 text-[12px] font-semibold text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+                    >
+                      <X size={13} />
+                      <span>Remove</span>
+                    </button>
+                  )}
+                  <p className="w-full text-[11px] text-[#64748B]">
+                    PNG, JPEG, WebP, or GIF up to 3 MB.
+                  </p>
+                </div>
+              </div>
+              {logoError && (
+                <p className="mt-1 text-[11.5px] font-medium text-[#DC2626]">
+                  {logoError}
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -4226,7 +4536,7 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
                   placeholder="Company name"
-                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[14px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[14px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                 />
               </div>
 
@@ -4239,7 +4549,7 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
                   placeholder="e.g. Pakistan"
-                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[14px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[14px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                 />
               </div>
             </div>
@@ -4257,7 +4567,7 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
                         e.target.value as 'Fixed price' | 'Hourly'
                       )
                     }
-                    className="h-[38px] w-full appearance-none rounded-[12px] border border-[#E7E6EB] bg-white pr-9 pl-3 text-[13px] font-medium text-[#1F2937] focus:border-[#6D28D9] focus:outline-none cursor-pointer"
+                    className="h-[38px] w-full appearance-none rounded-[12px] border border-[#E2E8F0] bg-white pr-9 pl-3 text-[13px] font-medium text-[#1F2937] focus:border-[#0F172A] focus:outline-none cursor-pointer"
                   >
                     <option value="Fixed price">Fixed price</option>
                     <option value="Hourly">Hourly</option>
@@ -4278,7 +4588,7 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
                   value={rateLabel}
                   onChange={(e) => setRateLabel(e.target.value)}
                   placeholder="PKR 50,000 or PKR 3,500 / hour"
-                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                 />
               </div>
 
@@ -4291,12 +4601,12 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
                   placeholder="e.g. 2 weeks"
-                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <label className="block text-[12px] font-semibold text-[#4B5563]">
                   Experience level
@@ -4306,7 +4616,23 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
                   value={experienceLevel}
                   onChange={(e) => setExperienceLevel(e.target.value)}
                   placeholder="e.g. Mid–Senior"
-                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-semibold text-[#4B5563]">
+                  Positions
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={500}
+                  step={1}
+                  value={positions}
+                  onChange={(e) => setPositions(e.target.value)}
+                  placeholder="e.g. 3, 4, 5..."
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] tabular-nums focus:border-[#0F172A] focus:outline-none"
                 />
               </div>
 
@@ -4316,7 +4642,7 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
                     type="checkbox"
                     checked={isRemote}
                     onChange={(e) => setIsRemote(e.target.checked)}
-                    className="h-4 w-4 accent-[#6D28D9]"
+                    className="h-4 w-4 accent-[#0F172A]"
                   />
                   <span>Remote friendly</span>
                 </label>
@@ -4332,7 +4658,7 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
                 value={tagsText}
                 onChange={(e) => setTagsText(e.target.value)}
                 placeholder="Frontend, TypeScript, React"
-                className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
               />
             </div>
 
@@ -4345,7 +4671,7 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe the project scope, deliverables, and team context..."
-                className="mt-1 w-full rounded-[12px] border border-[#E7E6EB] p-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                className="mt-1 w-full rounded-[12px] border border-[#E2E8F0] p-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
               />
             </div>
 
@@ -4358,7 +4684,7 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
                 value={responsibilitiesText}
                 onChange={(e) => setResponsibilitiesText(e.target.value)}
                 placeholder="Audit existing API endpoints&#10;Deliver performance benchmarks"
-                className="mt-1 w-full rounded-[12px] border border-[#E7E6EB] p-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                className="mt-1 w-full rounded-[12px] border border-[#E2E8F0] p-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
               />
             </div>
 
@@ -4371,24 +4697,24 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
                 value={requirementsText}
                 onChange={(e) => setRequirementsText(e.target.value)}
                 placeholder="3+ years TypeScript experience&#10;Verified Kevord E-Passport"
-                className="mt-1 w-full rounded-[12px] border border-[#E7E6EB] p-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                className="mt-1 w-full rounded-[12px] border border-[#E2E8F0] p-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2.5 border-t border-[#E7E6EB] bg-white px-6 py-3.5">
+          <div className="flex justify-end gap-2.5 border-t border-[#E2E8F0] bg-white px-6 py-3.5">
             <button
               type="button"
               onClick={onClose}
-              className="h-[38px] rounded-[10px] border border-[#6D28D9] bg-white px-[18px] text-[13px] font-semibold text-[#6D28D9] hover:bg-[#EDE9FE] cursor-pointer"
+              className="h-[38px] rounded-[10px] border border-[#0F172A] bg-white px-[18px] text-[13px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="h-[38px] rounded-[10px] bg-[#6D28D9] px-[18px] text-[13px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+              className="h-[38px] rounded-[10px] bg-[#0F172A] px-[18px] text-[13px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
             >
-              Post opportunity
+              {isEditMode ? 'Save changes' : 'Post opportunity'}
             </button>
           </div>
         </form>
@@ -4397,21 +4723,33 @@ export const AddJobModal: React.FC<AddJobModalProps> = ({
   );
 };
 
-/* 9. Create Course Modal */
+/* 9. Create / Edit Course Modal */
 interface CreateCourseModalProps {
   open: boolean;
   defaultInstructor: string;
+  editingCourse?: CourseItem | null;
   onClose: () => void;
   onCreate: (data: {
     title: string;
     instructor: string;
-    category: Exclude<CourseCategory, 'All' | 'Enrolled'>;
+    category: Exclude<CourseCategory, 'All' | 'Enrolled'> | string;
     level: CourseItem['level'];
     totalSeats: number | null;
     price: number;
+    description?: string;
+    benefits?: string;
+    duration?: string;
+    startDate?: string;
+    endDate?: string;
+    dailyTime?: string;
+    imageUrl?: string;
     meetingLink?: string;
     bannerUrl?: string;
   }) => void;
+  onUpdate?: (
+    courseId: string,
+    updates: Partial<CourseItem> & {totalSeats?: number | null}
+  ) => void;
 }
 
 const CREATE_COURSE_CATEGORIES: Exclude<CourseCategory, 'All' | 'Enrolled'>[] = [
@@ -4430,20 +4768,32 @@ const COURSE_LEVELS: CourseItem['level'][] = [
 export const CreateCourseModal: React.FC<CreateCourseModalProps> = ({
   open,
   defaultInstructor,
+  editingCourse = null,
   onClose,
   onCreate,
+  onUpdate,
 }) => {
+  const isEditing = Boolean(editingCourse);
   const [title, setTitle] = useState('');
   const [instructor, setInstructor] = useState(defaultInstructor);
-  const [category, setCategory] =
-    useState<Exclude<CourseCategory, 'All' | 'Enrolled'>>('Frontend');
+  const [category, setCategory] = useState<string>('Frontend');
   const [level, setLevel] = useState<CourseItem['level']>('Intermediate');
+  const [description, setDescription] = useState('');
+  const [benefits, setBenefits] = useState('');
+  const [duration, setDuration] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [dailyTime, setDailyTime] = useState('');
   const [totalSeats, setTotalSeats] = useState('');
   const [price, setPrice] = useState('');
   const [meetingLink, setMeetingLink] = useState('');
+  const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
   const [bannerUrl, setBannerUrl] = useState<string | undefined>(undefined);
-  const [bannerCropFile, setBannerCropFile] = useState<File | null>(null);
-  const [uploadingBanner, setUploadingBanner] = useState(false);
+  const [cropState, setCropState] = useState<{
+    file: File;
+    target: 'banner' | 'image';
+  } | null>(null);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
   const [formError, setFormError] = useState('');
 
   const parseCoursePrice = (raw: string): number => {
@@ -4456,72 +4806,117 @@ export const CreateCourseModal: React.FC<CreateCourseModalProps> = ({
 
   useEffect(() => {
     if (open) {
-      setTitle('');
-      setInstructor(defaultInstructor || '');
-      setCategory('Frontend');
-      setLevel('Intermediate');
-      setTotalSeats('');
-      setPrice('');
-      setMeetingLink('');
-      setBannerUrl(undefined);
-      setBannerCropFile(null);
-      setUploadingBanner(false);
+      if (editingCourse) {
+        setTitle(editingCourse.title);
+        setInstructor(editingCourse.instructor);
+        setCategory(editingCourse.category);
+        setLevel(editingCourse.level);
+        setDescription(editingCourse.description ?? '');
+        setBenefits(editingCourse.benefits ?? '');
+        setDuration(editingCourse.duration ?? '');
+        setStartDate(editingCourse.startDate ?? '');
+        setEndDate(editingCourse.endDate ?? '');
+        setDailyTime(editingCourse.dailyTime ?? '');
+        setTotalSeats(
+          editingCourse.seatsLeft === null || editingCourse.seatsLeft === undefined
+            ? ''
+            : String(editingCourse.seatsLeft)
+        );
+        setPrice(editingCourse.price ? String(editingCourse.price) : '');
+        setMeetingLink(editingCourse.meetingLink ?? '');
+        setImageUrl(editingCourse.imageUrl);
+        setBannerUrl(editingCourse.bannerUrl);
+      } else {
+        setTitle('');
+        setInstructor(defaultInstructor || '');
+        setCategory('');
+        setLevel('Intermediate');
+        setDescription('');
+        setBenefits('');
+        setDuration('');
+        setStartDate('');
+        setEndDate('');
+        setDailyTime('');
+        setTotalSeats('');
+        setPrice('');
+        setMeetingLink('');
+        setImageUrl(undefined);
+        setBannerUrl(undefined);
+      }
+      setCropState(null);
+      setUploadingMedia(false);
       setFormError('');
     }
-  }, [open, defaultInstructor]);
+  }, [open, defaultInstructor, editingCourse]);
 
   if (!open) return null;
 
-  const uploadCourseBannerFile = async (file: File) => {
+  const uploadCourseMediaFile = async (file: File, target: 'banner' | 'image') => {
     if (file.size > MAX_BANNER_FILE_BYTES) {
-      setFormError('Course banner must be 3 MB or smaller.');
+      setFormError('Image must be 3 MB or smaller.');
       return;
     }
-    setUploadingBanner(true);
+    setUploadingMedia(true);
     setFormError('');
     try {
       const uploaded = await uploadMediaFile(file, 'courses');
-      setBannerUrl(uploaded);
+      if (target === 'banner') setBannerUrl(uploaded);
+      else setImageUrl(uploaded);
     } catch {
-      setFormError('Could not upload course banner image.');
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          if (target === 'banner') setBannerUrl(reader.result);
+          else setImageUrl(reader.result);
+        }
+      };
+      reader.readAsDataURL(file);
     } finally {
-      setUploadingBanner(false);
-      setBannerCropFile(null);
+      setUploadingMedia(false);
+      setCropState(null);
     }
   };
 
-  const handleBannerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMediaChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    target: 'banner' | 'image'
+  ) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
     if (!ALLOWED_BANNER_MIME_TYPES.includes(file.type.toLowerCase())) {
-      setFormError('Course banner must be a PNG, JPEG, WebP, or GIF image.');
+      setFormError('Images must be PNG, JPEG, WebP, or GIF.');
       return;
     }
     setFormError('');
     if (file.type === 'image/gif') {
-      void uploadCourseBannerFile(file);
+      void uploadCourseMediaFile(file, target);
       return;
     }
-    setBannerCropFile(file);
+    setCropState({file, target});
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (uploadingBanner) return;
+    if (uploadingMedia) return;
     if (title.trim().length < 3) {
-      setFormError('Course title must be at least 3 characters.');
+      setFormError('Course name must be at least 3 characters.');
       return;
     }
 
     let seatsValue: number | null = null;
     if (totalSeats.trim() !== '') {
       const parsedSeats = Number(totalSeats.trim());
-      if (!Number.isInteger(parsedSeats) || parsedSeats < 1 || parsedSeats > 500) {
-        setFormError('Available seats must be a whole number between 1 and 500, or leave empty for unlimited.');
+      if (!Number.isInteger(parsedSeats) || parsedSeats < 0 || parsedSeats > 5000) {
+        setFormError('Remaining seats must be a whole number (0–5000), or leave empty for unlimited.');
         return;
       }
       seatsValue = parsedSeats;
+    }
+
+    if (startDate && endDate && endDate < startDate) {
+      setFormError('End date cannot be earlier than start date.');
+      return;
     }
 
     const meetingCheck = normalizeGoogleMeetLink(meetingLink);
@@ -4531,15 +4926,46 @@ export const CreateCourseModal: React.FC<CreateCourseModalProps> = ({
     }
 
     const priceNum = parseCoursePrice(price);
+    const cleanCategory = category.trim() || 'General';
     setFormError('');
+
+    if (isEditing && editingCourse && onUpdate) {
+      onUpdate(editingCourse.id, {
+        title: title.trim(),
+        instructor: instructor.trim() || defaultInstructor || 'Kevord Instructor',
+        category: cleanCategory,
+        level,
+        seatsLeft: seatsValue,
+        totalSeats: seatsValue,
+        price: priceNum,
+        description: description.trim() || undefined,
+        benefits: benefits.trim() || undefined,
+        duration: duration.trim() || undefined,
+        startDate: startDate || undefined,
+        endDate: endDate || undefined,
+        dailyTime: dailyTime || undefined,
+        imageUrl: getSafeImageUrl(imageUrl),
+        bannerUrl: getSafeImageUrl(bannerUrl),
+        meetingLink: meetingCheck.value ?? undefined,
+      });
+      onClose();
+      return;
+    }
 
     onCreate({
       title: title.trim(),
       instructor: instructor.trim() || defaultInstructor || 'Kevord Instructor',
-      category,
+      category: cleanCategory,
       level,
       totalSeats: seatsValue,
       price: priceNum,
+      description: description.trim() || undefined,
+      benefits: benefits.trim() || undefined,
+      duration: duration.trim() || undefined,
+      startDate: startDate || undefined,
+      endDate: endDate || undefined,
+      dailyTime: dailyTime || undefined,
+      imageUrl: getSafeImageUrl(imageUrl),
       meetingLink: meetingCheck.value ?? undefined,
       bannerUrl: getSafeImageUrl(bannerUrl),
     });
@@ -4547,25 +4973,26 @@ export const CreateCourseModal: React.FC<CreateCourseModalProps> = ({
   };
 
   const safeBannerPreview = getSafeImageUrl(bannerUrl);
+  const safeImagePreview = getSafeImageUrl(imageUrl);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F2937]/30 p-4">
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Create course"
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[18px] border border-[#E7E6EB] bg-white p-6"
+        aria-label={isEditing ? 'Edit course' : 'Create course'}
+        className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-white"
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-[18px] font-semibold text-[#4C1D95]">
-            Create a course
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4">
+          <h2 className="font-display text-[18px] font-semibold text-[#0F172A]">
+            {isEditing ? 'Edit course' : 'Create a course'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -4574,225 +5001,332 @@ export const CreateCourseModal: React.FC<CreateCourseModalProps> = ({
         <form
           onSubmit={handleSubmit}
           onKeyDown={preventEnterInputSubmit}
-          className="mt-4 space-y-4"
+          className="flex min-h-0 flex-1 flex-col overflow-hidden"
         >
-          {/* Optional course banner upload */}
-          <div>
-            <label className="block text-[12px] font-semibold text-[#4B5563]">
-              Course banner (optional)
-            </label>
-            <div className="relative mt-1.5 h-[96px] w-full overflow-hidden rounded-[12px] border border-[#DDD6FE] bg-[#EDE9FE]">
-              {safeBannerPreview ? (
-                <img
-                  src={safeBannerPreview}
-                  alt="Course banner preview"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-[12px] font-medium text-[#6D28D9]">
-                  Default lavender banner
-                </div>
-              )}
-              <div className="absolute right-2 bottom-2 flex items-center gap-1.5">
-                <label className="inline-flex h-[30px] items-center gap-1.5 rounded-[8px] border border-[#E7E6EB] bg-white/95 px-2.5 text-[11.5px] font-semibold text-[#4C1D95] shadow-sm hover:bg-white cursor-pointer">
-                  <ImagePlus size={13} />
-                  <span>
-                    {uploadingBanner
-                      ? 'Uploading...'
-                      : safeBannerPreview
-                        ? 'Change banner'
-                        : 'Upload banner'}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp,image/gif"
-                    className="hidden"
-                    disabled={uploadingBanner}
-                    onChange={(e) => void handleBannerChange(e)}
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
+            {/* Course Banner + Course Picture Uploads */}
+            <div>
+              <label className="block text-[12px] font-semibold text-[#4B5563]">
+                Course banner & picture
+              </label>
+              <div className="relative mt-1.5 h-[104px] w-full overflow-hidden rounded-[12px] border border-[#E2E8F0] bg-[#F1F5F9]">
+                {safeBannerPreview ? (
+                  <img
+                    src={safeBannerPreview}
+                    alt="Course banner preview"
+                    className="h-full w-full object-cover"
                   />
-                </label>
-                {safeBannerPreview && (
-                  <button
-                    type="button"
-                    disabled={uploadingBanner}
-                    onClick={() => setBannerUrl(undefined)}
-                    aria-label="Remove banner"
-                    className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-[8px] border border-[#E7E6EB] bg-white/95 text-[#4B5563] shadow-sm hover:bg-[#FEE2E2] hover:text-[#DC2626] cursor-pointer"
-                  >
-                    <X size={13} />
-                  </button>
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-[12px] font-medium text-[#64748B]">
+                    Course banner preview
+                  </div>
                 )}
+                <div className="absolute right-2 bottom-2 flex items-center gap-1.5">
+                  <label className="inline-flex h-[30px] items-center gap-1.5 rounded-[8px] border border-[#E2E8F0] bg-white/95 px-2.5 text-[11.5px] font-semibold text-[#0F172A] shadow-sm hover:bg-white cursor-pointer">
+                    <ImagePlus size={13} />
+                    <span>
+                      {uploadingMedia
+                        ? 'Uploading...'
+                        : safeBannerPreview
+                          ? 'Change banner'
+                          : 'Upload banner'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      className="hidden"
+                      disabled={uploadingMedia}
+                      onChange={(e) => handleMediaChange(e, 'banner')}
+                    />
+                  </label>
+                  {safeBannerPreview && (
+                    <button
+                      type="button"
+                      disabled={uploadingMedia}
+                      onClick={() => setBannerUrl(undefined)}
+                      aria-label="Remove banner"
+                      className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-[8px] border border-[#E2E8F0] bg-white/95 text-[#4B5563] shadow-sm hover:bg-[#FEE2E2] hover:text-[#DC2626] cursor-pointer"
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="-mt-7 flex flex-wrap items-end gap-3 px-3">
+                <div className="relative z-10 flex h-[60px] w-[60px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] border-[3px] border-white bg-[#CBD5E1] font-display text-[13px] font-semibold text-[#0F172A] shadow-md">
+                  {safeImagePreview ? (
+                    <img
+                      src={safeImagePreview}
+                      alt="Course picture preview"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span>IMG</span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 pb-1">
+                  <label className="inline-flex h-[30px] items-center gap-1.5 rounded-[8px] border border-[#E2E8F0] bg-white px-2.5 text-[11.5px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer">
+                    <ImagePlus size={13} />
+                    <span>{safeImagePreview ? 'Change picture' : 'Course picture'}</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      className="hidden"
+                      disabled={uploadingMedia}
+                      onChange={(e) => handleMediaChange(e, 'image')}
+                    />
+                  </label>
+                  {safeImagePreview && (
+                    <button
+                      type="button"
+                      onClick={() => setImageUrl(undefined)}
+                      className="inline-flex h-[30px] items-center rounded-[8px] border border-[#E2E8F0] bg-white px-2 text-[11.5px] font-semibold text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-          <div>
-            <label className="block text-[12px] font-semibold text-[#4B5563]">
-              Course title
-            </label>
-            <input
-              type="text"
-              required
-              minLength={3}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Distributed Systems Architecture"
-              className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[14px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
-            />
-          </div>
 
-          <div>
-            <label className="block text-[12px] font-semibold text-[#4B5563]">
-              Instructor
-            </label>
-            <input
-              type="text"
-              value={instructor}
-              onChange={(e) => setInstructor(e.target.value)}
-              placeholder="Instructor full name"
-              className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[14px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
-            />
-          </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-[12px] font-semibold text-[#4B5563]">
+                  Course name
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={3}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g. Distributed Systems Architecture"
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                />
+              </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-[12px] font-semibold text-[#4B5563]">
-                Category
-              </label>
-              <div className="relative mt-1">
-                <select
+              <div>
+                <label className="block text-[12px] font-semibold text-[#4B5563]">
+                  Instructor name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={instructor}
+                  onChange={(e) => setInstructor(e.target.value)}
+                  placeholder="Instructor full name"
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-[12px] font-semibold text-[#4B5563]">
+                  Category
+                </label>
+                <input
+                  type="text"
+                  maxLength={40}
                   value={category}
-                  onChange={(e) =>
-                    setCategory(
-                      e.target.value as Exclude<CourseCategory, 'All' | 'Enrolled'>
-                    )
-                  }
-                  className="h-[38px] w-full appearance-none rounded-[12px] border border-[#E7E6EB] bg-white pr-9 pl-3 text-[13px] font-medium text-[#1F2937] focus:border-[#6D28D9] focus:outline-none cursor-pointer"
-                >
-                  {CREATE_COURSE_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  size={15}
-                  className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[#6B7280]"
+                  onChange={(e) => setCategory(e.target.value)}
+                  placeholder="e.g. Frontend, Design, AI"
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] bg-white px-3 text-[13px] font-medium text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                 />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-semibold text-[#4B5563]">
+                  Difficulty level
+                </label>
+                <div className="relative mt-1">
+                  <select
+                    value={level}
+                    onChange={(e) =>
+                      setLevel(e.target.value as CourseItem['level'])
+                    }
+                    className="h-[38px] w-full appearance-none rounded-[12px] border border-[#E2E8F0] bg-white pr-9 pl-3 text-[13px] font-medium text-[#1F2937] focus:border-[#0F172A] focus:outline-none cursor-pointer"
+                  >
+                    {COURSE_LEVELS.map((lvl) => (
+                      <option key={lvl} value={lvl}>
+                        {lvl}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    size={15}
+                    className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[#6B7280]"
+                  />
+                </div>
               </div>
             </div>
 
             <div>
               <label className="block text-[12px] font-semibold text-[#4B5563]">
-                Difficulty level
+                Description
               </label>
-              <div className="relative mt-1">
-                <select
-                  value={level}
-                  onChange={(e) =>
-                    setLevel(e.target.value as CourseItem['level'])
-                  }
-                  className="h-[38px] w-full appearance-none rounded-[12px] border border-[#E7E6EB] bg-white pr-9 pl-3 text-[13px] font-medium text-[#1F2937] focus:border-[#6D28D9] focus:outline-none cursor-pointer"
-                >
-                  {COURSE_LEVELS.map((lvl) => (
-                    <option key={lvl} value={lvl}>
-                      {lvl}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  size={15}
-                  className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[#6B7280]"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-[12px] font-semibold text-[#4B5563]">
-                Available seats (optional)
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={500}
-                value={totalSeats}
-                onChange={(e) => setTotalSeats(e.target.value)}
-                placeholder="Unlimited"
-                className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] tabular-nums focus:border-[#6D28D9] focus:outline-none"
+              <textarea
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="What learners will build, topics covered, and prerequisites..."
+                className="mt-1 w-full rounded-[12px] border border-[#E2E8F0] p-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
               />
-              <p className="mt-1 text-[11px] text-[#6B7280]">
-                Leave empty for unlimited seats.
-              </p>
             </div>
 
             <div>
               <label className="block text-[12px] font-semibold text-[#4B5563]">
-                Price (PKR)
+                Benefits (one per line or summary)
+              </label>
+              <textarea
+                rows={2}
+                value={benefits}
+                onChange={(e) => setBenefits(e.target.value)}
+                placeholder="Live Q&A sessions&#10;Certificate of completion&#10;Hands-on portfolio project"
+                className="mt-1 w-full rounded-[12px] border border-[#E2E8F0] p-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+              />
+            </div>
+
+            {/* Duration, Fee, Remaining Seats */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label className="block text-[12px] font-semibold text-[#4B5563]">
+                  Duration
+                </label>
+                <input
+                  type="text"
+                  value={duration}
+                  onChange={(e) => setDuration(e.target.value)}
+                  placeholder="e.g. 6 weeks"
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-semibold text-[#4B5563]">
+                  Course fee (PKR)
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  placeholder="Free"
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] tabular-nums focus:border-[#0F172A] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-semibold text-[#4B5563]">
+                  Seats remaining
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={5000}
+                  value={totalSeats}
+                  onChange={(e) => setTotalSeats(e.target.value)}
+                  placeholder="Unlimited"
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] tabular-nums focus:border-[#0F172A] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Start Date, End Date & Daily Class Time */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label className="block text-[12px] font-semibold text-[#4B5563]">
+                  Start date
+                </label>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-semibold text-[#4B5563]">
+                  End date
+                </label>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-semibold text-[#4B5563]">
+                  Daily class time
+                </label>
+                <input
+                  type="time"
+                  value={dailyTime}
+                  onChange={(e) => setDailyTime(e.target.value)}
+                  className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[12px] font-semibold text-[#4B5563]">
+                Daily Google Meet link (optional)
               </label>
               <input
                 type="text"
-                inputMode="numeric"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder="Free"
-                className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] tabular-nums focus:border-[#6D28D9] focus:outline-none"
+                value={meetingLink}
+                onChange={(e) => setMeetingLink(e.target.value)}
+                placeholder="https://meet.google.com/abc-defg-hij"
+                className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
               />
               <p className="mt-1 text-[11px] text-[#6B7280]">
-                {parseCoursePrice(price) === 0
-                  ? 'No digits entered — course will be Free.'
-                  : `Listed as PKR ${parseCoursePrice(price).toLocaleString()}.`}
+                You can update this Meet link and remaining seats daily whenever a class is scheduled.
               </p>
             </div>
+
+            {formError && (
+              <p className="rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] font-medium text-[#DC2626]">
+                {formError}
+              </p>
+            )}
           </div>
 
-          <div>
-            <label className="block text-[12px] font-semibold text-[#4B5563]">
-              Google Meet link (optional)
-            </label>
-            <input
-              type="text"
-              value={meetingLink}
-              onChange={(e) => setMeetingLink(e.target.value)}
-              placeholder="https://meet.google.com/abc-defg-hij"
-              className="mt-1 h-[38px] w-full rounded-[12px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
-            />
-            <p className="mt-1 text-[11px] text-[#6B7280]">
-              Enrolled learners will see a button to join this live session.
-            </p>
-          </div>
-
-          {formError && (
-            <p className="rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] font-medium text-[#DC2626]">
-              {formError}
-            </p>
-          )}
-
-          <div className="flex justify-end gap-2.5 pt-2">
+          <div className="flex justify-end gap-2.5 border-t border-[#E2E8F0] bg-white px-6 py-3.5">
             <button
               type="button"
               onClick={onClose}
-              className="h-[38px] rounded-[10px] border border-[#6D28D9] bg-white px-[18px] text-[13px] font-semibold text-[#6D28D9] hover:bg-[#EDE9FE] cursor-pointer"
+              className="h-[38px] rounded-[10px] border border-[#0F172A] bg-white px-[18px] text-[13px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="h-[38px] rounded-[10px] bg-[#6D28D9] px-[18px] text-[13px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+              disabled={uploadingMedia}
+              className="h-[38px] rounded-[10px] bg-[#0F172A] px-[18px] text-[13px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
             >
-              Publish course
+              {isEditing ? 'Save changes' : 'Publish course'}
             </button>
           </div>
         </form>
       </div>
       <ImageCropModal
-        file={bannerCropFile}
-        shape="rect"
-        aspect={3.4}
-        title="Adjust course banner"
-        saving={uploadingBanner}
-        onCancel={() => setBannerCropFile(null)}
-        onConfirm={(croppedFile) => uploadCourseBannerFile(croppedFile)}
+        file={cropState?.file ?? null}
+        shape={cropState?.target === 'image' ? 'circle' : 'rect'}
+        aspect={cropState?.target === 'image' ? 1 : 3.4}
+        title={
+          cropState?.target === 'image'
+            ? 'Adjust course picture'
+            : 'Adjust course banner'
+        }
+        saving={uploadingMedia}
+        onCancel={() => setCropState(null)}
+        onConfirm={(croppedFile) =>
+          uploadCourseMediaFile(croppedFile, cropState?.target ?? 'banner')
+        }
       />
     </div>
   );
@@ -4877,16 +5411,16 @@ export const ManageCourseAdminModal: React.FC<ManageCourseAdminModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={`Manage ${course.title}`}
-        className="w-full max-w-[540px] max-h-[90vh] overflow-y-auto rounded-[16px] border border-[#E7E6EB] bg-white p-6"
+        className="w-full max-w-[540px] max-h-[90vh] overflow-y-auto rounded-[16px] border border-[#E2E8F0] bg-white p-6"
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#EDE9FE] text-[#6D28D9]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F1F5F9] text-[#0F172A]">
               <UserCog size={18} />
             </div>
             <div>
-              <h2 className="font-display text-[17px] font-semibold text-[#4C1D95]">
+              <h2 className="font-display text-[17px] font-semibold text-[#0F172A]">
                 Manage course
               </h2>
               <p className="text-[12px] text-[#6B7280] line-clamp-1">
@@ -4898,7 +5432,7 @@ export const ManageCourseAdminModal: React.FC<ManageCourseAdminModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close manage course modal"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B7280] hover:bg-[#EDE9FE] hover:text-[#4C1D95] cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B7280] hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -4909,14 +5443,14 @@ export const ManageCourseAdminModal: React.FC<ManageCourseAdminModalProps> = ({
           <form
             onSubmit={handleSaveOwner}
             onKeyDown={preventEnterInputSubmit}
-            className="mt-5 space-y-3 rounded-[14px] border border-[#E7E6EB] bg-[#F8F7FC] p-4"
+            className="mt-5 space-y-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] p-4"
           >
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor="course-owner-select"
-                className="flex items-center gap-1.5 text-[12px] font-semibold text-[#4C1D95]"
+                className="flex items-center gap-1.5 text-[12px] font-semibold text-[#0F172A]"
               >
-                <Crown size={14} className="text-[#6D28D9]" />
+                <Crown size={14} className="text-[#0F172A]" />
                 <span>Course owner</span>
               </label>
               {course.ownerName && (
@@ -4932,7 +5466,7 @@ export const ManageCourseAdminModal: React.FC<ManageCourseAdminModalProps> = ({
                   id="course-owner-select"
                   value={selectedOwnerId}
                   onChange={(e) => setSelectedOwnerId(e.target.value)}
-                  className="h-[38px] w-full appearance-none rounded-[10px] border border-[#E7E6EB] bg-white px-3 pr-8 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                  className="h-[38px] w-full appearance-none rounded-[10px] border border-[#E2E8F0] bg-white px-3 pr-8 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                 >
                   {people.length === 0 ? (
                     <option value="">No users available</option>
@@ -4953,7 +5487,7 @@ export const ManageCourseAdminModal: React.FC<ManageCourseAdminModalProps> = ({
               <button
                 type="submit"
                 disabled={!selectedOwnerId || savingOwner}
-                className="h-[38px] shrink-0 rounded-[10px] bg-[#6D28D9] px-4 text-[12.5px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-50 cursor-pointer"
+                className="h-[38px] shrink-0 rounded-[10px] bg-[#0F172A] px-4 text-[12.5px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-50 cursor-pointer"
               >
                 {savingOwner ? 'Saving...' : 'Change owner'}
               </button>
@@ -4964,7 +5498,7 @@ export const ManageCourseAdminModal: React.FC<ManageCourseAdminModalProps> = ({
                 type="checkbox"
                 checked={syncInstructor}
                 onChange={(e) => setSyncInstructor(e.target.checked)}
-                className="h-4 w-4 accent-[#6D28D9]"
+                className="h-4 w-4 accent-[#0F172A]"
               />
               <span>Update displayed instructor name to new owner</span>
             </label>
@@ -4974,10 +5508,10 @@ export const ManageCourseAdminModal: React.FC<ManageCourseAdminModalProps> = ({
         {/* Instant learner enrollment management */}
         <div className="mt-5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-[14px] font-semibold text-[#4C1D95]">
+            <h3 className="font-display text-[14px] font-semibold text-[#0F172A]">
               Course learners
             </h3>
-            <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[11px] font-semibold text-[#4C1D95] tabular-nums">
+            <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A] tabular-nums">
               {course.enrolledUsers?.length ?? 0} enrolled ·{' '}
               {course.seatsLeft === null
                 ? 'Unlimited seats'
@@ -4990,10 +5524,10 @@ export const ManageCourseAdminModal: React.FC<ManageCourseAdminModalProps> = ({
             value={memberSearch}
             onChange={(e) => setMemberSearch(e.target.value)}
             placeholder="Search users to add or remove..."
-            className="h-[36px] w-full rounded-[10px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+            className="h-[36px] w-full rounded-[10px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
           />
 
-          <div className="max-h-[230px] space-y-1.5 overflow-y-auto rounded-[12px] border border-[#E7E6EB] p-2">
+          <div className="max-h-[230px] space-y-1.5 overflow-y-auto rounded-[12px] border border-[#E2E8F0] p-2">
             {filteredPeople.length === 0 ? (
               <p className="py-5 text-center text-[12px] text-[#6B7280]">
                 No matching members found.
@@ -5008,10 +5542,10 @@ export const ManageCourseAdminModal: React.FC<ManageCourseAdminModalProps> = ({
                 return (
                   <div
                     key={person.id}
-                    className="flex items-center justify-between gap-2 rounded-[9px] px-2.5 py-2 hover:bg-[#F6F5FA]"
+                    className="flex items-center justify-between gap-2 rounded-[9px] px-2.5 py-2 hover:bg-[#F8FAFC]"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#C4B5FD] text-[11px] font-semibold text-[#4C1D95]">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#CBD5E1] text-[11px] font-semibold text-[#0F172A]">
                         {person.initials}
                       </div>
                       <div className="min-w-0">
@@ -5027,7 +5561,7 @@ export const ManageCourseAdminModal: React.FC<ManageCourseAdminModalProps> = ({
                     </div>
 
                     {isCourseCreator ? (
-                      <span className="inline-flex h-[30px] shrink-0 items-center rounded-[8px] border border-[#DDD6FE] bg-[#F8F7FC] px-2.5 text-[11px] font-semibold text-[#4C1D95]">
+                      <span className="inline-flex h-[30px] shrink-0 items-center rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-[11px] font-semibold text-[#0F172A]">
                         Course owner
                       </span>
                     ) : isEnrolled ? (
@@ -5042,7 +5576,7 @@ export const ManageCourseAdminModal: React.FC<ManageCourseAdminModalProps> = ({
                             setBusyUserId(null);
                           }
                         }}
-                        className="inline-flex h-[30px] shrink-0 items-center gap-1 rounded-[8px] bg-[#EDE9FE] px-3 text-[11.5px] font-semibold text-[#4C1D95] hover:bg-[#FEE2E2] hover:text-[#DC2626] disabled:opacity-60 cursor-pointer"
+                        className="inline-flex h-[30px] shrink-0 items-center gap-1 rounded-[8px] bg-[#F1F5F9] px-3 text-[11.5px] font-semibold text-[#0F172A] hover:bg-[#FEE2E2] hover:text-[#DC2626] disabled:opacity-60 cursor-pointer"
                       >
                         <UserMinus size={12} />
                         <span>{busy ? 'Removing...' : 'Remove'}</span>
@@ -5059,7 +5593,7 @@ export const ManageCourseAdminModal: React.FC<ManageCourseAdminModalProps> = ({
                             setBusyUserId(null);
                           }
                         }}
-                        className="inline-flex h-[30px] shrink-0 items-center gap-1 rounded-[8px] bg-[#6D28D9] px-3 text-[11.5px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+                        className="inline-flex h-[30px] shrink-0 items-center gap-1 rounded-[8px] bg-[#0F172A] px-3 text-[11.5px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
                       >
                         <UserPlus size={12} />
                         <span>{busy ? 'Adding...' : 'Add'}</span>
@@ -5133,16 +5667,16 @@ export const AdminManageSupportersModal: React.FC<
         role="dialog"
         aria-modal="true"
         aria-label={`Manage supporters for ${targetUser.name}`}
-        className="w-full max-w-[520px] max-h-[90vh] overflow-y-auto rounded-[16px] border border-[#E7E6EB] bg-white p-6"
+        className="w-full max-w-[520px] max-h-[90vh] overflow-y-auto rounded-[16px] border border-[#E2E8F0] bg-white p-6"
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#EDE9FE] text-[#6D28D9]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F1F5F9] text-[#0F172A]">
               <Users size={18} />
             </div>
             <div>
-              <h2 className="font-display text-[17px] font-semibold text-[#4C1D95]">
+              <h2 className="font-display text-[17px] font-semibold text-[#0F172A]">
                 Manage supporters
               </h2>
               <p className="text-[12px] text-[#6B7280]">
@@ -5154,7 +5688,7 @@ export const AdminManageSupportersModal: React.FC<
             type="button"
             onClick={onClose}
             aria-label="Close manage supporters modal"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B7280] hover:bg-[#EDE9FE] hover:text-[#4C1D95] cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B7280] hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -5162,10 +5696,10 @@ export const AdminManageSupportersModal: React.FC<
 
         <div className="mt-4 flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#4B5563]">
-            <BadgeCheck size={14} className="text-[#6D28D9]" />
+            <BadgeCheck size={14} className="text-[#0F172A]" />
             <span>Changes apply immediately without pending approval</span>
           </span>
-          <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[11px] font-semibold text-[#4C1D95] tabular-nums">
+          <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A] tabular-nums">
             {supporterIds.length} connected
           </span>
         </div>
@@ -5175,10 +5709,10 @@ export const AdminManageSupportersModal: React.FC<
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search members by name or role..."
-          className="mt-3 h-[38px] w-full rounded-[10px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+          className="mt-3 h-[38px] w-full rounded-[10px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
         />
 
-        <div className="mt-3 max-h-[300px] space-y-1.5 overflow-y-auto rounded-[12px] border border-[#E7E6EB] p-2">
+        <div className="mt-3 max-h-[300px] space-y-1.5 overflow-y-auto rounded-[12px] border border-[#E2E8F0] p-2">
           {loading ? (
             <p className="py-8 text-center text-[12.5px] text-[#6B7280]">
               Loading supporter connections...
@@ -5194,10 +5728,10 @@ export const AdminManageSupportersModal: React.FC<
               return (
                 <div
                   key={person.id}
-                  className="flex items-center justify-between gap-2 rounded-[9px] px-2.5 py-2 hover:bg-[#F6F5FA]"
+                  className="flex items-center justify-between gap-2 rounded-[9px] px-2.5 py-2 hover:bg-[#F8FAFC]"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#C4B5FD] text-[11px] font-semibold text-[#4C1D95]">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#CBD5E1] text-[11px] font-semibold text-[#0F172A]">
                       {person.initials}
                     </div>
                     <div className="min-w-0">
@@ -5224,7 +5758,7 @@ export const AdminManageSupportersModal: React.FC<
                           setBusyId(null);
                         }
                       }}
-                      className="inline-flex h-[30px] shrink-0 items-center gap-1 rounded-[8px] bg-[#EDE9FE] px-3 text-[11.5px] font-semibold text-[#4C1D95] hover:bg-[#FEE2E2] hover:text-[#DC2626] disabled:opacity-60 cursor-pointer"
+                      className="inline-flex h-[30px] shrink-0 items-center gap-1 rounded-[8px] bg-[#F1F5F9] px-3 text-[11.5px] font-semibold text-[#0F172A] hover:bg-[#FEE2E2] hover:text-[#DC2626] disabled:opacity-60 cursor-pointer"
                     >
                       <UserMinus size={12} />
                       <span>{busy ? 'Removing...' : 'Remove'}</span>
@@ -5241,7 +5775,7 @@ export const AdminManageSupportersModal: React.FC<
                           setBusyId(null);
                         }
                       }}
-                      className="inline-flex h-[30px] shrink-0 items-center gap-1 rounded-[8px] bg-[#6D28D9] px-3 text-[11.5px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+                      className="inline-flex h-[30px] shrink-0 items-center gap-1 rounded-[8px] bg-[#0F172A] px-3 text-[11.5px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
                     >
                       <UserPlus size={12} />
                       <span>{busy ? 'Adding...' : 'Add'}</span>

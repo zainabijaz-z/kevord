@@ -1,7 +1,9 @@
 import React, {useMemo} from 'react';
 import {
   CheckCircle2,
+  ClipboardCheck,
   Clock,
+  History,
   IdCard,
   QrCode,
   Send,
@@ -39,6 +41,8 @@ interface BillingViewProps {
   onOpenPassportQr?: () => void;
   onOpenPassportVerify?: () => void;
   onBrowseOpportunities?: () => void;
+  onOpenRequests?: () => void;
+  onOpenUpdates?: () => void;
 }
 
 function formatPkr(amount: number): string {
@@ -54,6 +58,8 @@ export const BillingView: React.FC<BillingViewProps> = ({
   submittingPassportType = null,
   onRequestPassport,
   onOpenPassportPayment,
+  onOpenRequests,
+  onOpenUpdates,
 }) => {
   const hasSilver = hasSilverPassport(profile);
   const hasGolden = hasGoldenPassport(profile);
@@ -76,8 +82,45 @@ export const BillingView: React.FC<BillingViewProps> = ({
     passportPlans.employer ?? DEFAULT_PASSPORT_PLANS.employer,
   ];
 
+  const isOwnerOrManager = Boolean(profile.isOwner || profile.isManager);
+
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div className="space-y-4">
+      {isOwnerOrManager && (onOpenRequests || onOpenUpdates) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-5 py-3.5">
+          <div>
+            <div className="font-display text-[14px] font-semibold text-[#0F172A]">
+              Owner Governance Tools
+            </div>
+            <div className="text-[12px] text-[#64748B]">
+              Review incoming E-Passport applications or manage platform releases.
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {onOpenRequests && (
+              <button
+                type="button"
+                onClick={onOpenRequests}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[12.5px] font-medium text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
+              >
+                <ClipboardCheck size={14} className="text-[#1E3A8A]" />
+                <span>Manage Requests</span>
+              </button>
+            )}
+            {onOpenUpdates && (
+              <button
+                type="button"
+                onClick={onOpenUpdates}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[12.5px] font-medium text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
+              >
+                <History size={14} className="text-[#1E3A8A]" />
+                <span>Release Updates</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {planList.map((plan) => {
         const isGoldenPlan = plan.type === 'employer';
         const isCurrentlyOwned = isGoldenPlan ? hasGolden : hasSilver;
@@ -181,7 +224,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
               </ul>
             </div>
 
-            <div className="mt-6 border-t border-[#E7E6EB] pt-4">
+            <div className="mt-6 border-t border-[#E2E8F0] pt-4">
               {isCurrentlyOwned ? (
                 <div className="flex items-center justify-between gap-2 text-[12.5px]">
                   <span className="font-semibold text-[#1F2937]">
@@ -208,7 +251,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
                 <button
                   type="button"
                   disabled
-                  className="flex h-[42px] w-full items-center justify-center gap-2 rounded-[10px] border border-[#DDD6FE] bg-[#EDE9FE] px-4 text-[13px] font-semibold text-[#4C1D95] cursor-not-allowed"
+                  className="flex h-[42px] w-full items-center justify-center gap-2 rounded-[10px] border border-[#E2E8F0] bg-[#F1F5F9] px-4 text-[13px] font-semibold text-[#0F172A] cursor-not-allowed"
                 >
                   <Clock size={15} />
                   <span>Requested · Awaiting Owner</span>
@@ -245,6 +288,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
           </article>
         );
       })}
+      </div>
     </div>
   );
 };

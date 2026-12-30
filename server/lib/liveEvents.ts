@@ -18,7 +18,9 @@ export type LiveEventTopic =
   | 'session_replaced'
   | 'vent_message'
   | 'vent_message_edited'
-  | 'vent_message_deleted';
+  | 'vent_message_deleted'
+  | 'official_update'
+  | 'support_updated';
 
 export interface LiveEventPayload {
   topic: LiveEventTopic;
@@ -30,6 +32,9 @@ export interface LiveEventPayload {
   senderId?: string;
   recipientId?: string;
   sessionId?: string;
+  section?: string;
+  postId?: string;
+  ticketId?: string;
   message?: Record<string, unknown>;
 }
 

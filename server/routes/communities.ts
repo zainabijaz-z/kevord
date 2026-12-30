@@ -89,27 +89,42 @@ function resolveAllowMessageDeletion(row: {
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const VALID_CATEGORIES = new Set([
-  'Frontend',
-  'Systems & Cloud',
-  'Security',
-  'Design',
-  'AI & Data',
-  'General',
-]);
+const ALLOWED_DATA_IMAGE_PREFIXES = [
+  'data:image/png;base64,',
+  'data:image/jpeg;base64,',
+  'data:image/jpg;base64,',
+  'data:image/webp;base64,',
+  'data:image/gif;base64,',
+];
+const MAX_IMAGE_URL_LENGTH = 3_500_000;
+const MAX_REPORTS_LOG = 1000;
+const communityReportsLog: Array<{
+  reportId: string;
+  communityId: string;
+  reporterId: string;
+  reason: string;
+  details: string | null;
+  createdAt: string;
+}> = [];
 
 function formatRelativeTime(isoDate: string): string {
   return formatRelativeTimePk(isoDate);
 }
 
 function isSafeImageUrl(url: string | undefined): url is string {
-  if (!url) return false;
+  if (typeof url !== 'string') return false;
   const trimmed = url.trim();
-  return (
-    trimmed.startsWith('https://') ||
-    trimmed.startsWith('http://') ||
-    trimmed.startsWith('data:image/')
-  );
+  if (!trimmed || trimmed.length > MAX_IMAGE_URL_LENGTH) return false;
+  if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
+    try {
+      const parsed = new URL(trimmed);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch {
+      return false;
+    }
+  }
+  const lower = trimmed.toLowerCase();
+  return ALLOWED_DATA_IMAGE_PREFIXES.some((prefix) => lower.startsWith(prefix));
 }
 
 function computeInitials(name: string): string {
@@ -286,7 +301,7 @@ export function createCommunitiesRouter(): Router {
 
     const name = String(req.body?.name ?? '').trim();
     const rawCategory = String(req.body?.category ?? 'General').trim();
-    const category = VALID_CATEGORIES.has(rawCategory) ? rawCategory : 'General';
+    const category = rawCategory ? rawCategory.slice(0, 40) : 'General';
     const description =
       String(req.body?.description ?? '').trim() ||
       'Community workspace for focused collaboration.';
@@ -913,11 +928,8 @@ export function createCommunitiesRouter(): Router {
       updates.name = nextName;
       updates.initials = computeInitials(nextName);
     }
-    if (
-      typeof req.body?.category === 'string' &&
-      VALID_CATEGORIES.has(req.body.category.trim())
-    ) {
-      updates.category = req.body.category.trim();
+    if (typeof req.body?.category === 'string' && req.body.category.trim().length > 0) {
+      updates.category = req.body.category.trim().slice(0, 40);
     }
     if (typeof req.body?.description === 'string') {
       updates.description = req.body.description.trim().slice(0, 1000);
@@ -1108,6 +1120,61 @@ export function createCommunitiesRouter(): Router {
 
     broadcastLiveEvent('communities');
     res.json({deletedId: communityId});
+  });
+
+  // POST /api/communities/:id/report
+  router.post('/:id/report', async (req, res) => {
+    const admin = getSupabaseAdmin();
+    if (!admin) {
+      res.status(503).json({error: 'Supabase is not configured.'});
+      return;
+    }
+    const user = await requireAuth(req, res);
+    if (!user) return;
+
+    const communityId = String(req.params.id ?? '').trim();
+    if (!UUID_REGEX.test(communityId)) {
+      res.status(400).json({error: 'Invalid community ID.'});
+      return;
+    }
+
+    const reason = String(req.body?.reason ?? '').trim();
+    const rawDetails =
+      typeof req.body?.details === 'string' ? req.body.details.trim() : '';
+    const details = rawDetails ? rawDetails.slice(0, 500) : null;
+
+    if (!reason || reason.length > 120) {
+      res
+        .status(400)
+        .json({error: 'Please provide a valid report reason (1–120 characters).'});
+      return;
+    }
+
+    const {data: community} = await admin
+      .from('communities')
+      .select('id')
+      .eq('id', communityId)
+      .maybeSingle();
+
+    if (!community) {
+      res.status(404).json({error: 'Community not found.'});
+      return;
+    }
+
+    const reportId = crypto.randomUUID();
+    communityReportsLog.push({
+      reportId,
+      communityId,
+      reporterId: user.id,
+      reason,
+      details,
+      createdAt: new Date().toISOString(),
+    });
+    if (communityReportsLog.length > MAX_REPORTS_LOG) {
+      communityReportsLog.splice(0, communityReportsLog.length - MAX_REPORTS_LOG);
+    }
+
+    res.status(201).json({ok: true, reportId});
   });
 
   return router;

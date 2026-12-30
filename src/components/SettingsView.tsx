@@ -308,19 +308,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     <div className="w-full space-y-4">
       {/* Account & Security */}
       <section
-        className="rounded-[16px] border border-[#E7E6EB] bg-white p-6"
+        className="rounded-[16px] border border-[#E2E8F0] bg-white p-6"
         style={{boxShadow: 'var(--shadow-card)'}}
       >
-        <h2 className="font-display text-[15px] font-semibold text-[#4C1D95]">
+        <h2 className="font-display text-[15px] font-semibold text-[#0F172A]">
           Account & security
         </h2>
 
-        <div className="mt-3 divide-y divide-[#E7E6EB]">
+        <div className="mt-3 divide-y divide-[#E2E8F0]">
           {/* 1. Email Change */}
           <div className="py-3.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
-                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#EDE9FE] text-[#4C1D95]">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F1F5F9] text-[#0F172A]">
                   <Mail size={16} />
                 </div>
                 <div className="min-w-0">
@@ -339,7 +339,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   setEmailError('');
                   setEmailFormOpen((prev) => !prev);
                 }}
-                className="h-[34px] shrink-0 rounded-[10px] border border-[#DDD6FE] bg-white px-3.5 text-[12px] font-semibold text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] cursor-pointer whitespace-nowrap"
+                className="h-[34px] shrink-0 rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 text-[12px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer whitespace-nowrap"
               >
                 {emailFormOpen ? 'Cancel' : 'Change email'}
               </button>
@@ -353,7 +353,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     e.preventDefault();
                   }
                 }}
-                className="mt-3.5 space-y-3 rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-4"
+                className="mt-3.5 space-y-3 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-4"
               >
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
@@ -365,7 +365,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       value={newEmail}
                       onChange={(e) => setNewEmail(e.target.value)}
                       placeholder="name@gmail.com"
-                      className="h-[38px] w-full rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                      className="h-[38px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -377,7 +377,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       value={emailPassword}
                       onChange={(e) => setEmailPassword(e.target.value)}
                       placeholder="Confirm password"
-                      className="h-[38px] w-full rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                      className="h-[38px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -390,14 +390,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setEmailFormOpen(false)}
-                    className="h-[34px] rounded-[10px] border border-[#E7E6EB] bg-white px-3.5 text-[12px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
+                    className="h-[34px] rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 text-[12px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={emailSaving}
-                    className="h-[34px] rounded-[10px] bg-[#6D28D9] px-4 text-[12px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+                    className="h-[34px] rounded-[10px] bg-[#0F172A] px-4 text-[12px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
                   >
                     {emailSaving ? 'Saving...' : 'Save email'}
                   </button>
@@ -410,7 +410,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="py-3.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
-                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#EDE9FE] text-[#4C1D95]">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F1F5F9] text-[#0F172A]">
                   <KeyRound size={16} />
                 </div>
                 <div className="min-w-0">
@@ -428,7 +428,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   setPasswordError('');
                   setPasswordFormOpen((prev) => !prev);
                 }}
-                className="h-[34px] shrink-0 rounded-[10px] border border-[#DDD6FE] bg-white px-3.5 text-[12px] font-semibold text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] cursor-pointer whitespace-nowrap"
+                className="h-[34px] shrink-0 rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 text-[12px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer whitespace-nowrap"
               >
                 {passwordFormOpen ? 'Cancel' : 'Change password'}
               </button>
@@ -442,7 +442,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     e.preventDefault();
                   }
                 }}
-                className="mt-3.5 space-y-3 rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-4"
+                className="mt-3.5 space-y-3 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-4"
               >
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
@@ -454,7 +454,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="h-[38px] w-full rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                      className="h-[38px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -466,7 +466,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       value={nextPassword}
                       onChange={(e) => setNextPassword(e.target.value)}
                       placeholder="Min. 8 characters"
-                      className="h-[38px] w-full rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                      className="h-[38px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -478,7 +478,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Re-enter password"
-                      className="h-[38px] w-full rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                      className="h-[38px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -491,7 +491,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowPasswords((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#6B7280] hover:text-[#4C1D95] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#6B7280] hover:text-[#0F172A] cursor-pointer"
                   >
                     {showPasswords ? <EyeOff size={14} /> : <Eye size={14} />}
                     <span>{showPasswords ? 'Hide passwords' : 'Show passwords'}</span>
@@ -500,14 +500,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setPasswordFormOpen(false)}
-                      className="h-[34px] rounded-[10px] border border-[#E7E6EB] bg-white px-3.5 text-[12px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
+                      className="h-[34px] rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 text-[12px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={passwordSaving}
-                      className="h-[34px] rounded-[10px] bg-[#6D28D9] px-4 text-[12px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+                      className="h-[34px] rounded-[10px] bg-[#0F172A] px-4 text-[12px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
                     >
                       {passwordSaving ? 'Updating...' : 'Update password'}
                     </button>
@@ -525,7 +525,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${
                     twoFactorEnabled
                       ? 'bg-[#DCFCE7] text-[#16A34A]'
-                      : 'bg-[#EDE9FE] text-[#4C1D95]'
+                      : 'bg-[#F1F5F9] text-[#0F172A]'
                   }`}
                 >
                   <ShieldCheck size={16} />
@@ -559,8 +559,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onClick={() => void handleTwoFactorSwitch()}
                 className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 ease-out cursor-pointer disabled:cursor-wait disabled:opacity-75 ${
                   twoFactorEnabled || twoFaSetupOpen
-                    ? 'bg-[#6D28D9]'
-                    : 'bg-[#E7E6EB]'
+                    ? 'bg-[#0F172A]'
+                    : 'bg-[#E2E8F0]'
                 }`}
               >
                 <span
@@ -581,13 +581,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     e.preventDefault();
                   }
                 }}
-                className="mt-3.5 space-y-3 rounded-[12px] border border-[#DDD6FE] bg-[#F8F7FC] p-4"
+                className="mt-3.5 space-y-3 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-4"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                   <img
                     src={twoFaEnrollment.qrDataUrl}
                     alt="Google Authenticator QR code"
-                    className="h-[116px] w-[116px] shrink-0 rounded-[10px] border border-[#E7E6EB] bg-white p-1.5"
+                    className="h-[116px] w-[116px] shrink-0 rounded-[10px] border border-[#E2E8F0] bg-white p-1.5"
                   />
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="text-[13px] font-semibold text-[#1F2937]">
@@ -599,12 +599,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowManualKey((prev) => !prev)}
-                      className="text-[11px] font-semibold text-[#6D28D9] hover:underline cursor-pointer"
+                      className="text-[11px] font-semibold text-[#0F172A] hover:underline cursor-pointer"
                     >
                       {showManualKey ? 'Hide setup key' : "Can't scan? Show setup key"}
                     </button>
                     {showManualKey && (
-                      <div className="inline-block rounded-[8px] border border-[#DDD6FE] bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-[#4C1D95]">
+                      <div className="inline-block rounded-[8px] border border-[#E2E8F0] bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-[#0F172A]">
                         {twoFaEnrollment.manualSecret}
                       </div>
                     )}
@@ -621,12 +621,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       setTwoFaCode(e.target.value.replace(/\D/g, '').slice(0, 6))
                     }
                     placeholder="6-digit code"
-                    className="h-[38px] w-[170px] rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-center font-mono text-[14px] font-semibold tracking-[0.2em] text-[#1F2937] tabular-nums focus:border-[#6D28D9] focus:outline-none"
+                    className="h-[38px] w-[170px] rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-center font-mono text-[14px] font-semibold tracking-[0.2em] text-[#1F2937] tabular-nums focus:border-[#0F172A] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={twoFaBusy}
-                    className="h-[38px] rounded-[10px] bg-[#6D28D9] px-4 text-[12px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+                    className="h-[38px] rounded-[10px] bg-[#0F172A] px-4 text-[12px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
                   >
                     {twoFaBusy ? 'Verifying...' : 'Verify & enable 2FA'}
                   </button>
@@ -637,7 +637,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       setTwoFaEnrollment(null);
                       setTwoFaError('');
                     }}
-                    className="h-[38px] rounded-[10px] border border-[#E7E6EB] bg-white px-3.5 text-[12px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
+                    className="h-[38px] rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 text-[12px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -738,7 +738,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       value={deleteEmail}
                       onChange={(e) => setDeleteEmail(e.target.value)}
                       placeholder={currentEmail}
-                      className="h-[38px] w-full rounded-[10px] border border-[#E7E6EB] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#DC2626] focus:outline-none"
+                      className="h-[38px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#DC2626] focus:outline-none"
                     />
                   </div>
 
@@ -753,7 +753,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         value={deletePassword}
                         onChange={(e) => setDeletePassword(e.target.value)}
                         placeholder="Enter your password"
-                        className="h-[38px] w-full rounded-[10px] border border-[#E7E6EB] bg-white pr-9 pl-3 text-[13px] text-[#1F2937] focus:border-[#DC2626] focus:outline-none"
+                        className="h-[38px] w-full rounded-[10px] border border-[#E2E8F0] bg-white pr-9 pl-3 text-[13px] text-[#1F2937] focus:border-[#DC2626] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -783,7 +783,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           )
                         }
                         placeholder="000000"
-                        className="h-[38px] w-full rounded-[10px] border border-[#E7E6EB] bg-white px-3 font-mono text-[14px] font-semibold tracking-[0.2em] text-[#1F2937] tabular-nums focus:border-[#DC2626] focus:outline-none"
+                        className="h-[38px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 font-mono text-[14px] font-semibold tracking-[0.2em] text-[#1F2937] tabular-nums focus:border-[#DC2626] focus:outline-none"
                       />
                     </div>
                   )}
@@ -799,7 +799,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setDeleteFormOpen(false)}
-                    className="h-[34px] rounded-[10px] border border-[#E7E6EB] bg-white px-3.5 text-[12px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
+                    className="h-[34px] rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 text-[12px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -821,13 +821,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Preferences & Notifications */}
       <section
-        className="rounded-[16px] border border-[#E7E6EB] bg-white p-6"
+        className="rounded-[16px] border border-[#E2E8F0] bg-white p-6"
         style={{boxShadow: 'var(--shadow-card)'}}
       >
-        <h2 className="font-display text-[15px] font-semibold text-[#4C1D95]">
+        <h2 className="font-display text-[15px] font-semibold text-[#0F172A]">
           Preferences and privacy
         </h2>
-        <div className="mt-3 divide-y divide-[#E7E6EB]">
+        <div className="mt-3 divide-y divide-[#E2E8F0]">
           {SETTING_ROWS.map((row) => {
             const enabled = settings[row.key];
             return (
@@ -850,7 +850,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   aria-label={row.title}
                   onClick={() => onToggleSetting(row.key)}
                   className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 ease-out cursor-pointer ${
-                    enabled ? 'bg-[#6D28D9]' : 'bg-[#E7E6EB]'
+                    enabled ? 'bg-[#0F172A]' : 'bg-[#E2E8F0]'
                   }`}
                 >
                   <span
@@ -883,8 +883,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     onClick={() => onChangeMessageRetention?.(opt.id)}
                     className={`rounded-[9px] px-3 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       active
-                        ? 'bg-[#6D28D9] text-white'
-                        : 'bg-[#EDE9FE] text-[#4C1D95] hover:bg-[#DDD6FE]'
+                        ? 'bg-[#0F172A] text-white'
+                        : 'bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
                     }`}
                   >
                     {opt.label}

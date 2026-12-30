@@ -17,7 +17,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import type {SupporterRelationshipStatus, UserProfile} from '../types';
+import type {FeedPost, SupporterRelationshipStatus, UserProfile} from '../types';
 import {formatCompactCount} from '../utils/formatCount';
 import {
   getPassportType,
@@ -31,6 +31,7 @@ import {
   AccountBadges,
   type AccountBadgeEditorConfig,
 } from './AccountBadge';
+import {ImageLightbox} from './ImageLightbox';
 
 interface ProfileViewProps {
   profile: UserProfile;
@@ -68,6 +69,8 @@ interface ProfileViewProps {
     initials: string;
     role?: string;
   }) => void;
+  initialSection?: 'overview' | 'portfolio' | 'activity';
+  recentPosts?: FeedPost[];
 }
 
 function getOrgInitials(name: string): string {
@@ -96,8 +99,25 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onAdminUpdateBadges,
   updatingBadges = false,
   onAdminManageSupporters,
+  initialSection,
+  recentPosts = [],
 }) => {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<{
+    src: string;
+    alt: string;
+    caption: string;
+  } | null>(null);
+  const portfolioSectionRef = useRef<HTMLElement>(null);
+  const activitySectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (initialSection === 'portfolio') {
+      portfolioSectionRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
+    } else if (initialSection === 'activity') {
+      activitySectionRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }
+  }, [initialSection]);
   const deleteTriggerRef = useRef<HTMLButtonElement>(null);
   const deletePopoverRef = useRef<HTMLDivElement>(null);
 
@@ -220,7 +240,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex h-[36px] items-center gap-2 rounded-[10px] border border-[#E7E6EB] bg-white px-3.5 text-[13px] font-semibold text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] cursor-pointer"
+          className="inline-flex h-[36px] items-center gap-2 rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 text-[13px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
         >
           <ArrowLeft size={15} />
           <span>Back</span>
@@ -230,22 +250,36 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       {/* Full E-Passport Styled Profile Document */}
       <article
         aria-label="Profile E-Passport"
-        className="overflow-hidden rounded-[20px] border border-[#DDD6FE] bg-[#F8F7FC]"
+        className="overflow-hidden rounded-[20px] border border-[#E2E8F0] bg-[#F8FAFC]"
         style={{boxShadow: 'var(--shadow-card)'}}
       >
         {/* Top Banner (Custom Image or Guilloché Security Wave) */}
         <div
-          className={`relative w-full overflow-hidden border-b border-[#DDD6FE] bg-[#EDE9FE] px-6 pt-4 ${
+          className={`relative w-full overflow-hidden border-b border-[#E2E8F0] bg-[#F1F5F9] px-6 pt-4 ${
             profile.bannerUrl ? 'h-[144px] sm:h-[172px]' : 'h-[108px]'
           }`}
         >
           {profile.bannerUrl ? (
-            <img
-              src={profile.bannerUrl}
-              alt={`${profile.fullName} banner`}
-              decoding="sync"
-              className="absolute inset-0 h-full w-full object-cover object-center"
-            />
+            <button
+              type="button"
+              onClick={() =>
+                setLightboxImage({
+                  src: profile.bannerUrl!,
+                  alt: `${profile.fullName} banner`,
+                  caption: `${profile.fullName} — Banner`,
+                })
+              }
+              title="View full banner"
+              aria-label={`View ${profile.fullName} banner`}
+              className="absolute inset-0 h-full w-full cursor-zoom-in"
+            >
+              <img
+                src={profile.bannerUrl}
+                alt={`${profile.fullName} banner`}
+                decoding="sync"
+                className="h-full w-full object-cover object-center"
+              />
+            </button>
           ) : (
             <svg
               aria-hidden="true"
@@ -256,28 +290,28 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             >
               <path
                 d="M0 38 Q160 12 320 38 T640 38 T800 38"
-                stroke="#C4B5FD"
+                stroke="#CBD5E1"
                 strokeWidth="1.3"
               />
               <path
                 d="M0 60 Q160 34 320 60 T640 60 T800 60"
-                stroke="#C4B5FD"
+                stroke="#CBD5E1"
                 strokeWidth="1.15"
               />
               <path
                 d="M0 82 Q160 56 320 82 T640 82 T800 82"
-                stroke="#DDD6FE"
+                stroke="#E2E8F0"
                 strokeWidth="1"
               />
               <circle
                 cx="700"
                 cy="56"
                 r="42"
-                stroke="#C4B5FD"
+                stroke="#CBD5E1"
                 strokeWidth="1.1"
                 strokeDasharray="4 3"
               />
-              <circle cx="700" cy="56" r="27" stroke="#C4B5FD" strokeWidth="1" />
+              <circle cx="700" cy="56" r="27" stroke="#CBD5E1" strokeWidth="1" />
             </svg>
           )}
 
@@ -288,7 +322,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               onClick={onVerifyPassport}
               title="Verification link"
               aria-label="Verification link"
-              className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-[#DDD6FE] bg-white text-[#4C1D95] transition-colors hover:bg-[#F6F5FA] cursor-pointer"
+              className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-[#E2E8F0] bg-white text-[#0F172A] transition-colors hover:bg-[#F8FAFC] cursor-pointer"
             >
               <Link2 size={16} />
             </button>
@@ -301,7 +335,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   onClick={onOpenVentChat}
                   title={`Message ${profile.fullName} in Vent`}
                   aria-label={`Message ${profile.fullName} in Vent`}
-                  className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-[#DDD6FE] bg-white text-[#4C1D95] transition-colors hover:bg-[#F6F5FA] cursor-pointer"
+                  className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-[#E2E8F0] bg-white text-[#0F172A] transition-colors hover:bg-[#F8FAFC] cursor-pointer"
                 >
                   <MessageCircle size={16} />
                 </button>
@@ -313,7 +347,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 onClick={onEditProfile}
                 title="Edit profile"
                 aria-label="Edit profile"
-                className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] bg-[#6D28D9] text-white transition-colors hover:bg-[#5B21B6] cursor-pointer"
+                className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] bg-[#0F172A] text-white transition-colors hover:bg-[#1E293B] cursor-pointer"
               >
                 <Pencil size={15} />
               </button>
@@ -323,7 +357,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onRespondSupporter('accept')}
-                  className="inline-flex h-[36px] items-center gap-1.5 rounded-[10px] bg-[#6D28D9] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#5B21B6] cursor-pointer whitespace-nowrap"
+                  className="inline-flex h-[36px] items-center gap-1.5 rounded-[10px] bg-[#0F172A] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#1E293B] cursor-pointer whitespace-nowrap"
                 >
                   <Check size={14} />
                   <span>Accept request</span>
@@ -344,10 +378,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   onClick={onToggleSupporter}
                   className={`inline-flex h-[36px] items-center gap-1.5 rounded-[10px] px-3.5 text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     effectiveSupporterStatus === 'accepted'
-                      ? 'border border-[#DDD6FE] bg-white text-[#4C1D95] hover:bg-[#FEE2E2] hover:text-[#DC2626]'
+                      ? 'border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#FEE2E2] hover:text-[#DC2626]'
                       : effectiveSupporterStatus === 'pending_sent'
-                        ? 'border border-[#E7E6EB] bg-white text-[#4B5563] hover:bg-[#FEE2E2] hover:text-[#DC2626]'
-                        : 'bg-[#6D28D9] text-white hover:bg-[#5B21B6]'
+                        ? 'border border-[#E2E8F0] bg-white text-[#4B5563] hover:bg-[#FEE2E2] hover:text-[#DC2626]'
+                        : 'bg-[#0F172A] text-white hover:bg-[#1E293B]'
                   }`}
                 >
                   {effectiveSupporterStatus === 'accepted' ? (
@@ -385,7 +419,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   }
                   title={`Manage supporters for ${profile.fullName}`}
                   aria-label={`Manage supporters for ${profile.fullName}`}
-                  className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-[#DDD6FE] bg-white text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] cursor-pointer"
+                  className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-[#E2E8F0] bg-white text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
                 >
                   <UserCog size={15} />
                 </button>
@@ -413,21 +447,35 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* Seam Row: Half-Overlapping Avatar with Carved Status Circle (left) + Icon Badges (right) */}
         <div className="relative z-10 -mt-10 flex flex-wrap items-center justify-between gap-3 px-6">
           <div className="relative inline-flex shrink-0">
-            <div className="flex h-[80px] w-[80px] items-center justify-center overflow-hidden rounded-full border-4 border-[#F8F7FC] bg-[#C4B5FD] font-display text-[26px] font-semibold text-[#4C1D95]">
-              {profile.avatarUrl ? (
+            {profile.avatarUrl ? (
+              <button
+                type="button"
+                onClick={() =>
+                  setLightboxImage({
+                    src: profile.avatarUrl!,
+                    alt: profile.fullName,
+                    caption: profile.fullName,
+                  })
+                }
+                title="View profile picture"
+                aria-label={`View ${profile.fullName} profile picture`}
+                className="flex h-[80px] w-[80px] items-center justify-center overflow-hidden rounded-full border-4 border-[#F8FAFC] bg-[#CBD5E1] cursor-zoom-in"
+              >
                 <img
                   src={profile.avatarUrl}
                   alt={profile.fullName}
                   className="h-full w-full object-cover"
                 />
-              ) : (
-                profile.initials
-              )}
-            </div>
+              </button>
+            ) : (
+              <div className="flex h-[80px] w-[80px] items-center justify-center overflow-hidden rounded-full border-4 border-[#F8FAFC] bg-[#CBD5E1] font-display text-[26px] font-semibold text-[#0F172A]">
+                {profile.initials}
+              </div>
+            )}
             <span
               title={badgeMeta.meaning}
               aria-label={badgeMeta.meaning}
-              className={`absolute right-0 bottom-0 h-[24px] w-[24px] rounded-full border-[4px] border-[#F8F7FC] ${badgeMeta.dotClass}`}
+              className={`absolute right-0 bottom-0 h-[24px] w-[24px] rounded-full border-[4px] border-[#F8FAFC] ${badgeMeta.dotClass}`}
             />
           </div>
 
@@ -465,7 +513,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 type="button"
                 disabled={deletingUser}
                 onClick={() => setConfirmDeleteOpen(false)}
-                className="h-[32px] rounded-[8px] border border-[#E7E6EB] bg-white px-3 text-[12px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
+                className="h-[32px] rounded-[8px] border border-[#E2E8F0] bg-white px-3 text-[12px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
               >
                 Cancel
               </button>
@@ -485,9 +533,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="space-y-4 p-5 sm:p-6 pt-4">
           {/* Passport Identity Fields Grid */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-[12px] border border-[#E7E6EB] bg-white px-3.5 py-2.5">
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-white px-3.5 py-2.5">
               <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.08em] text-[#6B7280] uppercase">
-                <User size={12} className="text-[#6D28D9]" />
+                <User size={12} className="text-[#0F172A]" />
                 <span>PASSPORT HOLDER</span>
               </div>
               <p className="mt-1 font-display text-[16px] font-semibold text-[#1F2937]">
@@ -495,9 +543,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </p>
             </div>
 
-            <div className="rounded-[12px] border border-[#E7E6EB] bg-white px-3.5 py-2.5">
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-white px-3.5 py-2.5">
               <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.08em] text-[#6B7280] uppercase">
-                <IdCard size={12} className="text-[#6D28D9]" />
+                <IdCard size={12} className="text-[#0F172A]" />
                 <span>PASSPORT NO.</span>
               </div>
               <p className="mt-1 font-display text-[15px] font-semibold tracking-[0.08em] text-[#1F2937] tabular-nums">
@@ -507,9 +555,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </p>
             </div>
 
-            <div className="rounded-[12px] border border-[#E7E6EB] bg-white px-3.5 py-2.5">
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-white px-3.5 py-2.5">
               <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.08em] text-[#6B7280] uppercase">
-                <MapPin size={12} className="text-[#6D28D9]" />
+                <MapPin size={12} className="text-[#0F172A]" />
                 <span>ISSUED IN</span>
               </div>
               <p className="mt-1 font-display text-[14px] font-medium text-[#1F2937]">
@@ -517,9 +565,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </p>
             </div>
 
-            <div className="rounded-[12px] border border-[#E7E6EB] bg-white px-3.5 py-2.5">
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-white px-3.5 py-2.5">
               <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.08em] text-[#6B7280] uppercase">
-                <Users size={12} className="text-[#6D28D9]" />
+                <Users size={12} className="text-[#0F172A]" />
                 <span>SUPPORTERS</span>
               </div>
               <p className="mt-1 font-display text-[14px] font-medium text-[#1F2937]">
@@ -529,7 +577,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
 
           {/* Role Line inside Passport */}
-          <div className="rounded-[12px] border border-[#E7E6EB] bg-white px-4 py-3">
+          <div className="rounded-[12px] border border-[#E2E8F0] bg-white px-4 py-3">
             <p className="text-[10px] font-semibold tracking-[0.08em] text-[#6B7280] uppercase">
               SPECIALTY
             </p>
@@ -543,8 +591,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
 
           {/* 1. Introduction */}
-          <section className="rounded-[14px] border border-[#E7E6EB] bg-white p-5">
-            <h3 className="font-display text-[15px] font-semibold text-[#4C1D95]">
+          <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5">
+            <h3 className="font-display text-[15px] font-semibold text-[#0F172A]">
               Introduction
             </h3>
             <p className="mt-2.5 text-[14px] leading-[1.55] text-[#1F2937]">
@@ -553,8 +601,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </section>
 
           {/* 2. Experience (directly under Introduction; scrolls when > 3 items) */}
-          <section className="rounded-[14px] border border-[#E7E6EB] bg-white p-5">
-            <h3 className="font-display text-[15px] font-semibold text-[#4C1D95]">
+          <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5">
+            <h3 className="font-display text-[15px] font-semibold text-[#0F172A]">
               Experience
             </h3>
             {profile.experience.length === 0 ? (
@@ -575,14 +623,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   return (
                     <div
                       key={exp.id}
-                      className="flex items-center justify-between gap-3 rounded-[12px] border border-[#E7E6EB] bg-[#F6F5FA] p-3.5"
+                      className="flex items-center justify-between gap-3 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div
                           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border font-display text-[12px] font-semibold ${
                             isCurrent
-                              ? 'border-[#C4B5FD] bg-[#EDE9FE] text-[#4C1D95]'
-                              : 'border-[#E7E6EB] bg-white text-[#4B5563]'
+                              ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A]'
+                              : 'border-[#E2E8F0] bg-white text-[#4B5563]'
                           }`}
                         >
                           {getOrgInitials(exp.company)}
@@ -591,15 +639,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           <div className="truncate text-[14px] font-semibold text-[#1F2937]">
                             {exp.role}
                           </div>
-                          <div className="mt-0.5 truncate text-[12px] font-medium text-[#4C1D95]">
+                          <div className="mt-0.5 truncate text-[12px] font-medium text-[#0F172A]">
                             {exp.company}
                           </div>
                         </div>
                       </div>
 
                       <div className="shrink-0 text-right">
-                        <span className="inline-flex items-center gap-1 rounded-[8px] border border-[#E7E6EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4B5563] tabular-nums whitespace-nowrap">
-                          <Calendar size={11} className="text-[#6D28D9]" />
+                        <span className="inline-flex items-center gap-1 rounded-[8px] border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4B5563] tabular-nums whitespace-nowrap">
+                          <Calendar size={11} className="text-[#0F172A]" />
                           <span>{exp.period}</span>
                         </span>
                       </div>
@@ -611,12 +659,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </section>
 
           {/* 3. Certificates (under Experience, issuer logo left, count top right, no Verified text) */}
-          <section className="rounded-[14px] border border-[#E7E6EB] bg-white p-5">
+          <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="font-display text-[15px] font-semibold text-[#4C1D95]">
+              <h3 className="font-display text-[15px] font-semibold text-[#0F172A]">
                 Certificates
               </h3>
-              <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[12px] font-semibold text-[#4C1D95] tabular-nums">
+              <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[12px] font-semibold text-[#0F172A] tabular-nums">
                 {profile.certificates.length}
               </span>
             </div>
@@ -635,10 +683,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 {profile.certificates.map((cert) => (
                   <div
                     key={cert.id}
-                    className="flex items-center justify-between gap-3 rounded-[12px] border border-[#E7E6EB] bg-[#F6F5FA] p-3.5"
+                    className="flex items-center justify-between gap-3 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[#C4B5FD] bg-[#EDE9FE] font-display text-[12px] font-semibold text-[#4C1D95]">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[#CBD5E1] bg-[#F1F5F9] font-display text-[12px] font-semibold text-[#0F172A]">
                         {getOrgInitials(cert.issuer)}
                       </div>
                       <div className="min-w-0 truncate text-[14px] font-semibold text-[#1F2937]">
@@ -647,7 +695,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     </div>
 
                     <div className="shrink-0 text-right">
-                      <span className="inline-flex items-center rounded-[8px] border border-[#E7E6EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4B5563] tabular-nums whitespace-nowrap">
+                      <span className="inline-flex items-center rounded-[8px] border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4B5563] tabular-nums whitespace-nowrap">
                         {cert.issuer} {cert.date}
                       </span>
                     </div>
@@ -658,12 +706,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </section>
 
           {/* 4. Projects (under Certificates, count top right) */}
-          <section className="rounded-[14px] border border-[#E7E6EB] bg-white p-5">
+          <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="font-display text-[15px] font-semibold text-[#4C1D95]">
+              <h3 className="font-display text-[15px] font-semibold text-[#0F172A]">
                 Projects
               </h3>
-              <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[12px] font-semibold text-[#4C1D95] tabular-nums">
+              <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[12px] font-semibold text-[#0F172A] tabular-nums">
                 {projects.length}
               </span>
             </div>
@@ -682,7 +730,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 {projects.map((project) => (
                   <div
                     key={project.id}
-                    className="flex flex-col justify-between rounded-[12px] border border-[#E7E6EB] bg-[#F6F5FA] p-4"
+                    className="flex flex-col justify-between rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-4"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
@@ -701,7 +749,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       {project.stack.map((tech) => (
                         <span
                           key={tech}
-                          className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[11px] font-semibold text-[#4C1D95]"
+                          className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A]"
                         >
                           {tech}
                         </span>
@@ -714,17 +762,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </section>
 
           {/* 5. Skills (under Projects, total count on top right, names only on chips) */}
-          <section className="rounded-[14px] border border-[#E7E6EB] bg-white p-5">
+          <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="font-display text-[15px] font-semibold text-[#4C1D95]">
+              <h3 className="font-display text-[15px] font-semibold text-[#0F172A]">
                 Skills
               </h3>
-              <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[12px] font-semibold text-[#4C1D95] tabular-nums">
+              <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[12px] font-semibold text-[#0F172A] tabular-nums">
                 {profile.skills.length}
               </span>
             </div>
             {profile.skills.length === 0 ? (
-              <p className="mt-3 text-[13px] text-[#6B7280]">
+              <p className="mt-3 text-[13px] text-[#64748B]">
                 No skills added yet.
               </p>
             ) : (
@@ -732,7 +780,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 {profile.skills.map((skill) => (
                   <span
                     key={skill.name}
-                    className="rounded-full bg-[#EDE9FE] px-3.5 py-1.5 text-[12px] font-semibold text-[#4C1D95] whitespace-nowrap"
+                    className="rounded-lg bg-[#F1F5F9] px-3 py-1.5 text-[12px] font-medium text-[#0F172A] whitespace-nowrap"
                   >
                     {skill.name}
                   </span>
@@ -740,8 +788,130 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
             )}
           </section>
+
+          {/* 6. Education */}
+          <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-display text-[15px] font-semibold text-[#0F172A]">
+                Education
+              </h3>
+              <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[12px] font-semibold text-[#0F172A] tabular-nums">
+                {(profile.education ?? []).length}
+              </span>
+            </div>
+            {(profile.education ?? []).length === 0 ? (
+              <p className="mt-3 text-[13px] text-[#64748B]">
+                No education details added yet.
+              </p>
+            ) : (
+              <div className="mt-3 space-y-2.5">
+                {(profile.education ?? []).map((edu) => (
+                  <div
+                    key={edu.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
+                  >
+                    <div>
+                      <div className="text-[14px] font-semibold text-[#0F172A]">
+                        {edu.degree}
+                      </div>
+                      <div className="text-[12.5px] text-[#475569]">
+                        {edu.institution}
+                      </div>
+                    </div>
+                    <span className="text-[12px] font-medium text-[#64748B] tabular-nums">
+                      {edu.period}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* 7. Portfolio Links */}
+          <section
+            ref={portfolioSectionRef}
+            className="rounded-[14px] border border-[#E2E8F0] bg-white p-5"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-display text-[15px] font-semibold text-[#0F172A]">
+                Portfolio & Links
+              </h3>
+              <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[12px] font-semibold text-[#0F172A] tabular-nums">
+                {(profile.portfolioLinks ?? []).length}
+              </span>
+            </div>
+            {(profile.portfolioLinks ?? []).length === 0 ? (
+              <p className="mt-3 text-[13px] text-[#64748B]">
+                No portfolio links added yet. Use Edit Profile to share your website, GitHub, or case studies.
+              </p>
+            ) : (
+              <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                {(profile.portfolioLinks ?? [])
+                  .filter((lnk) => /^https?:\/\//i.test(lnk.url))
+                  .map((lnk) => (
+                    <a
+                      key={lnk.id}
+                      href={lnk.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-[13px] font-medium text-[#1E3A8A] hover:border-[#94A3B8] hover:bg-white"
+                    >
+                      <span className="flex items-center gap-2 truncate">
+                        <Link2 size={14} className="shrink-0" />
+                        <span className="truncate">{lnk.label}</span>
+                      </span>
+                      <span className="text-[11px] text-[#64748B] shrink-0">
+                        Open
+                      </span>
+                    </a>
+                  ))}
+              </div>
+            )}
+          </section>
+
+          {/* 8. Professional Activity */}
+          <section
+            ref={activitySectionRef}
+            className="rounded-[14px] border border-[#E2E8F0] bg-white p-5"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-display text-[15px] font-semibold text-[#0F172A]">
+                Professional Activity
+              </h3>
+              <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[12px] font-semibold text-[#0F172A] tabular-nums">
+                {recentPosts.length}
+              </span>
+            </div>
+            {recentPosts.length === 0 ? (
+              <p className="mt-3 text-[13px] text-[#64748B]">
+                Recent posts and updates shared by {profile.firstName || 'this member'} will appear here.
+              </p>
+            ) : (
+              <div className="mt-3 divide-y divide-[#F1F5F9]">
+                {recentPosts.slice(0, 5).map((post) => (
+                  <div key={post.id} className="py-3 first:pt-1 last:pb-0">
+                    <div className="flex items-center gap-2 text-[11.5px] text-[#64748B]">
+                      <span className="font-semibold text-[#1E3A8A]">{post.tag}</span>
+                      <span>·</span>
+                      <span>{post.dateLabel || 'Recent'}</span>
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-[13px] text-[#334155]">
+                      {post.body}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
       </article>
+
+      <ImageLightbox
+        src={lightboxImage?.src}
+        alt={lightboxImage?.alt ?? ''}
+        caption={lightboxImage?.caption}
+        onClose={() => setLightboxImage(null)}
+      />
     </div>
   );
 };

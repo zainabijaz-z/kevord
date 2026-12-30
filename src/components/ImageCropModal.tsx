@@ -377,11 +377,11 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
       }}
     >
       <div
-        className="flex w-full max-w-[620px] flex-col overflow-hidden rounded-[20px] border border-[#DDD6FE] bg-white shadow-2xl"
+        className="flex w-full max-w-[620px] flex-col overflow-hidden rounded-[20px] border border-[#E2E8F0] bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E7E6EB] px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
           <div>
             <h2 className="font-display text-[16px] font-semibold text-[#1F2937]">
               {title || (shape === 'circle' ? 'Adjust profile photo' : 'Adjust banner')}
@@ -420,7 +420,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
               style={{
                 width: frameSize.width,
                 height: frameSize.height,
-                backgroundColor: bgColor === 'transparent' ? '#EDE9FE' : bgColor,
+                backgroundColor: bgColor === 'transparent' ? '#F1F5F9' : bgColor,
                 touchAction: 'none',
               }}
               className={`relative overflow-hidden border-2 border-white/90 shadow-[0_0_0_9999px_rgba(17,15,28,0.52)] ${
@@ -460,7 +460,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
         </div>
 
         {/* Controls */}
-        <div className="space-y-3 border-t border-[#E7E6EB] bg-[#F8F7FC] px-5 py-4">
+        <div className="space-y-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -468,7 +468,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
               onClick={() => applyZoom(zoom - 0.15)}
               aria-label="Zoom out"
               title="Zoom out"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[#DDD6FE] bg-white text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] disabled:opacity-45 cursor-pointer"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[#E2E8F0] bg-white text-[#0F172A] transition-colors hover:bg-[#F1F5F9] disabled:opacity-45 cursor-pointer"
             >
               <ZoomOut size={15} />
             </button>
@@ -482,7 +482,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
               disabled={!imageDims || isBusy}
               onChange={(e) => applyZoom(Number(e.target.value))}
               aria-label="Zoom level"
-              className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-[#DDD6FE] accent-[#6D28D9]"
+              className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-[#E2E8F0] accent-[#0F172A]"
             />
 
             <button
@@ -491,7 +491,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
               onClick={() => applyZoom(zoom + 0.15)}
               aria-label="Zoom in"
               title="Zoom in"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[#DDD6FE] bg-white text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] disabled:opacity-45 cursor-pointer"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[#E2E8F0] bg-white text-[#0F172A] transition-colors hover:bg-[#F1F5F9] disabled:opacity-45 cursor-pointer"
             >
               <ZoomIn size={15} />
             </button>
@@ -513,8 +513,8 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                   }}
                   className={`inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-45 cursor-pointer ${
                     Math.abs(zoom - minZoom) < 0.02
-                      ? 'border-[#6D28D9] bg-[#EDE9FE] text-[#4C1D95]'
-                      : 'border-[#E7E6EB] bg-white text-[#4B5563] hover:bg-[#F3F4F6]'
+                      ? 'border-[#0F172A] bg-[#F1F5F9] text-[#0F172A]'
+                      : 'border-[#E2E8F0] bg-white text-[#4B5563] hover:bg-[#F3F4F6]'
                   }`}
                 >
                   <Minimize2 size={13} />
@@ -530,8 +530,8 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                 }}
                 className={`inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-45 cursor-pointer ${
                   Math.abs(zoom - 1) < 0.02
-                    ? 'border-[#6D28D9] bg-[#EDE9FE] text-[#4C1D95]'
-                    : 'border-[#E7E6EB] bg-white text-[#4B5563] hover:bg-[#F3F4F6]'
+                    ? 'border-[#0F172A] bg-[#F1F5F9] text-[#0F172A]'
+                    : 'border-[#E2E8F0] bg-white text-[#4B5563] hover:bg-[#F3F4F6]'
                 }`}
               >
                 <Maximize2 size={13} />
@@ -544,7 +544,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                   setZoom(1);
                   setOffset({x: 0, y: 0});
                 }}
-                className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#E7E6EB] bg-white px-2.5 text-[12px] font-semibold text-[#4B5563] transition-colors hover:bg-[#F3F4F6] disabled:opacity-45 cursor-pointer"
+                className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#E2E8F0] bg-white px-2.5 text-[12px] font-semibold text-[#4B5563] transition-colors hover:bg-[#F3F4F6] disabled:opacity-45 cursor-pointer"
               >
                 <RotateCcw size={13} />
                 <span>Reset</span>
@@ -556,7 +556,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                 type="button"
                 disabled={isBusy}
                 onClick={onCancel}
-                className="inline-flex h-[36px] items-center justify-center rounded-[10px] border border-[#E7E6EB] bg-white px-4 text-[13px] font-semibold text-[#4B5563] transition-colors hover:bg-[#F3F4F6] disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-[36px] items-center justify-center rounded-[10px] border border-[#E2E8F0] bg-white px-4 text-[13px] font-semibold text-[#4B5563] transition-colors hover:bg-[#F3F4F6] disabled:opacity-50 cursor-pointer"
               >
                 Cancel
               </button>
@@ -564,7 +564,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                 type="button"
                 disabled={!imageDims || isBusy || loadError}
                 onClick={() => void handleConfirm()}
-                className="inline-flex h-[36px] items-center gap-1.5 rounded-[10px] bg-[#6D28D9] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#5B21B6] disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-[36px] items-center gap-1.5 rounded-[10px] bg-[#0F172A] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1E293B] disabled:opacity-50 cursor-pointer"
               >
                 <Check size={15} />
                 <span>{isBusy ? 'Saving...' : 'Apply'}</span>

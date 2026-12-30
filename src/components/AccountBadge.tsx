@@ -75,10 +75,10 @@ const BADGE_CONFIG: Record<BadgeEntry['key'], BadgeEntry> = {
     label: 'Instructor',
     zIndexClass: 'z-[3]',
     icon: GraduationCap,
-    circleClassLight: 'border-[#C4B5FD] bg-[#EDE9FE] text-[#4C1D95]',
-    circleClassPassport: 'border-[#C4B5FD] bg-[#EDE9FE] text-[#4C1D95]',
-    dropdownBadgeClass: 'border-[#C4B5FD] bg-[#EDE9FE] text-[#4C1D95]',
-    selectedRowClass: 'border-[#A78BFA] bg-[#EDE9FE] text-[#4C1D95]',
+    circleClassLight: 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A]',
+    circleClassPassport: 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A]',
+    dropdownBadgeClass: 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A]',
+    selectedRowClass: 'border-[#A78BFA] bg-[#F1F5F9] text-[#0F172A]',
   },
   employer: {
     key: 'employer',
@@ -317,7 +317,7 @@ export const AccountBadges: React.FC<AccountBadgesProps> = ({
     ? [badgesTopDown[0], badgesTopDown[1], badgesTopDown[2], {key: 'more'}]
     : badgesTopDown.slice(0, 3);
   const ringClass =
-    surface === 'passport' ? `${ringWidth} ring-[#F8F7FC]` : `${ringWidth} ring-white`;
+    surface === 'passport' ? `${ringWidth} ring-[#F8FAFC]` : `${ringWidth} ring-white`;
   const ariaSummary = badgesTopDown.map((b) => b.label).join(', ');
 
   const isBadgeActive = (key: AssignableBadgeKey) => {
@@ -435,7 +435,7 @@ export const AccountBadges: React.FC<AccountBadgesProps> = ({
               transform: coords.placeAbove ? 'translateY(-100%)' : undefined,
               boxShadow: 'var(--shadow-passport)',
             }}
-            className={`z-[90] rounded-[12px] border border-[#E7E6EB] bg-white p-1.5 text-[#1F2937] ${
+            className={`z-[90] rounded-[12px] border border-[#E2E8F0] bg-white p-1.5 text-[#1F2937] ${
               editMode ? 'w-[186px]' : 'w-[164px]'
             }`}
           >
@@ -460,8 +460,8 @@ export const AccountBadges: React.FC<AccountBadgesProps> = ({
                   }}
                   className={`inline-flex h-5 w-5 items-center justify-center rounded-[6px] border transition-colors cursor-pointer ${
                     editMode
-                      ? 'border-[#6D28D9] bg-[#6D28D9] text-white'
-                      : 'border-[#DDD6FE] bg-[#F8F7FC] text-[#4C1D95] hover:bg-[#EDE9FE]'
+                      ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                      : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:bg-[#F1F5F9]'
                   }`}
                 >
                   {editMode ? (
@@ -509,7 +509,7 @@ export const AccountBadges: React.FC<AccountBadgesProps> = ({
                       className={`flex w-full items-center justify-between gap-2 rounded-[8px] border px-2 py-1.5 text-left text-[12px] font-semibold transition-colors ${
                         active
                           ? badge.selectedRowClass
-                          : 'border-[#E7E6EB] bg-white text-[#374151] hover:bg-[#F6F5FA]'
+                          : 'border-[#E2E8F0] bg-white text-[#374151] hover:bg-[#F8FAFC]'
                       } ${
                         !allowed || busy
                           ? 'cursor-not-allowed opacity-55'

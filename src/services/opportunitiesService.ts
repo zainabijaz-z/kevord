@@ -26,6 +26,34 @@ export async function deleteOpportunity(opportunityId: string): Promise<void> {
   });
 }
 
+export async function updateOpportunity(
+  opportunityId: string,
+  updates: Partial<Omit<JobItem, 'id' | 'postedAgo'>>
+): Promise<JobItem> {
+  const res = await apiRequest<{opportunity: JobItem}>(
+    `/api/opportunities/${encodeURIComponent(opportunityId)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(updates),
+    }
+  );
+  return res.opportunity;
+}
+
+export async function reportOpportunity(
+  opportunityId: string,
+  reason: string,
+  details?: string
+): Promise<{ok: boolean; reportId?: string}> {
+  return apiRequest<{ok: boolean; reportId?: string}>(
+    `/api/opportunities/${encodeURIComponent(opportunityId)}/report`,
+    {
+      method: 'POST',
+      body: JSON.stringify({reason, details: details || ''}),
+    }
+  );
+}
+
 export async function applyToOpportunity(
   opportunityId: string,
   payload: {note: string; cvUrl?: string; cvName?: string}

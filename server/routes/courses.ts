@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import {Router, type Request, type Response} from 'express';
 import {generateTreasuryReference, recordTreasuryEntry} from '../lib/jazzcash.ts';
 import {resolveDualPassportFlags} from '../lib/passportFlags.ts';
@@ -7,7 +8,6 @@ import {getSupabaseAdmin, verifyBearerUser} from '../lib/supabaseAdmin.ts';
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const VALID_CATEGORIES = new Set(['Frontend', 'Cloud', 'Security', 'Systems']);
 const VALID_LEVELS = new Set(['Beginner', 'Intermediate', 'Advanced']);
 const ALLOWED_DATA_IMAGE_PREFIXES = [
   'data:image/png;base64,',
@@ -17,6 +17,64 @@ const ALLOWED_DATA_IMAGE_PREFIXES = [
   'data:image/gif;base64,',
 ];
 const MAX_BANNER_URL_LENGTH = 3_500_000;
+const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+interface CourseExtraMeta {
+  description?: string | null;
+  benefits?: string | null;
+  duration?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  dailyTime?: string | null;
+  imageUrl?: string | null;
+  meetingUpdatedAt?: string | null;
+}
+
+const courseMetaFallback = new Map<string, CourseExtraMeta>();
+const MAX_COURSE_REPORTS_LOG = 1000;
+const courseReportsLog: Array<{
+  reportId: string;
+  courseId: string;
+  reporterId: string;
+  reason: string;
+  details: string | null;
+  createdAt: string;
+}> = [];
+
+function isMissingColumnError(
+  err: {code?: string; message?: string} | null | undefined,
+  column?: string
+): boolean {
+  if (!err) return false;
+  if (err.code === '42703' || err.code === 'PGRST204') return true;
+  if (!column) return false;
+  return String(err.message ?? '').toLowerCase().includes(column.toLowerCase());
+}
+
+function normalizeOptionalDate(raw: unknown): {
+  valid: boolean;
+  value: string | null;
+} {
+  if (raw === undefined || raw === null || String(raw).trim() === '') {
+    return {valid: true, value: null};
+  }
+  const trimmed = String(raw).trim();
+  if (!DATE_REGEX.test(trimmed)) return {valid: false, value: null};
+  return {valid: true, value: trimmed};
+}
+
+function normalizeOptionalTime(raw: unknown): {
+  valid: boolean;
+  value: string | null;
+} {
+  if (raw === undefined || raw === null || String(raw).trim() === '') {
+    return {valid: true, value: null};
+  }
+  const trimmed = String(raw).trim();
+  if (!TIME_REGEX.test(trimmed)) return {valid: false, value: null};
+  return {valid: true, value: trimmed};
+}
 
 interface CourseRow {
   id: string;
@@ -29,7 +87,15 @@ interface CourseRow {
   seats_left: number | null;
   price: number | string;
   meeting_link?: string | null;
+  meeting_updated_at?: string | null;
   banner_url?: string | null;
+  image_url?: string | null;
+  description?: string | null;
+  benefits?: string | null;
+  duration?: string | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  daily_time?: string | null;
   shade_variant: number;
 }
 
@@ -145,6 +211,17 @@ function mapCourseRow(
   creatorAvatarUrl?: string,
   creatorInitials?: string
 ) {
+  const extra = courseMetaFallback.get(row.id);
+  const description = row.description ?? extra?.description ?? undefined;
+  const benefits = row.benefits ?? extra?.benefits ?? undefined;
+  const duration = row.duration ?? extra?.duration ?? undefined;
+  const startDate = row.start_date ?? extra?.startDate ?? undefined;
+  const endDate = row.end_date ?? extra?.endDate ?? undefined;
+  const dailyTime = row.daily_time ?? extra?.dailyTime ?? undefined;
+  const imageUrl = row.image_url ?? extra?.imageUrl ?? undefined;
+  const meetingUpdatedAt =
+    row.meeting_updated_at ?? extra?.meetingUpdatedAt ?? undefined;
+
   return {
     id: row.id,
     creatorId: row.creator_id,
@@ -153,7 +230,7 @@ function mapCourseRow(
     ownerName: ownerName || row.instructor,
     title: row.title,
     instructor: row.instructor,
-    category: row.category as 'Frontend' | 'Cloud' | 'Security' | 'Systems',
+    category: row.category,
     level: row.level as 'Beginner' | 'Intermediate' | 'Advanced',
     seatsLeft:
       row.seats_left === null || row.seats_left === undefined
@@ -161,7 +238,15 @@ function mapCourseRow(
         : Number(row.seats_left),
     price: Number(row.price ?? 0),
     ...(canViewMeeting && row.meeting_link ? {meetingLink: row.meeting_link} : {}),
+    ...(canViewMeeting && meetingUpdatedAt ? {meetingUpdatedAt} : {}),
     ...(row.banner_url ? {bannerUrl: row.banner_url} : {}),
+    ...(imageUrl ? {imageUrl} : {}),
+    ...(description ? {description} : {}),
+    ...(benefits ? {benefits} : {}),
+    ...(duration ? {duration} : {}),
+    ...(startDate ? {startDate} : {}),
+    ...(endDate ? {endDate} : {}),
+    ...(dailyTime ? {dailyTime} : {}),
     shadeVariant: ((row.shade_variant ?? 0) % 3) as 0 | 1 | 2,
     enrolled,
     ...(enrolledUsers ? {enrolledUsers} : {}),
@@ -249,7 +334,7 @@ async function buildCoursesResponse(
       (r) =>
         callerIsOwner ||
         callerIsAdmin ||
-        (callerIsInstructor && r.creator_id === userId)
+        r.creator_id === userId
     )
     .map((r) => r.id);
   let allEnrollments: {course_id: string; user_id: string}[] = [];
@@ -285,7 +370,7 @@ async function buildCoursesResponse(
     const canSeeEnrolledUsers =
       callerIsOwner ||
       callerIsAdmin ||
-      (callerIsInstructor && row.creator_id === userId);
+      row.creator_id === userId;
     const enrolledUsers = canSeeEnrolledUsers
       ? allEnrollments
           .filter((enr) => enr.course_id === row.id)
@@ -353,7 +438,7 @@ export function createCoursesRouter(): Router {
     }
   });
 
-  // POST /api/courses (Owners and Instructors only)
+  // POST /api/courses (open to any authenticated user)
   router.post('/', async (req, res) => {
     const admin = getSupabaseAdmin();
     if (!admin) {
@@ -364,7 +449,8 @@ export function createCoursesRouter(): Router {
     if (!user) return;
 
     const title = String(req.body?.title ?? '').trim();
-    const rawCategory = String(req.body?.category ?? 'Frontend').trim();
+    const rawCategory = String(req.body?.category ?? 'General').trim();
+    const category = rawCategory ? rawCategory.slice(0, 40) : 'General';
     const rawLevel = String(req.body?.level ?? 'Intermediate').trim();
     const rawTotalSeats = req.body?.totalSeats;
     const isUnlimitedSeats =
@@ -380,15 +466,27 @@ export function createCoursesRouter(): Router {
     const price = priceDigits ? Number.parseInt(priceDigits, 10) : 0;
     const meetingCheck = normalizeMeetingLink(req.body?.meetingLink);
     const bannerCheck = normalizeBannerUrl(req.body?.bannerUrl);
+    const imageCheck = normalizeBannerUrl(req.body?.imageUrl);
+    const startCheck = normalizeOptionalDate(req.body?.startDate);
+    const endCheck = normalizeOptionalDate(req.body?.endDate);
+    const timeCheck = normalizeOptionalTime(req.body?.dailyTime);
+    const description =
+      typeof req.body?.description === 'string' && req.body.description.trim()
+        ? req.body.description.trim().slice(0, 3000)
+        : null;
+    const benefits =
+      typeof req.body?.benefits === 'string' && req.body.benefits.trim()
+        ? req.body.benefits.trim().slice(0, 1500)
+        : null;
+    const duration =
+      typeof req.body?.duration === 'string' && req.body.duration.trim()
+        ? req.body.duration.trim().slice(0, 80)
+        : null;
 
     if (title.length < 3 || title.length > 120) {
       res
         .status(400)
         .json({error: 'Course title must be between 3 and 120 characters.'});
-      return;
-    }
-    if (!VALID_CATEGORIES.has(rawCategory)) {
-      res.status(400).json({error: 'Invalid course category.'});
       return;
     }
     if (!VALID_LEVELS.has(rawLevel)) {
@@ -397,11 +495,11 @@ export function createCoursesRouter(): Router {
     }
     if (
       totalSeats !== null &&
-      (!Number.isInteger(totalSeats) || totalSeats < 1 || totalSeats > 500)
+      (!Number.isInteger(totalSeats) || totalSeats < 0 || totalSeats > 5000)
     ) {
       res
         .status(400)
-        .json({error: 'Total seats must be a whole number between 1 and 500, or empty for unlimited.'});
+        .json({error: 'Remaining seats must be a whole number between 0 and 5000, or empty for unlimited.'});
       return;
     }
     if (!Number.isFinite(price) || price < 0 || price > 10000000) {
@@ -414,6 +512,22 @@ export function createCoursesRouter(): Router {
     }
     if (!bannerCheck.valid) {
       res.status(400).json({error: bannerCheck.error || 'Invalid course banner image.'});
+      return;
+    }
+    if (!imageCheck.valid) {
+      res.status(400).json({error: 'Invalid course picture image.'});
+      return;
+    }
+    if (!startCheck.valid || !endCheck.valid) {
+      res.status(400).json({error: 'Start and end dates must use YYYY-MM-DD format.'});
+      return;
+    }
+    if (startCheck.value && endCheck.value && endCheck.value < startCheck.value) {
+      res.status(400).json({error: 'End date cannot be before start date.'});
+      return;
+    }
+    if (!timeCheck.valid) {
+      res.status(400).json({error: 'Daily class time must use HH:MM format.'});
       return;
     }
 
@@ -430,16 +544,10 @@ export function createCoursesRouter(): Router {
       full_name?: string;
     } | null;
     const callerHasOwnerAccess = Boolean(callerRow?.is_owner || callerRow?.is_manager);
-    if (!callerHasOwnerAccess && !callerRow?.is_instructor) {
-      res.status(403).json({
-        error: 'Only Instructors, Owners, or Managers can create courses.',
-      });
-      return;
-    }
 
     const requestedCreatorId = String(req.body?.creatorId ?? '').trim();
     let creatorId = user.id;
-    let ownerFullName = callerRow?.full_name ?? 'Kevord Instructor';
+    let ownerFullName = callerRow?.full_name ?? 'Kevord Member';
     if (requestedCreatorId && callerHasOwnerAccess) {
       if (!UUID_REGEX.test(requestedCreatorId)) {
         res.status(400).json({error: 'Invalid owner ID.'});
@@ -461,33 +569,71 @@ export function createCoursesRouter(): Router {
     const instructor =
       String(req.body?.instructor ?? '').trim() ||
       ownerFullName ||
-      'Kevord Instructor';
+      'Kevord Member';
+    const meetingUpdatedAt = meetingCheck.value ? new Date().toISOString() : null;
 
     const {count} = await admin
       .from('courses')
       .select('id', {count: 'exact', head: true});
 
-    const {data: inserted, error: insertError} = await admin
+    const basePayload: Record<string, unknown> = {
+      creator_id: creatorId,
+      title,
+      instructor: instructor.slice(0, 80),
+      category,
+      level: rawLevel,
+      total_seats: totalSeats,
+      seats_left: totalSeats,
+      price: Math.round(price * 100) / 100,
+      meeting_link: meetingCheck.value,
+      banner_url: bannerCheck.value,
+      shade_variant: (count ?? 0) % 3,
+    };
+    const extraPayload: Record<string, unknown> = {
+      description,
+      benefits,
+      duration,
+      start_date: startCheck.value,
+      end_date: endCheck.value,
+      daily_time: timeCheck.value,
+      image_url: imageCheck.value,
+      meeting_updated_at: meetingUpdatedAt,
+    };
+
+    let {data: inserted, error: insertError} = await admin
       .from('courses')
-      .insert({
-        creator_id: creatorId,
-        title,
-        instructor: instructor.slice(0, 80),
-        category: rawCategory,
-        level: rawLevel,
-        total_seats: totalSeats,
-        seats_left: totalSeats,
-        price: Math.round(price * 100) / 100,
-        meeting_link: meetingCheck.value,
-        banner_url: bannerCheck.value,
-        shade_variant: (count ?? 0) % 3,
-      })
+      .insert({...basePayload, ...extraPayload})
       .select('*')
       .single();
+
+    let usedFallback = false;
+    if (insertError && isMissingColumnError(insertError)) {
+      usedFallback = true;
+      const retry = await admin
+        .from('courses')
+        .insert(basePayload)
+        .select('*')
+        .single();
+      inserted = retry.data;
+      insertError = retry.error;
+    }
 
     if (insertError || !inserted) {
       res.status(500).json({error: 'Failed to create course.'});
       return;
+    }
+
+    if (usedFallback) {
+      courseMetaFallback.set(inserted.id, {
+        description,
+        benefits,
+        duration,
+        startDate: startCheck.value,
+        endDate: endCheck.value,
+        dailyTime: timeCheck.value,
+        imageUrl: imageCheck.value,
+        meetingUpdatedAt,
+      });
     }
 
     broadcastLiveEvent('courses');
@@ -600,15 +746,33 @@ export function createCoursesRouter(): Router {
       return;
     }
 
-    const {error: updateErr} = await admin
+    const meetingUpdatedAt = new Date().toISOString();
+    let {error: updateErr} = await admin
       .from('courses')
-      .update({meeting_link: meetingCheck.value})
+      .update({
+        meeting_link: meetingCheck.value,
+        meeting_updated_at: meetingUpdatedAt,
+      })
       .eq('id', courseId);
+
+    if (updateErr && isMissingColumnError(updateErr, 'meeting_updated_at')) {
+      const retry = await admin
+        .from('courses')
+        .update({meeting_link: meetingCheck.value})
+        .eq('id', courseId);
+      updateErr = retry.error;
+    }
 
     if (updateErr) {
       res.status(500).json({error: 'Failed to update Google Meet link.'});
       return;
     }
+
+    const existingMeta = courseMetaFallback.get(courseId) ?? {};
+    courseMetaFallback.set(courseId, {
+      ...existingMeta,
+      meetingUpdatedAt,
+    });
 
     try {
       const [updatedCourse] = await buildCoursesResponse(
@@ -626,7 +790,7 @@ export function createCoursesRouter(): Router {
     }
   });
 
-  // PATCH /api/courses/:id (Admin only — change course owner / instructor)
+  // PATCH /api/courses/:id (Course creator, Owner, or Admin)
   router.patch('/:id', async (req, res) => {
     const admin = getSupabaseAdmin();
     if (!admin) {
@@ -642,26 +806,33 @@ export function createCoursesRouter(): Router {
       return;
     }
 
-    const callerIsAdmin = await isCallerAdmin(admin, user.id);
-    if (!callerIsAdmin) {
-      res.status(403).json({error: 'Only admins can update course ownership.'});
-      return;
-    }
-
-    const {data: existingCourse} = await admin
-      .from('courses')
-      .select('*')
-      .eq('id', courseId)
-      .maybeSingle();
+    const [{data: existingCourse}, roles] = await Promise.all([
+      admin.from('courses').select('*').eq('id', courseId).maybeSingle(),
+      getCallerRoles(admin, user.id),
+    ]);
 
     if (!existingCourse) {
       res.status(404).json({error: 'Course not found.'});
       return;
     }
 
-    const updates: Record<string, unknown> = {};
+    const isAdminOrOwner = roles.isOwner || roles.isAdmin;
+    const isCreator = existingCourse.creator_id === user.id;
+    if (!isCreator && !isAdminOrOwner) {
+      res.status(403).json({error: 'Only the course creator or an admin can edit this course.'});
+      return;
+    }
+
+    const baseUpdates: Record<string, unknown> = {};
+    const extraUpdates: Record<string, unknown> = {};
+    const nextMeta: CourseExtraMeta = {...(courseMetaFallback.get(courseId) ?? {})};
+
     const requestedCreatorId = String(req.body?.creatorId ?? '').trim();
-    if (requestedCreatorId) {
+    if (requestedCreatorId && requestedCreatorId !== existingCourse.creator_id) {
+      if (!isAdminOrOwner) {
+        res.status(403).json({error: 'Only admins can transfer course ownership.'});
+        return;
+      }
       if (!UUID_REGEX.test(requestedCreatorId)) {
         res.status(400).json({error: 'Invalid owner user ID.'});
         return;
@@ -675,24 +846,183 @@ export function createCoursesRouter(): Router {
         res.status(404).json({error: 'Selected owner user not found.'});
         return;
       }
-      updates.creator_id = newOwner.id;
+      baseUpdates.creator_id = newOwner.id;
       if (req.body?.syncInstructor !== false) {
-        updates.instructor = String(newOwner.full_name).slice(0, 80);
+        baseUpdates.instructor = String(newOwner.full_name).slice(0, 80);
       }
     }
 
-    if (typeof req.body?.instructor === 'string' && req.body.instructor.trim()) {
-      updates.instructor = req.body.instructor.trim().slice(0, 80);
+    if (typeof req.body?.title === 'string') {
+      const nextTitle = req.body.title.trim();
+      if (nextTitle.length < 3 || nextTitle.length > 120) {
+        res.status(400).json({error: 'Course title must be between 3 and 120 characters.'});
+        return;
+      }
+      baseUpdates.title = nextTitle;
     }
 
-    if (Object.keys(updates).length > 0) {
-      const {error: updateErr} = await admin
-        .from('courses')
-        .update(updates)
-        .eq('id', courseId);
-      if (updateErr) {
-        res.status(500).json({error: 'Failed to update course owner.'});
+    if (typeof req.body?.instructor === 'string' && req.body.instructor.trim()) {
+      baseUpdates.instructor = req.body.instructor.trim().slice(0, 80);
+    }
+
+    if (typeof req.body?.category === 'string' && req.body.category.trim()) {
+      baseUpdates.category = req.body.category.trim().slice(0, 40);
+    }
+
+    if (typeof req.body?.level === 'string') {
+      const nextLevel = req.body.level.trim();
+      if (!VALID_LEVELS.has(nextLevel)) {
+        res.status(400).json({error: 'Invalid course level.'});
         return;
+      }
+      baseUpdates.level = nextLevel;
+    }
+
+    if (req.body?.price !== undefined) {
+      const priceDigits = String(req.body.price ?? '').replace(/\D/g, '');
+      const nextPrice = priceDigits ? Number.parseInt(priceDigits, 10) : 0;
+      if (!Number.isFinite(nextPrice) || nextPrice < 0 || nextPrice > 10000000) {
+        res.status(400).json({error: 'Course price must be between PKR 0 and PKR 10,000,000.'});
+        return;
+      }
+      baseUpdates.price = Math.round(nextPrice * 100) / 100;
+    }
+
+    if (req.body?.seatsLeft !== undefined || req.body?.totalSeats !== undefined) {
+      const rawSeats = req.body?.seatsLeft !== undefined ? req.body.seatsLeft : req.body.totalSeats;
+      const isUnlimited =
+        rawSeats === null || rawSeats === undefined || String(rawSeats).trim() === '';
+      if (isUnlimited) {
+        baseUpdates.seats_left = null;
+        baseUpdates.total_seats = null;
+      } else {
+        const nextSeats = Number(rawSeats);
+        if (!Number.isInteger(nextSeats) || nextSeats < 0 || nextSeats > 5000) {
+          res.status(400).json({error: 'Remaining seats must be a whole number between 0 and 5000, or empty for unlimited.'});
+          return;
+        }
+        baseUpdates.seats_left = nextSeats;
+        if (existingCourse.total_seats === null || nextSeats > Number(existingCourse.total_seats)) {
+          baseUpdates.total_seats = nextSeats;
+        }
+      }
+    }
+
+    if (req.body?.bannerUrl !== undefined) {
+      const bannerCheck = normalizeBannerUrl(req.body.bannerUrl);
+      if (!bannerCheck.valid) {
+        res.status(400).json({error: bannerCheck.error || 'Invalid course banner image.'});
+        return;
+      }
+      baseUpdates.banner_url = bannerCheck.value;
+    }
+
+    if (req.body?.imageUrl !== undefined) {
+      const imageCheck = normalizeBannerUrl(req.body.imageUrl);
+      if (!imageCheck.valid) {
+        res.status(400).json({error: 'Invalid course picture image.'});
+        return;
+      }
+      extraUpdates.image_url = imageCheck.value;
+      nextMeta.imageUrl = imageCheck.value;
+    }
+
+    if (req.body?.meetingLink !== undefined) {
+      const meetingCheck = normalizeMeetingLink(req.body.meetingLink);
+      if (!meetingCheck.valid) {
+        res.status(400).json({error: meetingCheck.error || 'Invalid Google Meet link.'});
+        return;
+      }
+      baseUpdates.meeting_link = meetingCheck.value;
+      const meetingUpdatedAt = new Date().toISOString();
+      extraUpdates.meeting_updated_at = meetingUpdatedAt;
+      nextMeta.meetingUpdatedAt = meetingUpdatedAt;
+    }
+
+    if (req.body?.description !== undefined) {
+      const desc = String(req.body.description ?? '').trim().slice(0, 3000) || null;
+      extraUpdates.description = desc;
+      nextMeta.description = desc;
+    }
+
+    if (req.body?.benefits !== undefined) {
+      const ben = String(req.body.benefits ?? '').trim().slice(0, 1500) || null;
+      extraUpdates.benefits = ben;
+      nextMeta.benefits = ben;
+    }
+
+    if (req.body?.duration !== undefined) {
+      const dur = String(req.body.duration ?? '').trim().slice(0, 80) || null;
+      extraUpdates.duration = dur;
+      nextMeta.duration = dur;
+    }
+
+    const startProvided = req.body?.startDate !== undefined;
+    const endProvided = req.body?.endDate !== undefined;
+    let resolvedStart = (existingCourse as CourseRow).start_date ?? nextMeta.startDate ?? null;
+    let resolvedEnd = (existingCourse as CourseRow).end_date ?? nextMeta.endDate ?? null;
+
+    if (startProvided) {
+      const startCheck = normalizeOptionalDate(req.body.startDate);
+      if (!startCheck.valid) {
+        res.status(400).json({error: 'Start date must use YYYY-MM-DD format.'});
+        return;
+      }
+      resolvedStart = startCheck.value;
+      extraUpdates.start_date = startCheck.value;
+      nextMeta.startDate = startCheck.value;
+    }
+    if (endProvided) {
+      const endCheck = normalizeOptionalDate(req.body.endDate);
+      if (!endCheck.valid) {
+        res.status(400).json({error: 'End date must use YYYY-MM-DD format.'});
+        return;
+      }
+      resolvedEnd = endCheck.value;
+      extraUpdates.end_date = endCheck.value;
+      nextMeta.endDate = endCheck.value;
+    }
+    if (resolvedStart && resolvedEnd && resolvedEnd < resolvedStart) {
+      res.status(400).json({error: 'End date cannot be before start date.'});
+      return;
+    }
+
+    if (req.body?.dailyTime !== undefined) {
+      const timeCheck = normalizeOptionalTime(req.body.dailyTime);
+      if (!timeCheck.valid) {
+        res.status(400).json({error: 'Daily class time must use HH:MM format.'});
+        return;
+      }
+      extraUpdates.daily_time = timeCheck.value;
+      nextMeta.dailyTime = timeCheck.value;
+    }
+
+    const combinedUpdates = {...baseUpdates, ...extraUpdates};
+    if (Object.keys(combinedUpdates).length > 0) {
+      let {error: updateErr} = await admin
+        .from('courses')
+        .update(combinedUpdates)
+        .eq('id', courseId);
+
+      if (updateErr && isMissingColumnError(updateErr)) {
+        if (Object.keys(baseUpdates).length > 0) {
+          const retry = await admin
+            .from('courses')
+            .update(baseUpdates)
+            .eq('id', courseId);
+          updateErr = retry.error;
+        } else {
+          updateErr = null;
+        }
+      }
+
+      if (updateErr) {
+        res.status(500).json({error: 'Failed to update course.'});
+        return;
+      }
+
+      if (Object.keys(extraUpdates).length > 0) {
+        courseMetaFallback.set(courseId, nextMeta);
       }
     }
 
@@ -700,8 +1030,10 @@ export function createCoursesRouter(): Router {
       const [updatedCourse] = await buildCoursesResponse(
         admin,
         user.id,
-        true,
-        courseId
+        isAdminOrOwner,
+        courseId,
+        roles.isOwner,
+        roles.isInstructor
       );
       broadcastLiveEvent('courses');
       res.json({course: updatedCourse});
@@ -1129,7 +1461,7 @@ export function createCoursesRouter(): Router {
     });
   });
 
-  // DELETE /api/courses/:id (Admin only)
+  // DELETE /api/courses/:id (Course creator, Owner, or Admin)
   router.delete('/:id', async (req, res) => {
     const admin = getSupabaseAdmin();
     if (!admin) {
@@ -1145,16 +1477,24 @@ export function createCoursesRouter(): Router {
       return;
     }
 
-    if (!(await isCallerAdmin(admin, user.id))) {
-      res.status(403).json({error: 'Only admins can delete courses.'});
+    const [{data: existing}, roles] = await Promise.all([
+      admin
+        .from('courses')
+        .select('*')
+        .eq('id', courseId)
+        .maybeSingle(),
+      getCallerRoles(admin, user.id),
+    ]);
+
+    if (!existing) {
+      res.status(404).json({error: 'Course not found.'});
       return;
     }
-
-    const {data: existing} = await admin
-      .from('courses')
-      .select('banner_url')
-      .eq('id', courseId)
-      .maybeSingle();
+    const isAdminOrOwner = roles.isOwner || roles.isAdmin;
+    if (existing.creator_id !== user.id && !isAdminOrOwner) {
+      res.status(403).json({error: 'Only the course creator or an admin can delete this course.'});
+      return;
+    }
 
     const {error: delError} = await admin
       .from('courses')
@@ -1166,10 +1506,70 @@ export function createCoursesRouter(): Router {
       return;
     }
 
-    await removeStorageFilesByUrls(admin, [existing?.banner_url]);
+    const cachedMeta = courseMetaFallback.get(courseId);
+    courseMetaFallback.delete(courseId);
+    await removeStorageFilesByUrls(admin, [
+      existing.banner_url,
+      (existing as CourseRow).image_url ?? cachedMeta?.imageUrl,
+    ]);
 
     broadcastLiveEvent('courses');
     res.json({deletedId: courseId});
+  });
+
+  // POST /api/courses/:id/report
+  router.post('/:id/report', async (req, res) => {
+    const admin = getSupabaseAdmin();
+    if (!admin) {
+      res.status(503).json({error: 'Supabase is not configured.'});
+      return;
+    }
+    const user = await requireAuth(req, res);
+    if (!user) return;
+
+    const courseId = String(req.params.id ?? '').trim();
+    if (!UUID_REGEX.test(courseId)) {
+      res.status(400).json({error: 'Invalid course ID.'});
+      return;
+    }
+
+    const reason = String(req.body?.reason ?? '').trim();
+    const rawDetails =
+      typeof req.body?.details === 'string' ? req.body.details.trim() : '';
+    const details = rawDetails ? rawDetails.slice(0, 500) : null;
+
+    if (!reason || reason.length > 120) {
+      res
+        .status(400)
+        .json({error: 'Please provide a valid report reason (1–120 characters).'});
+      return;
+    }
+
+    const {data: course} = await admin
+      .from('courses')
+      .select('id')
+      .eq('id', courseId)
+      .maybeSingle();
+
+    if (!course) {
+      res.status(404).json({error: 'Course not found.'});
+      return;
+    }
+
+    const reportId = crypto.randomUUID();
+    courseReportsLog.push({
+      reportId,
+      courseId,
+      reporterId: user.id,
+      reason,
+      details,
+      createdAt: new Date().toISOString(),
+    });
+    if (courseReportsLog.length > MAX_COURSE_REPORTS_LOG) {
+      courseReportsLog.splice(0, courseReportsLog.length - MAX_COURSE_REPORTS_LOG);
+    }
+
+    res.status(201).json({ok: true, reportId});
   });
 
   return router;

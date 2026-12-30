@@ -36,6 +36,9 @@ interface ProfileRow {
   skills: unknown;
   certificates: unknown;
   projects: unknown;
+  education?: unknown;
+  portfolio_links?: unknown;
+  staff_role?: string | null;
 }
 
 function formatCompactSupporterCount(count: number): string {
@@ -109,6 +112,19 @@ export function mapProfileRow(row: ProfileRow, supportersCount = 0) {
     skills: Array.isArray(row.skills) ? row.skills : [],
     certificates: Array.isArray(row.certificates) ? row.certificates : [],
     projects: Array.isArray(row.projects) ? row.projects : [],
+    education: Array.isArray(row.education) ? row.education : [],
+    portfolioLinks: Array.isArray(row.portfolio_links) ? row.portfolio_links : [],
+    staffRole:
+      row.staff_role === 'owner' ||
+      row.staff_role === 'admin' ||
+      row.staff_role === 'support_admin' ||
+      row.staff_role === 'editor'
+        ? row.staff_role
+        : isOwner
+        ? 'owner'
+        : isAdmin
+        ? 'admin'
+        : null,
     activeJobsSummary: [],
   };
 }
@@ -250,7 +266,7 @@ export function createProfilesRouter(): Router {
           : 'none'
         : current.badge;
 
-    const updatePayload = {
+    const baseUpdatePayload = {
       first_name: firstName,
       full_name: fullName,
       initials,
@@ -284,12 +300,43 @@ export function createProfilesRouter(): Router {
       updated_at: new Date().toISOString(),
     };
 
-    const {data: updated, error: updateError} = await admin
+    const extendedUpdatePayload = {
+      ...baseUpdatePayload,
+      education: Array.isArray(body.education)
+        ? body.education
+        : Array.isArray(current.education)
+        ? current.education
+        : [],
+      portfolio_links: Array.isArray(body.portfolioLinks)
+        ? body.portfolioLinks
+        : Array.isArray(current.portfolio_links)
+        ? current.portfolio_links
+        : [],
+    };
+
+    const updatePayload = baseUpdatePayload;
+    let {data: updated, error: updateError} = await admin
       .from('profiles')
-      .update(updatePayload)
+      .update(extendedUpdatePayload)
       .eq('id', user.id)
       .select('*')
       .single();
+
+    if (
+      updateError &&
+      /education|portfolio_links|column.*does not exist|schema cache/i.test(
+        updateError.message || ''
+      )
+    ) {
+      const retry = await admin
+        .from('profiles')
+        .update(baseUpdatePayload)
+        .eq('id', user.id)
+        .select('*')
+        .single();
+      updated = retry.data;
+      updateError = retry.error;
+    }
 
     if (updateError || !updated) {
       res

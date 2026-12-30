@@ -528,8 +528,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_#4C1D95_0%,_#1E1046_38%,_#0D0720_76%)]" />
-        <div className="absolute -top-32 -left-24 h-[520px] w-[520px] rounded-full bg-[#7C3AED]/40 blur-[120px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_#0F172A_0%,_#1E1046_38%,_#0D0720_76%)]" />
+        <div className="absolute -top-32 -left-24 h-[520px] w-[520px] rounded-full bg-[#1E3A8A]/40 blur-[120px]" />
         <div className="absolute top-1/4 -right-28 h-[480px] w-[480px] rounded-full bg-[#4F46E5]/35 blur-[130px]" />
         <div className="absolute -bottom-36 left-1/3 h-[440px] w-[440px] rounded-full bg-[#06B6D4]/20 blur-[130px]" />
         <div className="absolute right-1/4 bottom-0 h-[320px] w-[320px] rounded-full bg-[#A855F7]/25 blur-[110px]" />
@@ -545,7 +545,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               Your workspace to learn, connect, and grow.
             </h1>
 
-            <p className="mt-3 text-[13.5px] leading-[1.6] text-[#DDD6FE]/85">
+            <p className="mt-3 text-[13.5px] leading-[1.6] text-[#E2E8F0]/85">
               Everything you need in one place with Kevord.
             </p>
 
@@ -557,13 +557,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     key={item.title}
                     className="rounded-[14px] border border-white/15 bg-white/[0.07] p-3.5 backdrop-blur-sm"
                   >
-                    <span className="flex h-8 w-8 items-center justify-center rounded-[9px] border border-white/15 bg-[#7C3AED]/45 text-[#EDE9FE]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-[9px] border border-white/15 bg-[#1E3A8A]/45 text-[#F1F5F9]">
                       <Icon size={15} />
                     </span>
                     <h2 className="mt-2.5 font-display text-[13.5px] font-semibold text-white">
                       {item.title}
                     </h2>
-                    <p className="mt-0.5 text-[11.5px] leading-snug text-[#DDD6FE]/75">
+                    <p className="mt-0.5 text-[11.5px] leading-snug text-[#E2E8F0]/75">
                       {item.subtitle}
                     </p>
                   </div>
@@ -572,7 +572,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             </div>
           </div>
 
-          <div className="mt-6 flex items-center gap-2 text-[12px] font-medium text-[#EDE9FE]/85">
+          <div className="mt-6 flex items-center gap-2 text-[12px] font-medium text-[#F1F5F9]/85">
             <CheckCircle2 size={14} className="shrink-0" />
             <span>One account for everything on Kevord</span>
           </div>
@@ -582,19 +582,19 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         <section className="flex min-h-0 bg-white min-[701px]:col-span-1">
           <div className="flex w-full flex-col overflow-hidden bg-white">
             {/* Top Header */}
-            <div className="shrink-0 border-b border-[#E7E6EB] bg-gradient-to-br from-[#F8F7FC] via-white to-[#EDE9FE]/55 px-6 pt-6 pb-4 sm:px-8">
+            <div className="shrink-0 border-b border-[#E2E8F0] bg-gradient-to-br from-[#F8FAFC] via-white to-[#F1F5F9]/55 px-6 pt-6 pb-4 sm:px-8">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-display text-[22px] font-semibold tracking-tight text-[#1F2937]">
                   {headerCopy.title}
                 </h2>
 
-                <div className="inline-flex shrink-0 rounded-[10px] border border-[#E7E6EB] bg-[#F6F5FA] p-1">
+                <div className="inline-flex shrink-0 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-1">
                   <button
                     type="button"
                     onClick={() => void switchMode('signin')}
                     className={`rounded-[8px] px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       activeTopTab === 'signin'
-                        ? 'bg-white text-[#4C1D95] shadow-xs'
+                        ? 'bg-white text-[#0F172A] shadow-xs'
                         : 'text-[#6B7280] hover:text-[#1F2937]'
                     }`}
                   >
@@ -605,7 +605,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     onClick={() => void switchMode('signup')}
                     className={`rounded-[8px] px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       activeTopTab === 'signup'
-                        ? 'bg-white text-[#4C1D95] shadow-xs'
+                        ? 'bg-white text-[#0F172A] shadow-xs'
                         : 'text-[#6B7280] hover:text-[#1F2937]'
                     }`}
                   >
@@ -641,7 +641,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         value={signInEmail}
                         onChange={(e) => setSignInEmail(e.target.value)}
                         placeholder="example@gmail.com"
-                        className="h-[46px] w-full rounded-[11px] border border-[#E7E6EB] bg-white pr-3.5 pl-10 text-[13.5px] text-[#1F2937] placeholder:text-[#9CA3AF] transition-colors focus:border-[#6D28D9] focus:outline-none"
+                        className="h-[46px] w-full rounded-[11px] border border-[#E2E8F0] bg-white pr-3.5 pl-10 text-[13.5px] text-[#1F2937] placeholder:text-[#9CA3AF] transition-colors focus:border-[#0F172A] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -661,7 +661,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         value={signInPassword}
                         onChange={(e) => setSignInPassword(e.target.value)}
                         placeholder="Enter your password"
-                        className="h-[46px] w-full rounded-[11px] border border-[#E7E6EB] bg-white pr-10 pl-10 text-[13.5px] text-[#1F2937] placeholder:text-[#9CA3AF] transition-colors focus:border-[#6D28D9] focus:outline-none"
+                        className="h-[46px] w-full rounded-[11px] border border-[#E2E8F0] bg-white pr-10 pl-10 text-[13.5px] text-[#1F2937] placeholder:text-[#9CA3AF] transition-colors focus:border-[#0F172A] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -669,7 +669,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         aria-label={
                           showSignInPass ? 'Hide password' : 'Show password'
                         }
-                        className="absolute top-1/2 right-3 -translate-y-1/2 text-[#6B7280] hover:text-[#4C1D95] cursor-pointer"
+                        className="absolute top-1/2 right-3 -translate-y-1/2 text-[#6B7280] hover:text-[#0F172A] cursor-pointer"
                       >
                         {showSignInPass ? (
                           <EyeOff size={16} />
@@ -685,7 +685,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       type="button"
                       disabled={sendingReset}
                       onClick={() => void handleForgotPassword()}
-                      className="text-[12px] font-semibold text-[#6D28D9] hover:text-[#4C1D95] hover:underline disabled:opacity-60 cursor-pointer"
+                      className="text-[12px] font-semibold text-[#0F172A] hover:text-[#0F172A] hover:underline disabled:opacity-60 cursor-pointer"
                     >
                       {sendingReset ? 'Checking 2FA...' : 'Forgot password?'}
                     </button>
@@ -713,7 +713,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#6D28D9] to-[#4C1D95] px-5 text-[14px] font-semibold text-white shadow-[0_10px_24px_rgba(109,40,217,0.32)] transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                      className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#0F172A] to-[#0F172A] px-5 text-[14px] font-semibold text-white shadow-[0_10px_24px_rgba(109,40,217,0.32)] transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
                     >
                       <span>{submitting ? 'Checking...' : 'Sign in'}</span>
                       <ArrowRight size={16} />
@@ -724,7 +724,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => void switchMode('signup')}
-                        className="font-semibold text-[#6D28D9] hover:text-[#4C1D95] hover:underline cursor-pointer"
+                        className="font-semibold text-[#0F172A] hover:text-[#0F172A] hover:underline cursor-pointer"
                       >
                         Sign up
                       </button>
@@ -738,8 +738,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   onSubmit={handleVerifySignInTotp}
                   className="flex flex-1 flex-col gap-4"
                 >
-                  <div className="flex items-center gap-3 rounded-[12px] border border-[#DDD6FE] bg-[#F8F7FC] px-4 py-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#EDE9FE] text-[#4C1D95]">
+                  <div className="flex items-center gap-3 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#F1F5F9] text-[#0F172A]">
                       <ShieldCheck size={20} />
                     </div>
                     <div className="min-w-0">
@@ -769,7 +769,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         )
                       }
                       placeholder="000000"
-                      className="h-[46px] w-full rounded-[11px] border border-[#E7E6EB] bg-white px-4 text-center font-mono text-[18px] font-semibold tracking-[0.35em] text-[#1F2937] tabular-nums placeholder:tracking-[0.25em] placeholder:text-[#9CA3AF] focus:border-[#6D28D9] focus:outline-none"
+                      className="h-[46px] w-full rounded-[11px] border border-[#E2E8F0] bg-white px-4 text-center font-mono text-[18px] font-semibold tracking-[0.35em] text-[#1F2937] tabular-nums placeholder:tracking-[0.25em] placeholder:text-[#9CA3AF] focus:border-[#0F172A] focus:outline-none"
                     />
                   </div>
 
@@ -783,7 +783,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="flex h-[44px] w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#6D28D9] to-[#4C1D95] px-5 text-[14px] font-semibold text-white transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                      className="flex h-[44px] w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#0F172A] to-[#0F172A] px-5 text-[14px] font-semibold text-white transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
                     >
                       <span>
                         {submitting ? 'Verifying...' : 'Verify & sign in'}
@@ -794,7 +794,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => void switchMode('signin')}
-                      className="mx-auto flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[#6B7280] hover:text-[#4C1D95] cursor-pointer"
+                      className="mx-auto flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[#6B7280] hover:text-[#0F172A] cursor-pointer"
                     >
                       <ArrowLeft size={14} />
                       <span>Back to sign in</span>
@@ -808,8 +808,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   onSubmit={handleVerifyForgotTotp}
                   className="flex flex-1 flex-col justify-center gap-4"
                 >
-                  <div className="flex items-center gap-3 rounded-[12px] border border-[#DDD6FE] bg-[#F8F7FC] px-4 py-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#EDE9FE] text-[#4C1D95]">
+                  <div className="flex items-center gap-3 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#F1F5F9] text-[#0F172A]">
                       <ShieldCheck size={20} />
                     </div>
                     <div className="min-w-0">
@@ -839,7 +839,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         )
                       }
                       placeholder="000000"
-                      className="h-[46px] w-full rounded-[11px] border border-[#E7E6EB] bg-white px-4 text-center font-mono text-[18px] font-semibold tracking-[0.35em] text-[#1F2937] tabular-nums placeholder:tracking-[0.25em] placeholder:text-[#9CA3AF] focus:border-[#6D28D9] focus:outline-none"
+                      className="h-[46px] w-full rounded-[11px] border border-[#E2E8F0] bg-white px-4 text-center font-mono text-[18px] font-semibold tracking-[0.35em] text-[#1F2937] tabular-nums placeholder:tracking-[0.25em] placeholder:text-[#9CA3AF] focus:border-[#0F172A] focus:outline-none"
                     />
                   </div>
 
@@ -853,7 +853,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#6D28D9] to-[#4C1D95] px-5 text-[14px] font-semibold text-white shadow-[0_10px_24px_rgba(109,40,217,0.32)] transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                      className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#0F172A] to-[#0F172A] px-5 text-[14px] font-semibold text-white shadow-[0_10px_24px_rgba(109,40,217,0.32)] transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
                     >
                       <span>{submitting ? 'Verifying...' : 'Verify code'}</span>
                       <ArrowRight size={16} />
@@ -862,7 +862,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => void switchMode('signin')}
-                      className="mx-auto flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[#6B7280] hover:text-[#4C1D95] cursor-pointer"
+                      className="mx-auto flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[#6B7280] hover:text-[#0F172A] cursor-pointer"
                     >
                       <ArrowLeft size={14} />
                       <span>Back to sign in</span>
@@ -892,7 +892,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder="Enter new password"
-                        className="h-[46px] w-full rounded-[11px] border border-[#E7E6EB] bg-white pr-10 pl-10 text-[13.5px] text-[#1F2937] placeholder:text-[#9CA3AF] transition-colors focus:border-[#6D28D9] focus:outline-none"
+                        className="h-[46px] w-full rounded-[11px] border border-[#E2E8F0] bg-white pr-10 pl-10 text-[13.5px] text-[#1F2937] placeholder:text-[#9CA3AF] transition-colors focus:border-[#0F172A] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -900,7 +900,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         aria-label={
                           showNewPassword ? 'Hide password' : 'Show password'
                         }
-                        className="absolute top-1/2 right-3 -translate-y-1/2 text-[#6B7280] hover:text-[#4C1D95] cursor-pointer"
+                        className="absolute top-1/2 right-3 -translate-y-1/2 text-[#6B7280] hover:text-[#0F172A] cursor-pointer"
                       >
                         {showNewPassword ? (
                           <EyeOff size={16} />
@@ -926,7 +926,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         value={confirmNewPassword}
                         onChange={(e) => setConfirmNewPassword(e.target.value)}
                         placeholder="Confirm new password"
-                        className="h-[46px] w-full rounded-[11px] border border-[#E7E6EB] bg-white pr-3.5 pl-10 text-[13.5px] text-[#1F2937] placeholder:text-[#9CA3AF] transition-colors focus:border-[#6D28D9] focus:outline-none"
+                        className="h-[46px] w-full rounded-[11px] border border-[#E2E8F0] bg-white pr-3.5 pl-10 text-[13.5px] text-[#1F2937] placeholder:text-[#9CA3AF] transition-colors focus:border-[#0F172A] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -941,7 +941,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#6D28D9] to-[#4C1D95] px-5 text-[14px] font-semibold text-white shadow-[0_10px_24px_rgba(109,40,217,0.32)] transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                      className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#0F172A] to-[#0F172A] px-5 text-[14px] font-semibold text-white shadow-[0_10px_24px_rgba(109,40,217,0.32)] transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
                     >
                       <span>
                         {submitting ? 'Updating...' : 'Update password'}
@@ -952,7 +952,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => void switchMode('signin')}
-                      className="mx-auto flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[#6B7280] hover:text-[#4C1D95] cursor-pointer"
+                      className="mx-auto flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[#6B7280] hover:text-[#0F172A] cursor-pointer"
                     >
                       <ArrowLeft size={14} />
                       <span>Back to sign in</span>
@@ -1019,7 +1019,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   }}
                   className="flex flex-1 flex-col justify-center gap-4 py-2 text-center"
                 >
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#EDE9FE] text-[#6D28D9]">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F1F5F9] text-[#0F172A]">
                     <Mail size={22} />
                   </div>
                   <div>
@@ -1042,7 +1042,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           ? 'border-[#FECACA] bg-[#FEE2E2] text-[#DC2626]'
                           : secondsLeft <= 60
                           ? 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]'
-                          : 'border-[#DDD6FE] bg-[#F5F3FF] text-[#5B21B6]'
+                          : 'border-[#E2E8F0] bg-[#F5F3FF] text-[#1E293B]'
                       }`}
                     >
                       <Clock size={13} />
@@ -1071,7 +1071,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         if (verifyError) setVerifyError('');
                       }}
                       placeholder="000000"
-                      className="h-[48px] w-full rounded-[11px] border border-[#E7E6EB] bg-white px-4 text-center font-mono text-[20px] font-bold tracking-[0.35em] text-[#4C1D95] tabular-nums placeholder:tracking-[0.28em] placeholder:text-[#9CA3AF] focus:border-[#6D28D9] focus:outline-none disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
+                      className="h-[48px] w-full rounded-[11px] border border-[#E2E8F0] bg-white px-4 text-center font-mono text-[20px] font-bold tracking-[0.35em] text-[#0F172A] tabular-nums placeholder:tracking-[0.28em] placeholder:text-[#9CA3AF] focus:border-[#0F172A] focus:outline-none disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
                     />
                   </div>
 
@@ -1082,7 +1082,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   )}
 
                   {resendStatus && (
-                    <p className="flex items-center justify-center gap-1.5 text-[12px] font-medium text-[#4C1D95]">
+                    <p className="flex items-center justify-center gap-1.5 text-[12px] font-medium text-[#0F172A]">
                       <CheckCircle2 size={14} className="shrink-0 text-[#16A34A]" />
                       <span>{resendStatus}</span>
                     </p>
@@ -1095,7 +1095,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       secondsLeft <= 0 ||
                       verifyCode.replace(/\D/g, '').length !== 6
                     }
-                    className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#6D28D9] to-[#4C1D95] px-5 text-[14px] font-semibold text-white shadow-[0_10px_24px_rgba(109,40,217,0.28)] transition-opacity hover:opacity-95 disabled:opacity-55 cursor-pointer"
+                    className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#0F172A] to-[#0F172A] px-5 text-[14px] font-semibold text-white shadow-[0_10px_24px_rgba(109,40,217,0.28)] transition-opacity hover:opacity-95 disabled:opacity-55 cursor-pointer"
                   >
                     <span>
                       {verifyingCode ? 'Verifying...' : 'Verify & activate account'}
@@ -1142,14 +1142,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           setResendingEmail(false);
                         }
                       }}
-                      className="h-[40px] rounded-[11px] border border-[#DDD6FE] bg-white px-4 text-[13px] font-semibold text-[#4C1D95] hover:bg-[#EDE9FE] disabled:opacity-60 cursor-pointer"
+                      className="h-[40px] rounded-[11px] border border-[#E2E8F0] bg-white px-4 text-[13px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] disabled:opacity-60 cursor-pointer"
                     >
                       {resendingEmail ? 'Sending...' : 'Resend code'}
                     </button>
                     <button
                       type="button"
                       onClick={() => void switchMode('signin')}
-                      className="h-[40px] rounded-[11px] px-4 text-[13px] font-semibold text-[#6B7280] hover:text-[#4C1D95] cursor-pointer"
+                      className="h-[40px] rounded-[11px] px-4 text-[13px] font-semibold text-[#6B7280] hover:text-[#0F172A] cursor-pointer"
                     >
                       Back to sign in
                     </button>
@@ -1178,7 +1178,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
                           placeholder="Your Name"
-                          className="h-[42px] w-full rounded-[11px] border border-[#E7E6EB] bg-white pr-3 pl-9 text-[13px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#6D28D9] focus:outline-none"
+                          className="h-[42px] w-full rounded-[11px] border border-[#E2E8F0] bg-white pr-3 pl-9 text-[13px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#0F172A] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1197,7 +1197,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           value={location}
                           onChange={(e) => setLocation(e.target.value)}
                           placeholder="City, Pakistan"
-                          className="h-[42px] w-full rounded-[11px] border border-[#E7E6EB] bg-white pr-3 pl-9 text-[13px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#6D28D9] focus:outline-none"
+                          className="h-[42px] w-full rounded-[11px] border border-[#E2E8F0] bg-white pr-3 pl-9 text-[13px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#0F172A] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1218,7 +1218,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         value={signUpEmail}
                         onChange={(e) => setSignUpEmail(e.target.value)}
                         placeholder="example@gmail.com"
-                        className="h-[42px] w-full rounded-[11px] border border-[#E7E6EB] bg-white pr-3.5 pl-10 text-[13px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#6D28D9] focus:outline-none"
+                        className="h-[42px] w-full rounded-[11px] border border-[#E2E8F0] bg-white pr-3.5 pl-10 text-[13px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#0F172A] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1238,7 +1238,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         value={signUpPassword}
                         onChange={(e) => setSignUpPassword(e.target.value)}
                         placeholder="Enter the password"
-                        className="h-[42px] w-full rounded-[11px] border border-[#E7E6EB] bg-white pr-10 pl-10 text-[13px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#6D28D9] focus:outline-none"
+                        className="h-[42px] w-full rounded-[11px] border border-[#E2E8F0] bg-white pr-10 pl-10 text-[13px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#0F172A] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -1246,7 +1246,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         aria-label={
                           showSignUpPass ? 'Hide password' : 'Show password'
                         }
-                        className="absolute top-1/2 right-3 -translate-y-1/2 text-[#6B7280] hover:text-[#4C1D95] cursor-pointer"
+                        className="absolute top-1/2 right-3 -translate-y-1/2 text-[#6B7280] hover:text-[#0F172A] cursor-pointer"
                       >
                         {showSignUpPass ? (
                           <EyeOff size={15} />
@@ -1272,7 +1272,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Confirm the password"
-                        className="h-[42px] w-full rounded-[11px] border border-[#E7E6EB] bg-white pr-3.5 pl-10 text-[13px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#6D28D9] focus:outline-none"
+                        className="h-[42px] w-full rounded-[11px] border border-[#E2E8F0] bg-white pr-3.5 pl-10 text-[13px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#0F172A] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1287,7 +1287,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#6D28D9] to-[#4C1D95] px-5 text-[13.5px] font-semibold text-white shadow-[0_10px_24px_rgba(109,40,217,0.32)] transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                      className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#0F172A] to-[#0F172A] px-5 text-[13.5px] font-semibold text-white shadow-[0_10px_24px_rgba(109,40,217,0.32)] transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
                     >
                       <span>
                         {submitting
@@ -1302,7 +1302,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => void switchMode('signin')}
-                        className="font-semibold text-[#6D28D9] hover:text-[#4C1D95] hover:underline cursor-pointer"
+                        className="font-semibold text-[#0F172A] hover:text-[#0F172A] hover:underline cursor-pointer"
                       >
                         Sign in
                       </button>
@@ -1316,11 +1316,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   onSubmit={handleConfirmSignUpTotp}
                   className="flex flex-1 flex-col gap-3"
                 >
-                  <div className="flex items-center gap-4 rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-3">
+                  <div className="flex items-center gap-4 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                     <img
                       src={totpEnrollment.qrDataUrl}
                       alt="Google Authenticator QR code"
-                      className="h-[104px] w-[104px] shrink-0 rounded-[8px] border border-[#E7E6EB] bg-white p-1"
+                      className="h-[104px] w-[104px] shrink-0 rounded-[8px] border border-[#E2E8F0] bg-white p-1"
                     />
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="text-[13px] font-semibold text-[#1F2937]">
@@ -1333,14 +1333,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowManualKey((prev) => !prev)}
-                        className="text-[11px] font-semibold text-[#6D28D9] hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-[#0F172A] hover:underline cursor-pointer"
                       >
                         {showManualKey
                           ? 'Hide setup key'
                           : "Can't scan? Show setup key"}
                       </button>
                       {showManualKey && (
-                        <div className="truncate rounded-[6px] border border-[#DDD6FE] bg-white px-2 py-1 font-mono text-[11px] font-semibold text-[#4C1D95]">
+                        <div className="truncate rounded-[6px] border border-[#E2E8F0] bg-white px-2 py-1 font-mono text-[11px] font-semibold text-[#0F172A]">
                           {totpEnrollment.manualSecret}
                         </div>
                       )}
@@ -1364,7 +1364,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         )
                       }
                       placeholder="000000"
-                      className="h-[42px] w-full rounded-[11px] border border-[#E7E6EB] bg-white px-4 text-center font-mono text-[17px] font-semibold tracking-[0.35em] text-[#1F2937] tabular-nums placeholder:tracking-[0.25em] placeholder:text-[#9CA3AF] focus:border-[#6D28D9] focus:outline-none"
+                      className="h-[42px] w-full rounded-[11px] border border-[#E2E8F0] bg-white px-4 text-center font-mono text-[17px] font-semibold tracking-[0.35em] text-[#1F2937] tabular-nums placeholder:tracking-[0.25em] placeholder:text-[#9CA3AF] focus:border-[#0F172A] focus:outline-none"
                     />
                   </div>
 
@@ -1377,7 +1377,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex h-[42px] w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#6D28D9] to-[#4C1D95] px-5 text-[14px] font-semibold text-white transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                    className="flex h-[42px] w-full items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#0F172A] to-[#0F172A] px-5 text-[14px] font-semibold text-white transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
                   >
                     <span>
                       {submitting
@@ -1391,7 +1391,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => void switchMode('signup')}
-                      className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6B7280] hover:text-[#4C1D95] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6B7280] hover:text-[#0F172A] cursor-pointer"
                     >
                       <ArrowLeft size={13} />
                       <span>Back to account details</span>
@@ -1409,7 +1409,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           twoFactorEnabled: false,
                         })
                       }
-                      className="text-[12px] font-semibold text-[#6D28D9] hover:text-[#4C1D95] hover:underline disabled:opacity-60 cursor-pointer"
+                      className="text-[12px] font-semibold text-[#0F172A] hover:text-[#0F172A] hover:underline disabled:opacity-60 cursor-pointer"
                     >
                       Skip for now
                     </button>

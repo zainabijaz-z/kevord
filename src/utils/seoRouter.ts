@@ -26,6 +26,36 @@ export function tabToPath(tab: NavTab): string {
       return '/courses';
     case 'jobs':
       return '/opportunities';
+    case 'marketplace_freelance':
+      return '/marketplace/freelance';
+    case 'marketplace_services':
+      return '/marketplace/services';
+    case 'marketplace_listings':
+      return '/marketplace/listings';
+    case 'marketplace_orders':
+      return '/marketplace/orders';
+    case 'collab_my_projects':
+      return '/collaboration/my-projects';
+    case 'collab_explore':
+      return '/collaboration/explore';
+    case 'collab_my_collabs':
+      return '/collaboration/my-collaborations';
+    case 'collab_workspace':
+      return '/collaboration/workspace';
+    case 'collab_invitations':
+      return '/collaboration/invitations';
+    case 'official':
+      return '/official';
+    case 'events':
+      return '/events';
+    case 'skill_exchange':
+      return '/skill-exchange';
+    case 'organizations':
+      return '/organizations';
+    case 'credentials':
+      return '/credentials';
+    case 'saved':
+      return '/saved';
     case 'supporters':
       return '/supporters';
     case 'billing':
@@ -116,6 +146,40 @@ export function parseAppRoute(pathname: string, search = ''): ParsedAppRoute {
     return second
       ? {tab: 'jobs', opportunityId: extractEntityId(second)}
       : {tab: 'jobs'};
+  }
+  if (first === 'marketplace') {
+    const sub = second.toLowerCase();
+    if (sub === 'freelance' || sub === 'projects') return {tab: 'marketplace_freelance'};
+    if (sub === 'services') return {tab: 'marketplace_services'};
+    if (sub === 'listings' || sub === 'my-listings') return {tab: 'marketplace_listings'};
+    if (sub === 'orders' || sub === 'my-orders') return {tab: 'marketplace_orders'};
+    return {tab: 'jobs'};
+  }
+  if (first === 'collaboration' || first === 'collab') {
+    const sub = second.toLowerCase();
+    if (sub === 'explore') return {tab: 'collab_explore'};
+    if (sub === 'my-collaborations' || sub === 'collaborations') return {tab: 'collab_my_collabs'};
+    if (sub === 'workspace' || sub === 'team-workspace') return {tab: 'collab_workspace'};
+    if (sub === 'invitations' || sub === 'invites') return {tab: 'collab_invitations'};
+    return {tab: 'collab_my_projects'};
+  }
+  if (first === 'official') {
+    return {tab: 'official'};
+  }
+  if (first === 'events') {
+    return {tab: 'events'};
+  }
+  if (first === 'skill-exchange' || first === 'skills') {
+    return {tab: 'skill_exchange'};
+  }
+  if (first === 'organizations' || first === 'orgs') {
+    return {tab: 'organizations'};
+  }
+  if (first === 'credentials' || first === 'achievements') {
+    return {tab: 'credentials'};
+  }
+  if (first === 'saved') {
+    return {tab: 'saved'};
   }
   if (first === 'supporters') {
     return {tab: 'supporters'};
@@ -288,6 +352,101 @@ export function getTabSeoMeta(tab: NavTab): PageSeoMeta {
         title: 'Account Settings',
         description: 'Manage your Kevord account privacy, notifications, and security settings.',
         path: '/settings',
+        noIndex: true,
+      };
+    case 'marketplace_freelance':
+      return {
+        title: 'Freelance Projects — Marketplace',
+        description: 'Discover scoped freelance projects and submit proposals on Kevord.',
+        path: '/marketplace/freelance',
+      };
+    case 'marketplace_services':
+      return {
+        title: 'Services — Marketplace',
+        description: 'Browse verified specialist services from Kevord professionals.',
+        path: '/marketplace/services',
+      };
+    case 'marketplace_listings':
+      return {
+        title: 'My Listings — Marketplace',
+        description: 'Manage your published services, freelance projects, and job posts.',
+        path: '/marketplace/listings',
+        noIndex: true,
+      };
+    case 'marketplace_orders':
+      return {
+        title: 'My Orders — Marketplace',
+        description: 'Track active and completed marketplace orders and engagements.',
+        path: '/marketplace/orders',
+        noIndex: true,
+      };
+    case 'collab_my_projects':
+      return {
+        title: 'My Projects — Collaboration',
+        description: 'Manage your collaborative projects and team initiatives.',
+        path: '/collaboration/my-projects',
+      };
+    case 'collab_explore':
+      return {
+        title: 'Explore Projects — Collaboration',
+        description: 'Find open projects seeking engineering, design, and product collaborators.',
+        path: '/collaboration/explore',
+      };
+    case 'collab_my_collabs':
+      return {
+        title: 'My Collaborations',
+        description: 'View active teams and projects where you contribute.',
+        path: '/collaboration/my-collaborations',
+      };
+    case 'collab_workspace':
+      return {
+        title: 'Team Workspace — Collaboration',
+        description: 'Coordinate milestones and track team tasks across shared workspaces.',
+        path: '/collaboration/workspace',
+        noIndex: true,
+      };
+    case 'collab_invitations':
+      return {
+        title: 'Invitations — Collaboration',
+        description: 'Review and manage pending project collaboration invitations.',
+        path: '/collaboration/invitations',
+        noIndex: true,
+      };
+    case 'official':
+      return {
+        title: 'KEVORD Official — Updates, News & Support',
+        description: 'Official announcements, product updates, events, guidelines, and direct support.',
+        path: '/official',
+      };
+    case 'events':
+      return {
+        title: 'Events — Live Sessions & Meetups',
+        description: 'Join official workshops, builder sessions, and community events on Kevord.',
+        path: '/events',
+      };
+    case 'skill_exchange':
+      return {
+        title: 'Skill Exchange — Peer Mentorship & Swaps',
+        description: 'Exchange skills and mentorship with verified members on Kevord.',
+        path: '/skill-exchange',
+      };
+    case 'organizations':
+      return {
+        title: 'Organizations — Teams, Labs & Companies',
+        description: 'Explore verified organizations, studios, and engineering teams on Kevord.',
+        path: '/organizations',
+      };
+    case 'credentials':
+      return {
+        title: 'Credentials & Achievements',
+        description: 'View verified certificates, skill checks, badges, challenges, and milestones.',
+        path: '/credentials',
+      };
+    case 'saved':
+      return {
+        title: 'Saved Items',
+        description: 'Access your bookmarked opportunities, services, events, projects, and organizations.',
+        path: '/saved',
         noIndex: true,
       };
     default:

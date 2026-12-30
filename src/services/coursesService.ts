@@ -11,10 +11,17 @@ export async function fetchCourses(): Promise<CourseItem[]> {
 export async function createCourse(data: {
   title: string;
   instructor: string;
-  category: Exclude<CourseItem['category'], 'All'>;
+  category: Exclude<CourseItem['category'], 'All'> | string;
   level: CourseItem['level'];
   totalSeats: number | null;
   price: number;
+  description?: string;
+  benefits?: string;
+  duration?: string;
+  startDate?: string;
+  endDate?: string;
+  dailyTime?: string;
+  imageUrl?: string;
   meetingLink?: string;
   bannerUrl?: string;
 }): Promise<CourseItem> {
@@ -45,6 +52,20 @@ export async function deleteCourseById(courseId: string): Promise<void> {
   await apiRequest(`/api/courses/${encodeURIComponent(courseId)}`, {
     method: 'DELETE',
   });
+}
+
+export async function reportCourse(
+  courseId: string,
+  reason: string,
+  details?: string
+): Promise<{ok: boolean; reportId?: string}> {
+  return apiRequest<{ok: boolean; reportId?: string}>(
+    `/api/courses/${encodeURIComponent(courseId)}/report`,
+    {
+      method: 'POST',
+      body: JSON.stringify({reason, details: details || ''}),
+    }
+  );
 }
 
 export async function updateCourseOwner(
@@ -85,6 +106,37 @@ export async function updateCourseBanner(
     {
       method: 'PATCH',
       body: JSON.stringify({bannerUrl}),
+    }
+  );
+  return res.course;
+}
+
+export async function updateCourseDetails(
+  courseId: string,
+  updates: Partial<{
+    title: string;
+    instructor: string;
+    category: string;
+    level: CourseItem['level'];
+    seatsLeft: number | null;
+    totalSeats: number | null;
+    price: number;
+    description: string;
+    benefits: string;
+    duration: string;
+    startDate: string;
+    endDate: string;
+    dailyTime: string;
+    imageUrl: string;
+    bannerUrl: string;
+    meetingLink: string;
+  }>
+): Promise<CourseItem> {
+  const res = await apiRequest<{course: CourseItem}>(
+    `/api/courses/${encodeURIComponent(courseId)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(updates),
     }
   );
   return res.course;

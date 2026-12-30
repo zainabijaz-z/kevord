@@ -14,6 +14,8 @@ import {createProfilesRouter, mapProfileRow} from './routes/profiles.ts';
 import {createSiteUpdatesRouter, isCustomHtmlOverrideLive} from './routes/siteUpdates.ts';
 import {createSupportersRouter} from './routes/supporters.ts';
 import {createVentRouter} from './routes/vent.ts';
+import {createOfficialRouter} from './routes/official.ts';
+import {createEcosystemRouter} from './routes/ecosystem.ts';
 import {createLiveEventsRouter} from './lib/liveEvents.ts';
 import {isSessionActive} from './lib/activeSessions.ts';
 import {
@@ -266,6 +268,8 @@ export function createExpressApp(options?: {includeApiFallback?: boolean}): Expr
   app.use('/api/passport-requests', createPassportRequestsRouter());
   app.use('/api/github', createGitHubRouter());
   app.use('/api/site-updates', createSiteUpdatesRouter());
+  app.use('/api/official', createOfficialRouter());
+  app.use('/api/ecosystem', createEcosystemRouter());
   app.use('/api/events', createLiveEventsRouter());
 
   // Health & Supabase configuration check
@@ -340,10 +344,18 @@ export function createExpressApp(options?: {includeApiFallback?: boolean}): Expr
       'Allow: /opportunities',
       'Allow: /supporters',
       'Allow: /e-passport',
+      'Allow: /official',
+      'Allow: /marketplace',
+      'Allow: /collaboration',
+      'Allow: /events',
+      'Allow: /skill-exchange',
+      'Allow: /organizations',
+      'Allow: /credentials',
       'Allow: /profile/',
       'Disallow: /requests',
       'Disallow: /updates',
       'Disallow: /settings',
+      'Disallow: /saved',
       'Disallow: /api/',
       'Disallow: /auth/callback',
       `Sitemap: ${baseUrl}/sitemap.xml`,
@@ -359,6 +371,11 @@ export function createExpressApp(options?: {includeApiFallback?: boolean}): Expr
       {loc: `${baseUrl}/communities`, priority: '0.9', changefreq: 'daily'},
       {loc: `${baseUrl}/courses`, priority: '0.9', changefreq: 'daily'},
       {loc: `${baseUrl}/opportunities`, priority: '0.9', changefreq: 'daily'},
+      {loc: `${baseUrl}/marketplace`, priority: '0.8', changefreq: 'daily'},
+      {loc: `${baseUrl}/collaboration`, priority: '0.8', changefreq: 'daily'},
+      {loc: `${baseUrl}/official`, priority: '0.9', changefreq: 'daily'},
+      {loc: `${baseUrl}/events`, priority: '0.8', changefreq: 'weekly'},
+      {loc: `${baseUrl}/organizations`, priority: '0.8', changefreq: 'weekly'},
       {loc: `${baseUrl}/supporters`, priority: '0.7', changefreq: 'weekly'},
       {loc: `${baseUrl}/e-passport`, priority: '0.8', changefreq: 'weekly'},
     ];

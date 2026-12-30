@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import {Router, type Request, type Response} from 'express';
 import {resolveDualPassportFlags} from '../lib/passportFlags.ts';
 import {broadcastLiveEvent} from '../lib/liveEvents.ts';
@@ -22,11 +23,46 @@ const ALLOWED_CV_DATA_PREFIXES = [
   'data:image/webp;',
 ];
 const MAX_CV_URL_LENGTH = 7_500_000;
+const ALLOWED_IMAGE_DATA_PREFIXES = [
+  'data:image/png;base64,',
+  'data:image/jpeg;base64,',
+  'data:image/jpg;base64,',
+  'data:image/webp;base64,',
+  'data:image/gif;base64,',
+];
+const MAX_LOGO_URL_LENGTH = 3_500_000;
 
+const companyLogoFallback = new Map<string, string | null>();
+const positionsFallback = new Map<string, number>();
+const MAX_OPP_REPORTS_LOG = 1000;
+const opportunityReportsLog: Array<{
+  reportId: string;
+  opportunityId: string;
+  reporterId: string;
+  reason: string;
+  details: string | null;
+  createdAt: string;
+}> = [];
 const cvMetaFallback = new Map<
   string,
   {cvUrl?: string | null; cvName?: string | null; status?: string}
 >();
+
+function isSafeImageUrl(raw: unknown): raw is string {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > MAX_LOGO_URL_LENGTH) return false;
+  if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
+    try {
+      const parsed = new URL(trimmed);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch {
+      return false;
+    }
+  }
+  const lower = trimmed.toLowerCase();
+  return ALLOWED_IMAGE_DATA_PREFIXES.some((prefix) => lower.startsWith(prefix));
+}
 
 function isSafeCvUrl(raw: unknown): raw is string {
   if (typeof raw !== 'string') return false;
@@ -98,12 +134,14 @@ function mapOpportunityRow(
     posted_by_id: string;
     title: string;
     company: string;
+    company_logo_url?: string | null;
     country: string;
     rate_label: string;
     is_remote: boolean;
     pricing_type: string;
     duration?: string | null;
     experience_level?: string | null;
+    positions?: number | null;
     description?: string | null;
     responsibilities?: unknown;
     requirements?: unknown;
@@ -125,6 +163,13 @@ function mapOpportunityRow(
   const matchesSkills =
     userSkillNames.length === 0 ||
     userSkillNames.some((s) => haystack.includes(s.toLowerCase()));
+  const rawLogo = row.company_logo_url ?? companyLogoFallback.get(row.id) ?? undefined;
+  const companyLogoUrl = rawLogo && isSafeImageUrl(rawLogo) ? rawLogo : undefined;
+  const rawPositions = row.positions ?? positionsFallback.get(row.id);
+  const positions =
+    typeof rawPositions === 'number' && Number.isInteger(rawPositions) && rawPositions > 0
+      ? rawPositions
+      : undefined;
 
   return {
     id: row.id,
@@ -132,6 +177,7 @@ function mapOpportunityRow(
     postedByName,
     title: row.title,
     company: row.company,
+    ...(companyLogoUrl ? {companyLogoUrl} : {}),
     country: row.country,
     postedAgo: formatRelativeTime(row.created_at),
     rateLabel: row.rate_label,
@@ -146,6 +192,7 @@ function mapOpportunityRow(
     ...(myApplicationStatus ? {myApplicationStatus} : {}),
     duration: row.duration ?? undefined,
     experienceLevel: row.experience_level ?? undefined,
+    ...(positions ? {positions} : {}),
     description: row.description ?? undefined,
     responsibilities: Array.isArray(row.responsibilities)
       ? row.responsibilities.map(String)
@@ -271,7 +318,7 @@ export function createOpportunitiesRouter(): Router {
     });
   });
 
-  // POST /api/opportunities (verified E-Passport + Hiring badge required)
+  // POST /api/opportunities (open to any authenticated user)
   router.post('/', async (req, res) => {
     const admin = getSupabaseAdmin();
     if (!admin) {
@@ -283,30 +330,9 @@ export function createOpportunitiesRouter(): Router {
 
     const {data: myProfile} = await admin
       .from('profiles')
-      .select('*')
+      .select('id, full_name')
       .eq('id', user.id)
       .maybeSingle();
-
-    const profileFlags = myProfile as {
-      id?: string;
-      is_admin?: boolean;
-      is_owner?: boolean;
-      is_manager?: boolean;
-      has_passport?: boolean;
-      is_verified?: boolean;
-      passport_type?: string | null;
-      has_silver_passport?: boolean | null;
-      has_golden_passport?: boolean | null;
-    } | null;
-    const isOwnerUser = Boolean(profileFlags?.is_owner || profileFlags?.is_manager);
-    const passportFlags = profileFlags ? resolveDualPassportFlags(profileFlags) : null;
-
-    if (!myProfile || (!isOwnerUser && !passportFlags?.hasGoldenPassport)) {
-      res.status(403).json({
-        error: 'Only Golden E-Passport holders, Owners, or Managers can post opportunities.',
-      });
-      return;
-    }
 
     const title = String(req.body?.title ?? '').trim();
     const company = String(req.body?.company ?? '').trim() || 'Kevord Partner';
@@ -314,6 +340,19 @@ export function createOpportunitiesRouter(): Router {
     const rateLabel = String(req.body?.rateLabel ?? '').trim() || DEFAULT_JOB_RATE_LABEL;
     const pricingType = String(req.body?.pricingType ?? 'Fixed price').trim();
     const isRemote = Boolean(req.body?.isRemote);
+    const rawLogoUrl = req.body?.companyLogoUrl;
+    const companyLogoUrl =
+      rawLogoUrl === undefined || rawLogoUrl === null || String(rawLogoUrl).trim() === ''
+        ? null
+        : isSafeImageUrl(rawLogoUrl)
+          ? rawLogoUrl.trim()
+          : undefined;
+    if (companyLogoUrl === undefined) {
+      res.status(400).json({
+        error: 'Invalid company logo. Please upload a PNG, JPEG, WebP, or GIF image (max 3 MB).',
+      });
+      return;
+    }
     const duration =
       typeof req.body?.duration === 'string' && req.body.duration.trim()
         ? req.body.duration.trim().slice(0, 80)
@@ -323,6 +362,15 @@ export function createOpportunitiesRouter(): Router {
       req.body.experienceLevel.trim()
         ? req.body.experienceLevel.trim().slice(0, 80)
         : null;
+    const rawPositions = req.body?.positions;
+    const parsedPositions =
+      rawPositions === undefined || rawPositions === null || String(rawPositions).trim() === ''
+        ? 1
+        : Number(rawPositions);
+    if (!Number.isInteger(parsedPositions) || parsedPositions < 1 || parsedPositions > 500) {
+      res.status(400).json({error: 'Positions must be a whole number between 1 and 500.'});
+      return;
+    }
     const description =
       typeof req.body?.description === 'string' && req.body.description.trim()
         ? req.body.description.trim().slice(0, 3000)
@@ -351,35 +399,239 @@ export function createOpportunitiesRouter(): Router {
       return;
     }
 
-    const {data: inserted, error: insertError} = await admin
+    const basePayload = {
+      posted_by_id: user.id,
+      title,
+      company: company.slice(0, 100),
+      country: country.slice(0, 80),
+      rate_label: rateLabel.slice(0, 60),
+      is_remote: isRemote,
+      pricing_type: pricingType,
+      duration,
+      experience_level: experienceLevel,
+      description,
+      responsibilities,
+      requirements,
+    };
+
+    let {data: inserted, error: insertError} = await admin
       .from('opportunities')
       .insert({
-        posted_by_id: user.id,
-        title,
-        company: company.slice(0, 100),
-        country: country.slice(0, 80),
-        rate_label: rateLabel.slice(0, 60),
-        is_remote: isRemote,
-        pricing_type: pricingType,
-        duration,
-        experience_level: experienceLevel,
-        description,
-        responsibilities,
-        requirements,
+        ...basePayload,
+        company_logo_url: companyLogoUrl,
+        positions: parsedPositions,
       })
       .select('*')
       .single();
+
+    let usedExtraFallback = false;
+    if (
+      insertError &&
+      (isMissingColumnError(insertError, 'company_logo_url') ||
+        isMissingColumnError(insertError, 'positions'))
+    ) {
+      usedExtraFallback = true;
+      const retry = await admin
+        .from('opportunities')
+        .insert(basePayload)
+        .select('*')
+        .single();
+      inserted = retry.data;
+      insertError = retry.error;
+    }
 
     if (insertError || !inserted) {
       res.status(500).json({error: 'Failed to create opportunity.'});
       return;
     }
 
+    if (usedExtraFallback) {
+      if (companyLogoUrl) {
+        companyLogoFallback.set(inserted.id, companyLogoUrl);
+      }
+      positionsFallback.set(inserted.id, parsedPositions);
+    }
+
     broadcastLiveEvent('opportunities');
     res.status(201).json({
       opportunity: mapOpportunityRow(
         inserted,
-        myProfile.full_name,
+        myProfile?.full_name ?? 'Kevord Member',
+        false,
+        []
+      ),
+    });
+  });
+
+  // PATCH /api/opportunities/:id (poster, owner, or admin)
+  router.patch('/:id', async (req, res) => {
+    const admin = getSupabaseAdmin();
+    if (!admin) {
+      res.status(503).json({error: 'Supabase is not configured.'});
+      return;
+    }
+    const user = await requireAuth(req, res);
+    if (!user) return;
+
+    const opportunityId = String(req.params.id ?? '').trim();
+    if (!UUID_REGEX.test(opportunityId)) {
+      res.status(400).json({error: 'Invalid opportunity ID.'});
+      return;
+    }
+
+    const [{data: existing}, {data: callerProfile}] = await Promise.all([
+      admin.from('opportunities').select('*').eq('id', opportunityId).maybeSingle(),
+      admin.from('profiles').select('id, full_name, is_admin, is_owner, is_manager').eq('id', user.id).maybeSingle(),
+    ]);
+
+    if (!existing) {
+      res.status(404).json({error: 'Opportunity not found.'});
+      return;
+    }
+
+    const callerFlags = callerProfile as {is_admin?: boolean; is_owner?: boolean; is_manager?: boolean; full_name?: string} | null;
+    const isAdminOrOwner = Boolean(callerFlags?.is_owner || callerFlags?.is_manager || callerFlags?.is_admin);
+    if (existing.posted_by_id !== user.id && !isAdminOrOwner) {
+      res.status(403).json({error: 'Only the poster or an admin can edit this opportunity.'});
+      return;
+    }
+
+    const baseUpdates: Record<string, unknown> = {};
+    const extraUpdates: Record<string, unknown> = {};
+    let nextLogo: string | null | undefined;
+    let nextPositions: number | undefined;
+
+    if (typeof req.body?.title === 'string') {
+      const nextTitle = req.body.title.trim();
+      if (nextTitle.length < 3 || nextTitle.length > 140) {
+        res.status(400).json({error: 'Opportunity title must be 3 to 140 characters.'});
+        return;
+      }
+      baseUpdates.title = nextTitle;
+    }
+    if (typeof req.body?.company === 'string' && req.body.company.trim()) {
+      baseUpdates.company = req.body.company.trim().slice(0, 100);
+    }
+    if (typeof req.body?.country === 'string' && req.body.country.trim()) {
+      baseUpdates.country = req.body.country.trim().slice(0, 80);
+    }
+    if (typeof req.body?.rateLabel === 'string' && req.body.rateLabel.trim()) {
+      baseUpdates.rate_label = req.body.rateLabel.trim().slice(0, 60);
+    }
+    if (typeof req.body?.isRemote === 'boolean') {
+      baseUpdates.is_remote = req.body.isRemote;
+    }
+    if (typeof req.body?.pricingType === 'string') {
+      const nextPricing = req.body.pricingType.trim();
+      if (!VALID_PRICING.has(nextPricing)) {
+        res.status(400).json({error: 'Invalid pricing type.'});
+        return;
+      }
+      baseUpdates.pricing_type = nextPricing;
+    }
+    if (req.body?.duration !== undefined) {
+      baseUpdates.duration =
+        typeof req.body.duration === 'string' && req.body.duration.trim()
+          ? req.body.duration.trim().slice(0, 80)
+          : null;
+    }
+    if (req.body?.experienceLevel !== undefined) {
+      baseUpdates.experience_level =
+        typeof req.body.experienceLevel === 'string' && req.body.experienceLevel.trim()
+          ? req.body.experienceLevel.trim().slice(0, 80)
+          : null;
+    }
+    if (req.body?.description !== undefined) {
+      baseUpdates.description =
+        typeof req.body.description === 'string' && req.body.description.trim()
+          ? req.body.description.trim().slice(0, 3000)
+          : null;
+    }
+    if (Array.isArray(req.body?.responsibilities)) {
+      baseUpdates.responsibilities = req.body.responsibilities
+        .map((item: unknown) => String(item ?? '').trim())
+        .filter(Boolean)
+        .slice(0, 20);
+    }
+    if (Array.isArray(req.body?.requirements)) {
+      baseUpdates.requirements = req.body.requirements
+        .map((item: unknown) => String(item ?? '').trim())
+        .filter(Boolean)
+        .slice(0, 20);
+    }
+    if (req.body?.companyLogoUrl !== undefined) {
+      const rawLogo = req.body.companyLogoUrl;
+      if (rawLogo === null || String(rawLogo).trim() === '') {
+        nextLogo = null;
+      } else if (isSafeImageUrl(rawLogo)) {
+        nextLogo = rawLogo.trim();
+      } else {
+        res.status(400).json({
+          error: 'Invalid company logo. Please upload a PNG, JPEG, WebP, or GIF image (max 3 MB).',
+        });
+        return;
+      }
+      extraUpdates.company_logo_url = nextLogo;
+    }
+    if (req.body?.positions !== undefined) {
+      const parsedPos = Number(req.body.positions);
+      if (!Number.isInteger(parsedPos) || parsedPos < 1 || parsedPos > 500) {
+        res.status(400).json({error: 'Positions must be a whole number between 1 and 500.'});
+        return;
+      }
+      nextPositions = parsedPos;
+      extraUpdates.positions = parsedPos;
+    }
+
+    let updatedRow = existing;
+    const combined = {...baseUpdates, ...extraUpdates};
+    if (Object.keys(combined).length > 0) {
+      let {data: resRow, error: updateErr} = await admin
+        .from('opportunities')
+        .update(combined)
+        .eq('id', opportunityId)
+        .select('*')
+        .single();
+
+      if (
+        updateErr &&
+        (isMissingColumnError(updateErr, 'company_logo_url') ||
+          isMissingColumnError(updateErr, 'positions'))
+      ) {
+        if (Object.keys(baseUpdates).length > 0) {
+          const retry = await admin
+            .from('opportunities')
+            .update(baseUpdates)
+            .eq('id', opportunityId)
+            .select('*')
+            .single();
+          resRow = retry.data;
+          updateErr = retry.error;
+        } else {
+          resRow = existing;
+          updateErr = null;
+        }
+      }
+
+      if (updateErr || !resRow) {
+        res.status(500).json({error: 'Failed to update opportunity.'});
+        return;
+      }
+      updatedRow = resRow;
+      if (nextLogo !== undefined) {
+        if (nextLogo) companyLogoFallback.set(opportunityId, nextLogo);
+        else companyLogoFallback.delete(opportunityId);
+      }
+      if (nextPositions !== undefined) {
+        positionsFallback.set(opportunityId, nextPositions);
+      }
+    }
+
+    broadcastLiveEvent('opportunities');
+    res.json({
+      opportunity: mapOpportunityRow(
+        updatedRow,
+        callerFlags?.full_name ?? 'Kevord Member',
         false,
         []
       ),
@@ -468,6 +720,13 @@ export function createOpportunitiesRouter(): Router {
     if (error) {
       res.status(500).json({error: 'Failed to delete opportunity.'});
       return;
+    }
+
+    const cachedLogo = companyLogoFallback.get(opportunityId);
+    companyLogoFallback.delete(opportunityId);
+    positionsFallback.delete(opportunityId);
+    if (cachedLogo) {
+      cvUrlsToRemove.push(cachedLogo);
     }
 
     if (cvUrlsToRemove.length > 0) {
@@ -836,6 +1095,61 @@ export function createOpportunitiesRouter(): Router {
       opportunityId,
       status: requestedStatus,
     });
+  });
+
+  // POST /api/opportunities/:id/report
+  router.post('/:id/report', async (req, res) => {
+    const admin = getSupabaseAdmin();
+    if (!admin) {
+      res.status(503).json({error: 'Supabase is not configured.'});
+      return;
+    }
+    const user = await requireAuth(req, res);
+    if (!user) return;
+
+    const opportunityId = String(req.params.id ?? '').trim();
+    if (!UUID_REGEX.test(opportunityId)) {
+      res.status(400).json({error: 'Invalid opportunity ID.'});
+      return;
+    }
+
+    const reason = String(req.body?.reason ?? '').trim();
+    const rawDetails =
+      typeof req.body?.details === 'string' ? req.body.details.trim() : '';
+    const details = rawDetails ? rawDetails.slice(0, 500) : null;
+
+    if (!reason || reason.length > 120) {
+      res
+        .status(400)
+        .json({error: 'Please provide a valid report reason (1–120 characters).'});
+      return;
+    }
+
+    const {data: opp} = await admin
+      .from('opportunities')
+      .select('id')
+      .eq('id', opportunityId)
+      .maybeSingle();
+
+    if (!opp) {
+      res.status(404).json({error: 'Opportunity not found.'});
+      return;
+    }
+
+    const reportId = crypto.randomUUID();
+    opportunityReportsLog.push({
+      reportId,
+      opportunityId,
+      reporterId: user.id,
+      reason,
+      details,
+      createdAt: new Date().toISOString(),
+    });
+    if (opportunityReportsLog.length > MAX_OPP_REPORTS_LOG) {
+      opportunityReportsLog.splice(0, opportunityReportsLog.length - MAX_OPP_REPORTS_LOG);
+    }
+
+    res.status(201).json({ok: true, reportId});
   });
 
   return router;

@@ -65,7 +65,7 @@ function getStatusPillMeta(status: PassportRequestStatus): {
     case 'requested':
       return {
         label: 'New',
-        classes: 'border-[#DDD6FE] bg-[#EDE9FE] text-[#4C1D95]',
+        classes: 'border-[#E2E8F0] bg-[#F1F5F9] text-[#0F172A]',
       };
     case 'pending':
       return {
@@ -100,7 +100,7 @@ function getHistoryDotClass(event: string): string {
   if (event === 'cancelled' || event === 'rejected') return 'bg-[#DC2626]';
   if (event === 'payment_submitted') return 'bg-[#2563EB]';
   if (event === 'accepted') return 'bg-[#D97706]';
-  return 'bg-[#6D28D9]';
+  return 'bg-[#0F172A]';
 }
 
 export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProps> = ({
@@ -349,7 +349,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search user, owner, manager, Raast number, or passport..."
-            className="h-[40px] w-full rounded-[12px] border border-[#E7E6EB] bg-white pr-8 pl-9 text-[13px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#6D28D9] focus:outline-none"
+            className="h-[40px] w-full rounded-[12px] border border-[#E2E8F0] bg-white pr-8 pl-9 text-[13px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#0F172A] focus:outline-none"
           />
           {searchQuery && (
             <button
@@ -377,14 +377,14 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
             }}
             className={`inline-flex h-[40px] items-center gap-2 rounded-[12px] border px-3.5 text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               filterOpen || activeFilterCount > 0
-                ? 'border-[#6D28D9] bg-[#EDE9FE] text-[#4C1D95]'
-                : 'border-[#E7E6EB] bg-white text-[#374151] hover:border-[#DDD6FE] hover:text-[#4C1D95]'
+                ? 'border-[#0F172A] bg-[#F1F5F9] text-[#0F172A]'
+                : 'border-[#E2E8F0] bg-white text-[#374151] hover:border-[#E2E8F0] hover:text-[#0F172A]'
             }`}
           >
             <SlidersHorizontal size={15} />
             <span>Filter</span>
             {activeFilterCount > 0 && (
-              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#6D28D9] px-1.5 text-[10.5px] font-semibold text-white tabular-nums">
+              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0F172A] px-1.5 text-[10.5px] font-semibold text-white tabular-nums">
                 {activeFilterCount}
               </span>
             )}
@@ -392,7 +392,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
 
           {filterOpen && (
             <div
-              className="absolute right-0 z-40 mt-2 w-[290px] rounded-[16px] border border-[#E7E6EB] bg-white p-3.5"
+              className="absolute right-0 z-40 mt-2 w-[290px] rounded-[16px] border border-[#E2E8F0] bg-white p-3.5"
               style={{boxShadow: 'var(--shadow-card)'}}
             >
               {filterView === 'main' ? (
@@ -405,7 +405,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                       <button
                         type="button"
                         onClick={resetAllFilters}
-                        className="text-[11.5px] font-semibold text-[#6D28D9] hover:underline cursor-pointer"
+                        className="text-[11.5px] font-semibold text-[#0F172A] hover:underline cursor-pointer"
                       >
                         Reset
                       </button>
@@ -427,8 +427,8 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                             onClick={() => setFilter(opt.id)}
                             className={`inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors cursor-pointer ${
                               active
-                                ? 'bg-[#6D28D9] text-white'
-                                : 'bg-[#F6F5FA] text-[#374151] hover:bg-[#EDE9FE] hover:text-[#4C1D95]'
+                                ? 'bg-[#0F172A] text-white'
+                                : 'bg-[#F8FAFC] text-[#374151] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
                             }`}
                           >
                             <span>{opt.label}</span>
@@ -448,7 +448,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                   </div>
 
                   {/* Passport type filters */}
-                  <div className="border-t border-[#E7E6EB] pt-3">
+                  <div className="border-t border-[#E2E8F0] pt-3">
                     <div className="mb-1.5 text-[10.5px] font-semibold tracking-[0.05em] text-[#6B7280] uppercase">
                       E-Passport Type
                     </div>
@@ -470,8 +470,8 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                                   ? 'bg-[#D97706] text-white'
                                   : opt.id === 'talent'
                                     ? 'bg-[#475569] text-white'
-                                    : 'bg-[#6D28D9] text-white'
-                                : 'bg-[#F6F5FA] text-[#374151] hover:bg-[#EDE9FE] hover:text-[#4C1D95]'
+                                    : 'bg-[#0F172A] text-white'
+                                : 'bg-[#F8FAFC] text-[#374151] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
                             }`}
                           >
                             {opt.id !== 'all' && <IdCard size={11} />}
@@ -483,17 +483,17 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                   </div>
 
                   {/* People option (Owners & Managers) */}
-                  <div className="border-t border-[#E7E6EB] pt-3">
+                  <div className="border-t border-[#E2E8F0] pt-3">
                     <button
                       type="button"
                       onClick={() => setFilterView('people')}
-                      className="flex w-full items-center justify-between gap-2 rounded-[10px] border border-[#DDD6FE] bg-[#F5F3FF] px-3 py-2 text-left transition-colors hover:bg-[#EDE9FE] cursor-pointer"
+                      className="flex w-full items-center justify-between gap-2 rounded-[10px] border border-[#E2E8F0] bg-[#F5F3FF] px-3 py-2 text-left transition-colors hover:bg-[#F1F5F9] cursor-pointer"
                     >
-                      <span className="flex items-center gap-2 text-[12.5px] font-semibold text-[#4C1D95]">
-                        <Users size={14} className="text-[#6D28D9]" />
+                      <span className="flex items-center gap-2 text-[12.5px] font-semibold text-[#0F172A]">
+                        <Users size={14} className="text-[#0F172A]" />
                         <span>People</span>
                       </span>
-                      <span className="text-[11px] font-semibold text-[#6D28D9] tabular-nums">
+                      <span className="text-[11px] font-semibold text-[#0F172A] tabular-nums">
                         {selectedOwner ? selectedOwner.fullName : `${allOwners.length} ›`}
                       </span>
                     </button>
@@ -505,7 +505,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                     <button
                       type="button"
                       onClick={() => setFilterView('main')}
-                      className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#1F2937] hover:text-[#6D28D9] cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#1F2937] hover:text-[#0F172A] cursor-pointer"
                     >
                       <ChevronLeft size={14} />
                       <span>People ({allOwners.length})</span>
@@ -517,7 +517,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                           setSelectedOwnerId(null);
                           setFilterOpen(false);
                         }}
-                        className="text-[11.5px] font-semibold text-[#6D28D9] hover:underline cursor-pointer"
+                        className="text-[11.5px] font-semibold text-[#0F172A] hover:underline cursor-pointer"
                       >
                         Show all
                       </button>
@@ -549,8 +549,8 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                             }}
                             className={`flex w-full items-center gap-2.5 rounded-[10px] border px-2.5 py-2 text-left transition-colors cursor-pointer ${
                               isSelected
-                                ? 'border-[#6D28D9] bg-[#F5F3FF]'
-                                : 'border-[#E7E6EB] bg-white hover:border-[#C4B5FD] hover:bg-[#F5F3FF]/60'
+                                ? 'border-[#0F172A] bg-[#F5F3FF]'
+                                : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1] hover:bg-[#F5F3FF]/60'
                             }`}
                           >
                             <div
@@ -623,8 +623,8 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
             aria-label="E-Passport request notifications"
             className={`relative flex h-[40px] w-[40px] items-center justify-center rounded-[12px] border bg-white text-[#4B5563] transition-colors cursor-pointer ${
               alertsOpen
-                ? 'border-[#6D28D9] text-[#4C1D95]'
-                : 'border-[#E7E6EB] hover:border-[#DDD6FE] hover:text-[#4C1D95]'
+                ? 'border-[#0F172A] text-[#0F172A]'
+                : 'border-[#E2E8F0] hover:border-[#E2E8F0] hover:text-[#0F172A]'
             }`}
           >
             <Bell size={16} strokeWidth={1.9} />
@@ -635,7 +635,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
 
           {alertsOpen && (
             <div
-              className="absolute right-0 z-40 mt-2 w-[290px] rounded-[16px] border border-[#E7E6EB] bg-white p-3.5"
+              className="absolute right-0 z-40 mt-2 w-[290px] rounded-[16px] border border-[#E2E8F0] bg-white p-3.5"
               style={{boxShadow: 'var(--shadow-card)'}}
             >
               <div className="mb-2 flex items-center justify-between">
@@ -650,7 +650,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                       setFilter('action');
                       setAlertsOpen(false);
                     }}
-                    className="text-[11.5px] font-semibold text-[#6D28D9] hover:underline cursor-pointer"
+                    className="text-[11.5px] font-semibold text-[#0F172A] hover:underline cursor-pointer"
                   >
                     View all
                   </button>
@@ -661,7 +661,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                   All E-Passport requests are up to date.
                 </p>
               ) : (
-                <div className="max-h-[240px] divide-y divide-[#E7E6EB] overflow-y-auto">
+                <div className="max-h-[240px] divide-y divide-[#E2E8F0] overflow-y-auto">
                   {actionRequests.map((req) => (
                     <button
                       key={req.id}
@@ -672,7 +672,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                         setSearchQuery(req.requesterName);
                         setAlertsOpen(false);
                       }}
-                      className="flex w-full items-start gap-2.5 py-2 text-left transition-colors hover:bg-[#F6F5FA] cursor-pointer"
+                      className="flex w-full items-start gap-2.5 py-2 text-left transition-colors hover:bg-[#F8FAFC] cursor-pointer"
                     >
                       <span
                         className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
@@ -712,15 +712,15 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
               onClick={() => setFilter(opt.id)}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 active
-                  ? 'bg-[#6D28D9] text-white'
-                  : 'bg-[#EDE9FE] text-[#6D28D9] hover:bg-[#DDD6FE]'
+                  ? 'bg-[#0F172A] text-white'
+                  : 'bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
               }`}
             >
               <span>{opt.label}</span>
               {opt.count > 0 && (
                 <span
                   className={`rounded-full px-1.5 text-[10.5px] tabular-nums ${
-                    active ? 'bg-white/20 text-white' : 'bg-white/75 text-[#4C1D95]'
+                    active ? 'bg-white/20 text-white' : 'bg-white/75 text-[#0F172A]'
                   }`}
                 >
                   {opt.count}
@@ -733,9 +733,9 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
 
       {/* Selected Person (Owner/Manager) Filter Banner */}
       {selectedOwner && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[#DDD6FE] bg-[#F5F3FF] px-3.5 py-2">
-          <div className="flex items-center gap-2 text-[12.5px] text-[#4C1D95]">
-            <Users size={14} className="text-[#6D28D9]" />
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[#E2E8F0] bg-[#F5F3FF] px-3.5 py-2">
+          <div className="flex items-center gap-2 text-[12.5px] text-[#0F172A]">
+            <Users size={14} className="text-[#0F172A]" />
             <span>
               Viewing users handled by{' '}
               <strong className="font-semibold">{selectedOwner.fullName}</strong>{' '}
@@ -750,8 +750,8 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                 onClick={() => setFilter(tab)}
                 className={`rounded-[7px] px-2 py-1 text-[11px] font-semibold capitalize transition-colors cursor-pointer ${
                   filter === tab
-                    ? 'bg-[#6D28D9] text-white'
-                    : 'bg-white/80 text-[#4C1D95] hover:bg-white'
+                    ? 'bg-[#0F172A] text-white'
+                    : 'bg-white/80 text-[#0F172A] hover:bg-white'
                 }`}
               >
                 {tab}
@@ -763,7 +763,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                 setSelectedOwnerId(null);
                 setFilter('all');
               }}
-              className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-[#4C1D95] hover:bg-white cursor-pointer"
+              className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-[#0F172A] hover:bg-white cursor-pointer"
               aria-label="Clear people filter"
             >
               <X size={13} />
@@ -776,11 +776,11 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
       <div className="space-y-2">
         {loading && requests.length === 0 ? (
           <div
-            className="min-h-[84px] rounded-[12px] border border-[#E7E6EB] bg-white"
+            className="min-h-[84px] rounded-[12px] border border-[#E2E8F0] bg-white"
             aria-hidden="true"
           />
         ) : filteredRequests.length === 0 ? (
-          <div className="rounded-[12px] border border-[#E7E6EB] bg-white p-6 text-center text-[13px] text-[#6B7280]">
+          <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-6 text-center text-[13px] text-[#6B7280]">
             {requests.length === 0
               ? 'No E-Passport requests have been submitted yet.'
               : 'No E-Passport requests match your current search or filter.'}
@@ -796,13 +796,13 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
             return (
               <article
                 key={req.id}
-                className="overflow-hidden rounded-[12px] border border-[#E7E6EB] bg-white transition-colors hover:border-[#C4B5FD]"
+                className="overflow-hidden rounded-[12px] border border-[#E2E8F0] bg-white transition-colors hover:border-[#CBD5E1]"
                 style={{boxShadow: 'var(--shadow-card)'}}
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
                   {/* Left: Avatar + Name + Badge + Price */}
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[11px] font-semibold text-[#4C1D95]">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F1F5F9] text-[11px] font-semibold text-[#0F172A]">
                       {req.requesterInitials}
                     </div>
                     <span className="truncate text-[13px] font-semibold text-[#1F2937]">
@@ -820,7 +820,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                         {isGolden ? 'Golden E-Passport' : 'Silver E-Passport'}
                       </span>
                     </span>
-                    <span className="shrink-0 text-[12px] font-semibold text-[#4C1D95] tabular-nums">
+                    <span className="shrink-0 text-[12px] font-semibold text-[#0F172A] tabular-nums">
                       {formatPkr(req.amountPkr)}
                     </span>
                   </div>
@@ -834,7 +834,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                       </span>
                     )}
                     {req.raastNumber && (
-                      <span className="rounded-[6px] border border-[#E7E6EB] bg-[#F8F7FC] px-2 py-0.5 font-mono text-[11px] text-[#4C1D95]">
+                      <span className="rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[11px] text-[#0F172A]">
                         Owner Raast: {req.raastNumber}
                       </span>
                     )}
@@ -842,7 +842,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                       <button
                         type="button"
                         onClick={() => setQrModalRequest(req)}
-                        className="inline-flex items-center gap-1 rounded-[6px] border border-[#DDD6FE] bg-[#F8F7FC] px-1.5 py-0.5 text-[11px] font-semibold text-[#4C1D95] hover:bg-[#EDE9FE] cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 text-[11px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
                         title="View QR code sent by Owner"
                       >
                         <img
@@ -878,7 +878,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                     <button
                       type="button"
                       onClick={() => toggleHistory(req.id)}
-                      className="inline-flex h-[28px] items-center gap-1 rounded-[7px] border border-[#E7E6EB] bg-[#F8F7FC] px-2 text-[11px] font-semibold text-[#6B7280] transition-colors hover:text-[#4C1D95] cursor-pointer whitespace-nowrap"
+                      className="inline-flex h-[28px] items-center gap-1 rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] px-2 text-[11px] font-semibold text-[#6B7280] transition-colors hover:text-[#0F172A] cursor-pointer whitespace-nowrap"
                     >
                       <History size={11} />
                       <span>{req.history.length}</span>
@@ -894,7 +894,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                         type="button"
                         disabled={isBusy}
                         onClick={() => onAcceptClick(req)}
-                        className="inline-flex h-[28px] items-center gap-1 rounded-[7px] bg-[#6D28D9] px-2.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                        className="inline-flex h-[28px] items-center gap-1 rounded-[7px] bg-[#0F172A] px-2.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer whitespace-nowrap"
                       >
                         <Send size={11} />
                         <span>Accept</span>
@@ -957,7 +957,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                           <button
                             type="button"
                             onClick={() => setConfirmCancelId(null)}
-                            className="inline-flex h-[28px] items-center rounded-[7px] border border-[#E7E6EB] bg-white px-2 text-[11px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer whitespace-nowrap"
+                            className="inline-flex h-[28px] items-center rounded-[7px] border border-[#E2E8F0] bg-white px-2 text-[11px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer whitespace-nowrap"
                           >
                             Keep
                           </button>
@@ -978,14 +978,14 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
 
                 {/* Expandable Details + History Timeline */}
                 {historyExpanded && (
-                  <div className="space-y-2.5 border-t border-[#E7E6EB] bg-[#F8F7FC] px-4 py-3">
+                  <div className="space-y-2.5 border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
                     {(req.raastNumber || safeQrUrl || req.payerAccountName || req.payerAccountNumber) && (
-                      <div className="flex flex-wrap items-start gap-4 rounded-[10px] border border-[#E7E6EB] bg-white p-3 text-[11.5px]">
+                      <div className="flex flex-wrap items-start gap-4 rounded-[10px] border border-[#E2E8F0] bg-white p-3 text-[11.5px]">
                         {safeQrUrl && (
                           <img
                             src={safeQrUrl}
                             alt="Owner Raast QR code"
-                            className="h-20 w-20 shrink-0 rounded-[8px] border border-[#E7E6EB] bg-white object-contain p-1"
+                            className="h-20 w-20 shrink-0 rounded-[8px] border border-[#E2E8F0] bg-white object-contain p-1"
                           />
                         )}
                         <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1067,7 +1067,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
             role="dialog"
             aria-modal="true"
             aria-label="Owner Raast QR code"
-            className="w-full max-w-xs rounded-[16px] border border-[#E7E6EB] bg-white p-4 text-center"
+            className="w-full max-w-xs rounded-[16px] border border-[#E2E8F0] bg-white p-4 text-center"
             style={{boxShadow: 'var(--shadow-passport)'}}
           >
             <div className="mb-3 flex items-center justify-between">
@@ -1079,7 +1079,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                 type="button"
                 onClick={() => setQrModalRequest(null)}
                 aria-label="Close"
-                className="flex h-7 w-7 items-center justify-center rounded-[8px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+                className="flex h-7 w-7 items-center justify-center rounded-[8px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
               >
                 <X size={15} />
               </button>
@@ -1087,7 +1087,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
             <img
               src={qrModalRequest.raastQrUrl}
               alt="Owner Raast QR code"
-              className="mx-auto h-52 w-52 rounded-[10px] border border-[#E7E6EB] bg-white object-contain p-1.5"
+              className="mx-auto h-52 w-52 rounded-[10px] border border-[#E2E8F0] bg-white object-contain p-1.5"
             />
             <p className="mt-2.5 text-[12px] font-semibold text-[#0E7490]">
               {qrModalRequest.acceptedByOwnerName || 'Owner'}

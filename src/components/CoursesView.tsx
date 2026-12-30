@@ -1,10 +1,15 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
+  Calendar,
   Check,
+  Clock,
   ExternalLink,
+  Flag,
   ImagePlus,
+  MoreVertical,
   Pencil,
   Plus,
+  Share2,
   Trash2,
   UserCog,
   Video,
@@ -13,6 +18,7 @@ import {
 import type {CourseCategory, CourseItem} from '../types';
 import {uploadMediaFile} from '../services/storageService';
 import {ImageCropModal} from './ImageCropModal';
+import {ImageLightbox} from './ImageLightbox';
 import {normalizeGoogleMeetLink} from '../utils/meetingLink';
 import {
   ALLOWED_BANNER_MIME_TYPES,
@@ -20,6 +26,7 @@ import {
   MAX_BANNER_FILE_BYTES,
 } from '../utils/safeImageUrl';
 import {formatCompactCount} from '../utils/formatCount';
+import {buildCoursePath} from '../utils/seoRouter';
 
 interface CoursesViewProps {
   courses: CourseItem[];
@@ -33,6 +40,7 @@ interface CoursesViewProps {
   onCategoryChange: (category: CourseCategory) => void;
   onToggleEnroll: (courseId: string) => void;
   onOpenCreateCourse: () => void;
+  onEditCourse?: (course: CourseItem) => void;
   onGoToBilling?: () => void;
   onDeleteCourse?: (courseId: string) => void;
   onManageCourse?: (course: CourseItem) => void;
@@ -45,7 +53,17 @@ interface CoursesViewProps {
     bannerUrl: string
   ) => Promise<void> | void;
   onOpenCourseDetail?: (course: CourseItem) => void;
+  onReportCourse?: (courseId: string, reason: string, details: string) => void;
+  onNotify?: (message: string, tone?: 'default' | 'success') => void;
 }
+
+const REPORT_REASONS = [
+  'Spam or misleading content',
+  'Harassment or abusive behavior',
+  'Inappropriate or unsafe material',
+  'Impersonation or scam',
+  'Other',
+];
 
 const CATEGORIES: CourseCategory[] = [
   'All',
@@ -57,10 +75,32 @@ const CATEGORIES: CourseCategory[] = [
 ];
 
 const SHADE_CLASSES: Record<0 | 1 | 2, string> = {
-  0: 'bg-[#DDD6FE]',
-  1: 'bg-[#C4B5FD]',
-  2: 'bg-[#EDE9FE]',
+  0: 'bg-[#E2E8F0]',
+  1: 'bg-[#CBD5E1]',
+  2: 'bg-[#F1F5F9]',
 };
+
+function formatShortDate(isoDate?: string): string {
+  if (!isoDate) return '';
+  const parsed = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return parsed.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function formatDailyTime(time?: string): string {
+  if (!time) return '';
+  const [hStr, mStr] = time.split(':');
+  const h = Number(hStr);
+  const m = Number(mStr);
+  if (Number.isNaN(h) || Number.isNaN(m)) return time;
+  const period = h >= 12 ? 'PM' : 'AM';
+  const hour12 = h % 12 || 12;
+  return `${hour12}:${String(m).padStart(2, '0')} ${period}`;
+}
 
 export const CoursesView: React.FC<CoursesViewProps> = ({
   courses,
@@ -68,28 +108,32 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
   isAdmin = false,
   isOwner = false,
   isInstructor = false,
-  canCreateCourse,
-  needsVerificationToCreate = false,
+  canCreateCourse = true,
   currentUserId = '',
   onCategoryChange,
   onToggleEnroll,
   onOpenCreateCourse,
-  onGoToBilling,
+  onEditCourse,
   onDeleteCourse,
   onManageCourse,
   onUpdateMeetingLink,
   onUpdateBanner,
   onOpenCourseDetail,
+  onReportCourse,
+  onNotify,
 }) => {
-  const allowCreate =
-    canCreateCourse !== undefined
-      ? canCreateCourse
-      : Boolean(isOwner || isInstructor);
+  const allowCreate = canCreateCourse !== false;
 
   const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
   const [linkDraft, setLinkDraft] = useState('');
   const [linkError, setLinkError] = useState('');
   const [savingLink, setSavingLink] = useState(false);
+
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [reportingCourse, setReportingCourse] = useState<CourseItem | null>(null);
+  const [reportReason, setReportReason] = useState(REPORT_REASONS[0]);
+  const [reportDetails, setReportDetails] = useState('');
+  const menuContainerRef = useRef<HTMLDivElement | null>(null);
 
   const [uploadingBannerCourseId, setUploadingBannerCourseId] = useState<string | null>(null);
   const [bannerErrorByCourse, setBannerErrorByCourse] = useState<Record<string, string>>({});
@@ -97,8 +141,62 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
     courseId: string;
     file: File;
   } | null>(null);
+  const [lightboxImage, setLightboxImage] = useState<{
+    src: string;
+    alt: string;
+    caption: string;
+  } | null>(null);
   const bannerTargetCourseIdRef = useRef<string | null>(null);
   const bannerFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!openMenuId) return;
+    const handleOutside = (event: MouseEvent) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(event.target as Node)
+      ) {
+        setOpenMenuId(null);
+      }
+    };
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenMenuId(null);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [openMenuId]);
+
+  const handleShareCourse = async (course: CourseItem) => {
+    setOpenMenuId(null);
+    const path = buildCoursePath(course.id, course.title);
+    const url = `${window.location.origin}${path}`;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        onNotify?.('Course link copied to clipboard', 'success');
+      } else {
+        onNotify?.(`Course link ready: ${url}`);
+      }
+    } catch {
+      onNotify?.('Could not copy course link');
+    }
+  };
+
+  const handleSubmitCourseReport = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reportingCourse) return;
+    onReportCourse?.(reportingCourse.id, reportReason, reportDetails.trim());
+    if (!onReportCourse) {
+      onNotify?.(`Report submitted for "${reportingCourse.title}"`, 'success');
+    }
+    setReportingCourse(null);
+    setReportReason(REPORT_REASONS[0]);
+    setReportDetails('');
+  };
 
   const enrolledCount = courses.filter((c) => Boolean(c.enrolled)).length;
 
@@ -107,7 +205,11 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
       ? courses
       : selectedCategory === 'Enrolled'
         ? courses.filter((c) => Boolean(c.enrolled))
-        : courses.filter((c) => c.category === selectedCategory);
+        : courses.filter(
+            (c) =>
+              c.category.trim().toLowerCase() ===
+              selectedCategory.trim().toLowerCase()
+          );
 
   const startEditingLink = (course: CourseItem) => {
     setEditingCourseId(course.id);
@@ -249,15 +351,15 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
               onClick={() => onCategoryChange(category)}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                 active
-                  ? 'bg-[#6D28D9] text-white'
-                  : 'bg-[#EDE9FE] text-[#6D28D9] hover:bg-[#DDD6FE]'
+                  ? 'bg-[#0F172A] text-white'
+                  : 'bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
               }`}
             >
               <span>{category}</span>
               {showCount && (
                 <span
                   className={`inline-flex min-w-[18px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums ${
-                    active ? 'bg-white/25 text-white' : 'bg-[#6D28D9] text-white'
+                    active ? 'bg-white/25 text-white' : 'bg-[#0F172A] text-white'
                   }`}
                 >
                   {formatCompactCount(enrolledCount)}
@@ -268,44 +370,32 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
         })}
       </div>
 
-      {needsVerificationToCreate && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#DDD6FE] bg-[#F8F7FC] px-4 py-3 text-[13px] text-[#4C1D95]">
-          <span>
-            Only Instructors or Owners can publish new courses.
-          </span>
-        </div>
-      )}
-
       {visibleCourses.length === 0 ? (
         <div
-          className="rounded-[16px] border border-[#E7E6EB] bg-white p-8 text-center"
+          className="rounded-[16px] border border-[#E2E8F0] bg-white p-8 text-center"
           style={{boxShadow: 'var(--shadow-card)'}}
         >
           <p className="text-[14px] text-[#6B7280]">
             {courses.length === 0
-              ? allowCreate
-                ? 'No courses have been created yet. Publish the first course for learners.'
-                : 'No courses are available yet. Courses published by Instructors or Owners will appear here.'
+              ? 'No courses have been created yet. Publish the first course for learners.'
               : selectedCategory === 'Enrolled'
                 ? "You haven't enrolled in any courses yet."
                 : `No courses match the "${selectedCategory}" category.`}
           </p>
           <div className="mt-3 flex justify-center gap-2.5">
             {courses.length === 0 ? (
-              allowCreate ? (
-                <button
-                  type="button"
-                  onClick={onOpenCreateCourse}
-                  className="rounded-[10px] bg-[#6D28D9] px-[18px] py-2 text-[13px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
-                >
-                  Create first course
-                </button>
-              ) : null
+              <button
+                type="button"
+                onClick={onOpenCreateCourse}
+                className="rounded-[10px] bg-[#0F172A] px-[18px] py-2 text-[13px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
+              >
+                Create first course
+              </button>
             ) : (
               <button
                 type="button"
                 onClick={() => onCategoryChange('All')}
-                className="rounded-[10px] bg-[#6D28D9] px-[18px] py-2 text-[13px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                className="rounded-[10px] bg-[#0F172A] px-[18px] py-2 text-[13px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
               >
                 Show all courses
               </button>
@@ -325,6 +415,9 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
             const canEditBanner = Boolean(
               (isCourseCreator || isOwner) && onUpdateBanner
             );
+            const canEditCourse = Boolean(
+              (isCourseCreator || isOwner || isAdmin) && onEditCourse
+            );
             const canViewMeetingSection = Boolean(
               course.enrolled || isCourseCreator || isOwner
             );
@@ -336,7 +429,9 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
               ? normalizeGoogleMeetLink(course.meetingLink).value
               : null;
             const safeBannerUrl = getSafeImageUrl(course.bannerUrl);
-            const safeCreatorAvatarUrl = getSafeImageUrl(course.creatorAvatarUrl);
+            const safeCourseImageUrl =
+              getSafeImageUrl(course.imageUrl) ||
+              getSafeImageUrl(course.creatorAvatarUrl);
             const creatorInitials =
               course.creatorInitials ||
               (course.instructor || course.ownerName || 'K')
@@ -351,59 +446,86 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
             const isEditing = editingCourseId === course.id;
             const isFull = course.seatsLeft === 0 && !course.enrolled;
             const coursePrice = Math.max(0, Number(course.price) || 0);
+            const hasSchedule = Boolean(
+              course.startDate || course.endDate || course.dailyTime
+            );
+
+            const isMenuOpen = openMenuId === course.id;
+            const canDeleteCourse = Boolean((isAdmin || isCourseCreator || isOwner) && onDeleteCourse);
 
             return (
               <article
                 key={course.id}
-                className="flex flex-col justify-between overflow-hidden rounded-[16px] border border-[#E7E6EB] bg-white"
+                className="relative flex flex-col justify-between rounded-[16px] border border-[#E2E8F0] bg-white"
                 style={{boxShadow: 'var(--shadow-card)'}}
               >
-                {/* Full-width edge-to-edge banner with optional creator/owner upload control */}
+                {/* Full-width edge-to-edge banner (click to view full image only) */}
                 <div className="relative">
                   <div
-                    className={`relative h-[108px] w-full shrink-0 overflow-hidden border-b border-[#E7E6EB]/70 ${SHADE_CLASSES[course.shadeVariant]}`}
+                    className={`relative h-[108px] w-full shrink-0 overflow-hidden rounded-t-[15px] border-b border-[#E2E8F0]/70 ${SHADE_CLASSES[course.shadeVariant]}`}
                   >
                     {safeBannerUrl && (
-                      <img
-                        src={safeBannerUrl}
-                        alt={`${course.title} banner`}
-                        decoding="sync"
-                        className="h-full w-full object-cover object-center"
-                      />
-                    )}
-                    {canEditBanner && (
-                    <div className="absolute top-2 right-2 flex items-center gap-1.5">
                       <button
                         type="button"
-                        disabled={isUploadingBanner}
-                        onClick={() => triggerBannerUpload(course.id)}
-                        title={safeBannerUrl ? 'Change banner' : 'Upload banner'}
-                        aria-label={safeBannerUrl ? 'Change course banner' : 'Upload course banner'}
-                        className="inline-flex h-[28px] items-center gap-1 rounded-[8px] border border-[#E7E6EB] bg-white/92 px-2 text-[11px] font-semibold text-[#4C1D95] shadow-sm transition-colors hover:bg-white disabled:opacity-60 cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setLightboxImage({
+                            src: safeBannerUrl,
+                            alt: `${course.title} banner`,
+                            caption: `${course.title} — Banner`,
+                          });
+                        }}
+                        title="View course banner"
+                        aria-label={`View ${course.title} banner`}
+                        className="block h-full w-full cursor-zoom-in"
                       >
-                        <ImagePlus size={12} />
-                        <span>
-                          {isUploadingBanner
-                            ? 'Uploading...'
-                            : safeBannerUrl
-                              ? 'Change'
-                              : 'Banner'}
-                        </span>
+                        <img
+                          src={safeBannerUrl}
+                          alt={`${course.title} banner`}
+                          decoding="sync"
+                          className="h-full w-full object-cover object-center transition-transform duration-200 hover:scale-[1.02]"
+                        />
                       </button>
-                      {safeBannerUrl && (
+                    )}
+                    {canEditBanner && (
+                      <div className="absolute top-2 right-2 flex items-center gap-1.5">
                         <button
                           type="button"
                           disabled={isUploadingBanner}
-                          onClick={() => void handleRemoveBanner(course.id)}
-                          title="Remove banner"
-                          aria-label="Remove course banner"
-                          className="inline-flex h-[28px] w-[28px] items-center justify-center rounded-[8px] border border-[#E7E6EB] bg-white/92 text-[#4B5563] shadow-sm transition-colors hover:border-[#FECACA] hover:bg-[#FEE2E2] hover:text-[#DC2626] disabled:opacity-60 cursor-pointer"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            triggerBannerUpload(course.id);
+                          }}
+                          title={safeBannerUrl ? 'Change banner' : 'Upload banner'}
+                          aria-label={safeBannerUrl ? 'Change course banner' : 'Upload course banner'}
+                          className="inline-flex h-[28px] items-center gap-1 rounded-[8px] border border-[#E2E8F0] bg-white/92 px-2 text-[11px] font-semibold text-[#0F172A] shadow-sm transition-colors hover:bg-white disabled:opacity-60 cursor-pointer"
                         >
-                          <X size={12} />
+                          <ImagePlus size={12} />
+                          <span>
+                            {isUploadingBanner
+                              ? 'Uploading...'
+                              : safeBannerUrl
+                                ? 'Change'
+                                : 'Banner'}
+                          </span>
                         </button>
-                      )}
-                    </div>
-                  )}
+                        {safeBannerUrl && (
+                          <button
+                            type="button"
+                            disabled={isUploadingBanner}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void handleRemoveBanner(course.id);
+                            }}
+                            title="Remove banner"
+                            aria-label="Remove course banner"
+                            className="inline-flex h-[28px] w-[28px] items-center justify-center rounded-[8px] border border-[#E2E8F0] bg-white/92 text-[#4B5563] shadow-sm transition-colors hover:border-[#FECACA] hover:bg-[#FEE2E2] hover:text-[#DC2626] disabled:opacity-60 cursor-pointer"
+                          >
+                            <X size={12} />
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -415,19 +537,123 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
 
                 <div className="flex flex-1 flex-col justify-between">
                   <div className="px-4 pb-4">
-                    {/* Overlapping Instructor / Creator Profile Pic */}
-                    <div className="relative z-10 -mt-7 mb-2.5 flex items-center gap-2.5">
-                      <div className="flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#C4B5FD] font-display text-[16px] font-semibold text-[#4C1D95] shadow-sm">
-                        {safeCreatorAvatarUrl ? (
+                    {/* Overlapping Course Image (clickable to view full image only) + Category + Three-dots menu */}
+                    <div className="relative z-20 -mt-7 mb-2.5 flex items-center justify-between gap-2.5">
+                      {safeCourseImageUrl ? (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setLightboxImage({
+                              src: safeCourseImageUrl,
+                              alt: course.title,
+                              caption: course.title,
+                            });
+                          }}
+                          title="View course image"
+                          aria-label={`View ${course.title} image`}
+                          className="flex h-[54px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border-[3px] border-white bg-[#CBD5E1] shadow-sm cursor-zoom-in"
+                        >
                           <img
-                            src={safeCreatorAvatarUrl}
-                            alt={course.instructor}
+                            src={safeCourseImageUrl}
+                            alt={course.title}
                             decoding="sync"
                             className="h-full w-full object-cover"
                           />
-                        ) : (
-                          creatorInitials
-                        )}
+                        </button>
+                      ) : (
+                        <div className="flex h-[54px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border-[3px] border-white bg-[#CBD5E1] font-display text-[16px] font-semibold text-[#0F172A] shadow-sm">
+                          {creatorInitials}
+                        </div>
+                      )}
+
+                      <div className="mt-7 flex items-center gap-1.5">
+                        <span className="max-w-[140px] truncate rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A]">
+                          {course.category}
+                        </span>
+                        <div
+                          ref={isMenuOpen ? menuContainerRef : undefined}
+                          className="relative shrink-0"
+                        >
+                          <button
+                            type="button"
+                            aria-label={`More options for ${course.title}`}
+                            aria-expanded={isMenuOpen}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOpenMenuId((prev) =>
+                                prev === course.id ? null : course.id
+                              );
+                            }}
+                            className="flex h-8 w-8 items-center justify-center rounded-[9px] text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
+                          >
+                            <MoreVertical size={16} />
+                          </button>
+
+                          {isMenuOpen && (
+                            <div
+                              role="menu"
+                              className="absolute top-9 right-0 z-40 w-[196px] overflow-hidden rounded-[12px] border border-[#E2E8F0] bg-white py-1 shadow-xl"
+                            >
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => void handleShareCourse(course)}
+                                className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-[13px] font-medium text-[#1E293B] hover:bg-[#F8FAFC] cursor-pointer"
+                              >
+                                <Share2 size={14} className="text-[#475569]" />
+                                <span>Share course link</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  setReportingCourse(course);
+                                }}
+                                className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-[13px] font-medium text-[#1E293B] hover:bg-[#F8FAFC] cursor-pointer"
+                              >
+                                <Flag size={14} className="text-[#475569]" />
+                                <span>Report course</span>
+                              </button>
+
+                              {(canEditCourse || canDeleteCourse) && (
+                                <>
+                                  <div className="my-1 border-t border-[#E2E8F0]" />
+                                  {canEditCourse && onEditCourse && (
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      onClick={() => {
+                                        setOpenMenuId(null);
+                                        onEditCourse(course);
+                                      }}
+                                      className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-[13px] font-medium text-[#0F172A] hover:bg-[#F8FAFC] cursor-pointer"
+                                    >
+                                      <Pencil size={14} className="text-[#0F172A]" />
+                                      <span>Edit course</span>
+                                    </button>
+                                  )}
+                                  {canDeleteCourse && onDeleteCourse && (
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      onClick={() => {
+                                        setOpenMenuId(null);
+                                        onDeleteCourse(course.id);
+                                      }}
+                                      className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-[13px] font-medium text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+                                    >
+                                      <Trash2 size={14} />
+                                      <span>Delete course</span>
+                                    </button>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
 
@@ -435,7 +661,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenCourseDetail(course)}
-                        className="font-display text-left text-[15px] font-semibold leading-snug text-[#1F2937] hover:text-[#6D28D9] transition-colors cursor-pointer"
+                        className="font-display text-left text-[15px] font-semibold leading-snug text-[#1F2937] hover:text-[#0F172A] transition-colors cursor-pointer"
                       >
                         {course.title}
                       </button>
@@ -447,30 +673,56 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                     <p className="mt-1 text-[12px] text-[#6B7280]">
                       Instructor: {course.instructor}
                     </p>
-                    {course.ownerName && course.ownerName !== course.instructor && (
-                      <p className="mt-0.5 text-[11.5px] text-[#6B7280]">
-                        Owner: {course.ownerName}
+
+                    {course.description && (
+                      <p className="mt-2 line-clamp-2 text-[12px] leading-[1.45] text-[#475569]">
+                        {course.description}
                       </p>
                     )}
 
                     <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[#EDE9FE] px-3 py-0.5 text-[12px] font-semibold text-[#4C1D95] whitespace-nowrap">
+                      <span className="rounded-full bg-[#F1F5F9] px-3 py-0.5 text-[12px] font-semibold text-[#0F172A] whitespace-nowrap">
                         {course.level}
                       </span>
-                      <span className="rounded-full bg-[#EDE9FE] px-3 py-0.5 text-[12px] font-semibold text-[#4C1D95] tabular-nums whitespace-nowrap">
+                      <span className="rounded-full bg-[#F1F5F9] px-3 py-0.5 text-[12px] font-semibold text-[#0F172A] tabular-nums whitespace-nowrap">
                         {course.seatsLeft === null
                           ? 'Unlimited seats'
                           : `${course.seatsLeft} seats left`}
                       </span>
+                      {course.duration && (
+                        <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-[11.5px] font-medium text-[#475569] whitespace-nowrap">
+                          {course.duration}
+                        </span>
+                      )}
                     </div>
 
-                    {/* Google Meet live session button & owner/creator editor */}
+                    {hasSchedule && (
+                      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#64748B]">
+                        {(course.startDate || course.endDate) && (
+                          <span className="inline-flex items-center gap-1">
+                            <Calendar size={12} className="text-[#0F172A]" />
+                            <span>
+                              {course.startDate ? formatShortDate(course.startDate) : 'TBD'}
+                              {course.endDate ? ` → ${formatShortDate(course.endDate)}` : ''}
+                            </span>
+                          </span>
+                        )}
+                        {course.dailyTime && (
+                          <span className="inline-flex items-center gap-1">
+                            <Clock size={12} className="text-[#0F172A]" />
+                            <span>{formatDailyTime(course.dailyTime)}</span>
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Google Meet live session button & creator daily editor */}
                     {canViewMeetingSection && (
-                      <div className="mt-3.5 rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-2.5">
+                      <div className="mt-3.5 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
                         {isEditing ? (
                           <div className="space-y-2">
-                            <label className="block text-[11px] font-semibold text-[#4C1D95]">
-                              Google Meet link
+                            <label className="block text-[11px] font-semibold text-[#0F172A]">
+                              Daily Google Meet link
                             </label>
                             <input
                               type="text"
@@ -480,7 +732,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                                 if (linkError) setLinkError('');
                               }}
                               placeholder="https://meet.google.com/abc-defg-hij"
-                              className="h-[34px] w-full rounded-[9px] border border-[#DDD6FE] bg-white px-2.5 text-[12px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                              className="h-[34px] w-full rounded-[9px] border border-[#E2E8F0] bg-white px-2.5 text-[12px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                             />
                             {linkError && (
                               <p className="text-[11px] font-medium text-[#DC2626]">
@@ -492,7 +744,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                                 type="button"
                                 disabled={savingLink}
                                 onClick={cancelEditingLink}
-                                className="inline-flex h-[28px] items-center gap-1 rounded-[7px] border border-[#E7E6EB] bg-white px-2.5 text-[11px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
+                                className="inline-flex h-[28px] items-center gap-1 rounded-[7px] border border-[#E2E8F0] bg-white px-2.5 text-[11px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
                               >
                                 <X size={12} />
                                 <span>Cancel</span>
@@ -501,7 +753,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                                 type="button"
                                 disabled={savingLink}
                                 onClick={() => void saveMeetingLink(course.id)}
-                                className="inline-flex h-[28px] items-center gap-1 rounded-[7px] bg-[#6D28D9] px-2.5 text-[11px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+                                className="inline-flex h-[28px] items-center gap-1 rounded-[7px] bg-[#0F172A] px-2.5 text-[11px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
                               >
                                 <Check size={12} />
                                 <span>{savingLink ? 'Saving...' : 'Save'}</span>
@@ -515,7 +767,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                                 href={safeMeetUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex h-[32px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[8px] bg-[#4338CA] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[#3730A3] whitespace-nowrap"
+                                className="inline-flex h-[32px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[8px] bg-[#1E3A8A] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[#0F172A] whitespace-nowrap"
                               >
                                 <Video size={14} className="shrink-0" />
                                 <span className="truncate">Join Google Meet</span>
@@ -525,7 +777,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                               <button
                                 type="button"
                                 disabled
-                                className="inline-flex h-[32px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[8px] border border-[#E7E6EB] bg-white px-3 text-[12px] font-semibold text-[#9CA3AF] cursor-not-allowed whitespace-nowrap"
+                                className="inline-flex h-[32px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[8px] border border-[#E2E8F0] bg-white px-3 text-[12px] font-semibold text-[#9CA3AF] cursor-not-allowed whitespace-nowrap"
                               >
                                 <Video size={14} className="shrink-0" />
                                 <span className="truncate">No Meet link yet</span>
@@ -536,12 +788,12 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => startEditingLink(course)}
-                                title={safeMeetUrl ? 'Edit Google Meet link' : 'Add Google Meet link'}
-                                aria-label={safeMeetUrl ? 'Edit Google Meet link' : 'Add Google Meet link'}
-                                className="inline-flex h-[32px] shrink-0 items-center gap-1 rounded-[8px] border border-[#DDD6FE] bg-white px-2.5 text-[11.5px] font-semibold text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] cursor-pointer"
+                                title={safeMeetUrl ? 'Update daily Google Meet link' : 'Add daily Google Meet link'}
+                                aria-label={safeMeetUrl ? 'Update daily Google Meet link' : 'Add daily Google Meet link'}
+                                className="inline-flex h-[32px] shrink-0 items-center gap-1 rounded-[8px] border border-[#E2E8F0] bg-white px-2.5 text-[11.5px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
                               >
                                 <Pencil size={12} />
-                                <span>{safeMeetUrl ? 'Edit' : 'Add'}</span>
+                                <span>{safeMeetUrl ? 'Meet' : 'Add'}</span>
                               </button>
                             )}
                           </div>
@@ -550,8 +802,8 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 border-t border-[#E7E6EB] px-4 py-3.5">
-                    <span className="font-display text-[16px] font-semibold text-[#4C1D95] tabular-nums">
+                  <div className="flex items-center justify-between gap-3 border-t border-[#E2E8F0] px-4 py-3.5">
+                    <span className="font-display text-[16px] font-semibold text-[#0F172A] tabular-nums">
                       {coursePrice === 0 ? 'Free' : `PKR ${coursePrice.toLocaleString()}`}
                     </span>
                     <div className="flex items-center gap-2">
@@ -561,28 +813,17 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                           onClick={() => onManageCourse(course)}
                           aria-label={`Manage ${course.title}`}
                           title="Manage course learners"
-                          className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-[#DDD6FE] bg-white text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] cursor-pointer"
+                          className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-[#E2E8F0] bg-white text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
                         >
                           <UserCog size={15} />
                         </button>
                       )}
-                      {isAdmin && onDeleteCourse && (
-                        <button
-                          type="button"
-                          onClick={() => onDeleteCourse(course.id)}
-                          aria-label={`Delete ${course.title}`}
-                          title="Delete course"
-                          className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-[#E7E6EB] bg-white text-[#6B7280] transition-colors hover:border-[#FECACA] hover:bg-[#FEE2E2] hover:text-[#DC2626] cursor-pointer"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      )}
                       {isCourseCreator ? (
-                        <span className="inline-flex h-[36px] items-center rounded-[10px] border border-[#DDD6FE] bg-[#F8F7FC] px-3.5 text-[12.5px] font-semibold text-[#4C1D95] whitespace-nowrap">
+                        <span className="inline-flex h-[36px] items-center rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[12px] font-semibold text-[#0F172A] whitespace-nowrap">
                           Your course
                         </span>
                       ) : course.enrolled ? (
-                        <span className="inline-flex h-[36px] items-center gap-1.5 rounded-[10px] border border-[#C4B5FD] bg-[#EDE9FE] px-3.5 text-[12.5px] font-semibold text-[#4C1D95] whitespace-nowrap">
+                        <span className="inline-flex h-[36px] items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] bg-[#F1F5F9] px-3.5 text-[12.5px] font-semibold text-[#0F172A] whitespace-nowrap">
                           <Check size={14} />
                           <span>Enrolled</span>
                         </span>
@@ -593,8 +834,8 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                           onClick={() => onToggleEnroll(course.id)}
                           className={`h-[36px] rounded-[10px] px-[16px] text-[13px] font-semibold transition-colors duration-150 whitespace-nowrap ${
                             isFull
-                              ? 'border border-[#E7E6EB] bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed'
-                              : 'bg-[#6D28D9] text-white hover:bg-[#5B21B6] cursor-pointer'
+                              ? 'border border-[#E2E8F0] bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed'
+                              : 'bg-[#0F172A] text-white hover:bg-[#1E293B] cursor-pointer'
                           }`}
                         >
                           {isFull
@@ -613,14 +854,14 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
         </div>
       )}
 
-      {/* Floating Action Button: Verified Owner & Instructor course creation */}
+      {/* Floating Action Button: open to everyone to create courses */}
       {allowCreate && (
         <button
           type="button"
           onClick={onOpenCreateCourse}
           aria-label="Create course"
           title="Create course"
-          className="fixed right-7 bottom-7 z-30 flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[#6D28D9] text-white transition-transform duration-150 hover:scale-[1.04] hover:bg-[#5B21B6] cursor-pointer"
+          className="fixed right-7 bottom-7 z-30 flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[#0F172A] text-white transition-transform duration-150 hover:scale-[1.04] hover:bg-[#1E293B] cursor-pointer"
           style={{boxShadow: 'var(--shadow-fab)'}}
         >
           <Plus size={22} strokeWidth={2.5} />
@@ -642,6 +883,91 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
             return uploadCourseBanner(bannerCropState.courseId, croppedFile);
           }
         }}
+      />
+
+      {reportingCourse && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-4 backdrop-blur-[2px]"
+          onClick={() => setReportingCourse(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Report ${reportingCourse.title}`}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-[16px] border border-[#E2E8F0] bg-white p-6 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-display text-[17px] font-semibold text-[#0F172A]">
+                Report course
+              </h2>
+              <button
+                type="button"
+                onClick={() => setReportingCourse(null)}
+                aria-label="Close report dialog"
+                className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[#64748B] hover:bg-[#F1F5F9] cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <p className="mt-1 text-[12.5px] text-[#64748B]">
+              Reporting <strong className="text-[#0F172A]">{reportingCourse.title}</strong>
+            </p>
+            <form onSubmit={handleSubmitCourseReport} className="mt-4 space-y-3.5">
+              <div>
+                <label className="block text-[12px] font-semibold text-[#475569]">
+                  Reason
+                </label>
+                <select
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                  className="mt-1 h-[38px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#0F172A] focus:border-[#0F172A] focus:outline-none"
+                >
+                  {REPORT_REASONS.map((reason) => (
+                    <option key={reason} value={reason}>
+                      {reason}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[12px] font-semibold text-[#475569]">
+                  Additional details (optional)
+                </label>
+                <textarea
+                  rows={3}
+                  maxLength={500}
+                  value={reportDetails}
+                  onChange={(e) => setReportDetails(e.target.value)}
+                  placeholder="Share context to help our moderation team review this report..."
+                  className="mt-1 w-full rounded-[10px] border border-[#E2E8F0] p-3 text-[13px] text-[#0F172A] focus:border-[#0F172A] focus:outline-none"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setReportingCourse(null)}
+                  className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-4 text-[13px] font-semibold text-[#475569] hover:bg-[#F8FAFC] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="h-[36px] rounded-[10px] bg-[#0F172A] px-4 text-[13px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
+                >
+                  Submit report
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <ImageLightbox
+        src={lightboxImage?.src}
+        alt={lightboxImage?.alt ?? ''}
+        caption={lightboxImage?.caption}
+        onClose={() => setLightboxImage(null)}
       />
     </div>
   );

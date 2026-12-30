@@ -16,7 +16,7 @@ export async function fetchCommunities(): Promise<CommunityGroup[]> {
 
 export async function createCommunity(data: {
   name: string;
-  category: CommunityCategory;
+  category: CommunityCategory | string;
   description: string;
   avatarUrl?: string;
   bannerUrl?: string;
@@ -143,6 +143,20 @@ export async function deleteCommunity(communityId: string): Promise<void> {
   await apiRequest(`/api/communities/${encodeURIComponent(communityId)}`, {
     method: 'DELETE',
   });
+}
+
+export async function reportCommunity(
+  communityId: string,
+  reason: string,
+  details?: string
+): Promise<void> {
+  await apiRequest(
+    `/api/communities/${encodeURIComponent(communityId)}/report`,
+    {
+      method: 'POST',
+      body: JSON.stringify({reason, details: details?.trim() || undefined}),
+    }
+  );
 }
 
 const CHAT_BROADCAST_CHANNEL_NAME = 'kevord-community-chat-broadcast';

@@ -52,8 +52,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <BrandMark variant={variant} size={variant === 'passport' ? 32 : 36} />
       {showText && (
         <span
-          className={`font-display text-[23px] font-semibold tracking-tight whitespace-nowrap ${
-            variant === 'passport' ? 'text-white' : 'text-[#4C1D95]'
+          className={`font-display text-[21px] font-bold tracking-tight whitespace-nowrap ${
+            variant === 'passport' ? 'text-white' : 'text-[#0F172A]'
           }`}
         >
           Kevord

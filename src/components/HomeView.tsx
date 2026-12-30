@@ -29,6 +29,19 @@ interface HomeViewProps {
   onOpenNewPost: () => void;
   scheduledPosts?: ScheduledPostItem[];
   onCancelScheduledPost?: (id: string) => void;
+  savedPostIds?: Set<string>;
+  onToggleRepost?: (postId: string) => void;
+  onEditPost?: (
+    postId: string,
+    updates: {tag: FeedPost['tag']; body: string}
+  ) => Promise<void> | void;
+  onToggleSavePost?: (post: FeedPost) => void;
+  onReportPost?: (
+    postId: string,
+    payload: {reason: string; details: string}
+  ) => Promise<void> | void;
+  onNotify?: (message: string) => void;
+  onOpenPost?: (postId: string) => void;
 }
 
 const POST_FILTERS: PostFilter[] = ['Latest', 'Top this week', 'Following'];
@@ -49,6 +62,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenNewPost,
   scheduledPosts = [],
   onCancelScheduledPost,
+  savedPostIds,
+  onToggleRepost,
+  onEditPost,
+  onToggleSavePost,
+  onReportPost,
+  onNotify,
+  onOpenPost,
 }) => {
   const [visibleCount, setVisibleCount] = useState(10);
 
@@ -84,8 +104,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 }}
                 className={`rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#6D28D9] text-white'
-                    : 'bg-[#EDE9FE] text-[#6D28D9] hover:bg-[#DDD6FE]'
+                    ? 'bg-[#0F172A] text-white'
+                    : 'bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
                 }`}
               >
                 {filter}
@@ -97,11 +117,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {/* Author's own Scheduled Posts */}
         {scheduledPosts.length > 0 && (
           <section
-            className="space-y-2.5 rounded-[14px] border border-[#DDD6FE] bg-[#F8F7FC] p-3.5"
+            className="space-y-2.5 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[13px] font-semibold text-[#4C1D95]">
-                <Clock size={14} className="text-[#6D28D9]" />
+              <div className="flex items-center gap-2 text-[13px] font-semibold text-[#0F172A]">
+                <Clock size={14} className="text-[#0F172A]" />
                 <span>Scheduled posts ({scheduledPosts.length})</span>
               </div>
               <span className="text-[11px] text-[#6B7280]">
@@ -123,14 +143,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className="flex items-start justify-between gap-3 rounded-[10px] border border-[#E7E6EB] bg-white px-3.5 py-2.5"
+                    className="flex items-start justify-between gap-3 rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 py-2.5"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[10.5px] font-semibold text-[#4C1D95]">
+                        <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10.5px] font-semibold text-[#0F172A]">
                           {item.tag}
                         </span>
-                        <span className="text-[11.5px] font-semibold text-[#6D28D9]">
+                        <span className="text-[11.5px] font-semibold text-[#0F172A]">
                           {formatted}
                         </span>
                       </div>
@@ -159,7 +179,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="space-y-4">
           {visiblePosts.length === 0 ? (
             <div
-              className="rounded-[16px] border border-[#E7E6EB] bg-white p-8 text-center"
+              className="rounded-[16px] border border-[#E2E8F0] bg-white p-8 text-center"
               style={{boxShadow: 'var(--shadow-card)'}}
             >
               {posts.length === 0 ? (
@@ -173,7 +193,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <button
                     type="button"
                     onClick={onOpenNewPost}
-                    className="mt-4 rounded-[10px] bg-[#6D28D9] px-[18px] py-2 text-[13px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                    className="mt-4 rounded-[10px] bg-[#0F172A] px-[18px] py-2 text-[13px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
                   >
                     Create first post
                   </button>
@@ -186,7 +206,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onFilterChange('Latest')}
-                    className="mt-3 rounded-[10px] bg-[#6D28D9] px-[18px] py-2 text-[13px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                    className="mt-3 rounded-[10px] bg-[#0F172A] px-[18px] py-2 text-[13px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
                   >
                     Show all posts
                   </button>
@@ -202,7 +222,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 currentUserName={profile.fullName}
                 currentUserIsOwner={Boolean(profile.isOwner)}
                 currentUserIsAdmin={Boolean(profile.isAdmin)}
+                saved={savedPostIds?.has(post.id) ?? false}
                 onToggleLike={onToggleLike}
+                onToggleRepost={onToggleRepost}
+                onEditPost={onEditPost}
+                onToggleSavePost={onToggleSavePost}
+                onReportPost={onReportPost}
+                onNotify={onNotify}
+                onOpenPost={onOpenPost}
                 onAddComment={onAddComment}
                 onDeleteComment={onDeleteComment}
                 onToggleCommentLike={onToggleCommentLike}
@@ -219,7 +246,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + 10)}
-                className="h-[38px] rounded-[10px] border border-[#6D28D9] bg-white px-5 text-[13px] font-semibold text-[#6D28D9] transition-colors hover:bg-[#EDE9FE] cursor-pointer"
+                className="h-[38px] rounded-[10px] border border-[#0F172A] bg-white px-5 text-[13px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
               >
                 Show more
               </button>
@@ -234,7 +261,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         onClick={onOpenNewPost}
         aria-label="New post"
         title="New post"
-        className="fixed right-7 bottom-7 z-30 flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[#6D28D9] text-white transition-transform duration-150 hover:scale-[1.04] hover:bg-[#5B21B6] cursor-pointer lg:right-[314px] xl:right-[324px]"
+        className="fixed right-7 bottom-7 z-30 flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[#0F172A] text-white transition-transform duration-150 hover:scale-[1.04] hover:bg-[#1E293B] cursor-pointer lg:right-[314px] xl:right-[324px]"
         style={{boxShadow: 'var(--shadow-fab)'}}
       >
         <Plus size={22} strokeWidth={2.5} />

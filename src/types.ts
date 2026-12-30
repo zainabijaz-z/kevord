@@ -6,6 +6,21 @@ export type NavTab =
   | 'vent'
   | 'courses'
   | 'jobs'
+  | 'marketplace_freelance'
+  | 'marketplace_services'
+  | 'marketplace_listings'
+  | 'marketplace_orders'
+  | 'collab_my_projects'
+  | 'collab_explore'
+  | 'collab_my_collabs'
+  | 'collab_workspace'
+  | 'collab_invitations'
+  | 'official'
+  | 'events'
+  | 'skill_exchange'
+  | 'organizations'
+  | 'credentials'
+  | 'saved'
   | 'supporters'
   | 'billing'
   | 'owner_requests'
@@ -18,7 +33,10 @@ export type SearchScope =
   | 'Opportunities'
   | 'Posts'
   | 'Communities'
-  | 'Supporters';
+  | 'Supporters'
+  | 'Services'
+  | 'Projects'
+  | 'Organizations';
 
 export type PostFilter = 'Latest' | 'Top this week' | 'Following';
 
@@ -146,6 +164,115 @@ export interface ProjectItem {
 
 export type ProfileBadge = 'none' | 'available' | 'hiring';
 
+export interface EducationItem {
+  id: string;
+  institution: string;
+  degree: string;
+  period: string;
+}
+
+export interface PortfolioLinkItem {
+  id: string;
+  label: string;
+  url: string;
+}
+
+export type StaffRole = 'owner' | 'admin' | 'support_admin' | 'editor' | null;
+export type OfficialSection =
+  | 'feed'
+  | 'updates'
+  | 'news'
+  | 'events'
+  | 'guidelines'
+  | 'rules';
+export type OfficialTab = OfficialSection | 'support';
+export type SupportStatus = 'new' | 'in_progress' | 'resolved' | 'archived';
+
+export interface SupportAttachment {
+  id: string;
+  name: string;
+  type: string;
+  sizeBytes: number;
+  url: string;
+}
+
+export interface OfficialComment {
+  id: string;
+  authorId: string;
+  authorName: string;
+  authorInitials: string;
+  authorRole?: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface OfficialPostRecord {
+  id: string;
+  section: OfficialSection;
+  title: string;
+  body: string;
+  authorId: string;
+  authorName: string;
+  authorRole: string;
+  commentsEnabled: boolean;
+  pinned: boolean;
+  eventDate?: string;
+  eventLocation?: string;
+  reactions: string[];
+  comments: OfficialComment[];
+  createdAt: string;
+}
+
+export interface SupportMessageRecord {
+  id: string;
+  ticketId: string;
+  senderId: string;
+  senderName: string;
+  senderRole: 'user' | 'owner' | 'admin' | 'support_admin';
+  body: string;
+  attachments: SupportAttachment[];
+  createdAt: string;
+}
+
+export interface SupportTicketRecord {
+  id: string;
+  userId: string;
+  userName: string;
+  userInitials: string;
+  category: string;
+  subject: string;
+  status: SupportStatus;
+  assignedToId?: string;
+  assignedToName?: string;
+  lastMessagePreview?: string;
+  messageCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type EcosystemKind =
+  | 'service'
+  | 'freelance_project'
+  | 'marketplace_order'
+  | 'collab_project'
+  | 'collab_invitation'
+  | 'collab_task'
+  | 'event'
+  | 'skill_exchange'
+  | 'organization'
+  | 'saved_item';
+
+export interface EcosystemRecord {
+  id: string;
+  kind: EcosystemKind;
+  ownerId: string;
+  status: string;
+  title: string;
+  payload: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface UserProfile {
   id?: string;
   firstName: string;
@@ -172,6 +299,7 @@ export interface UserProfile {
   isInstructor?: boolean;
   isManager?: boolean;
   isOwner?: boolean;
+  staffRole?: StaffRole;
   passportId: string;
   scores: {
     label: string;
@@ -180,9 +308,11 @@ export interface UserProfile {
   profileStrength: number;
   learningStreakDays: number;
   experience: ExperienceItem[];
+  education?: EducationItem[];
   skills: SkillItem[];
   certificates: CertificateItem[];
   projects?: ProjectItem[];
+  portfolioLinks?: PortfolioLinkItem[];
   activeJobsSummary: {
     id: string;
     title: string;
@@ -266,11 +396,19 @@ export interface CourseItem {
   ownerName?: string;
   title: string;
   instructor: string;
-  category: Exclude<CourseCategory, 'All' | 'Enrolled'>;
+  category: Exclude<CourseCategory, 'All' | 'Enrolled'> | string;
   level: 'Beginner' | 'Intermediate' | 'Advanced';
   seatsLeft: number | null;
   price: number;
+  description?: string;
+  benefits?: string;
+  duration?: string;
+  startDate?: string;
+  endDate?: string;
+  dailyTime?: string;
+  imageUrl?: string;
   meetingLink?: string;
+  meetingUpdatedAt?: string;
   bannerUrl?: string;
   shadeVariant: 0 | 1 | 2;
   enrolled?: boolean;
@@ -309,6 +447,7 @@ export interface JobItem {
   postedByName?: string;
   title: string;
   company: string;
+  companyLogoUrl?: string;
   country: string;
   postedAgo: string;
   rateLabel: string;
@@ -321,6 +460,7 @@ export interface JobItem {
   myApplicationStatus?: JobApplicationStatus;
   duration?: string;
   experienceLevel?: string;
+  positions?: number;
   description?: string;
   responsibilities?: string[];
   requirements?: string[];

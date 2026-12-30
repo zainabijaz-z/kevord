@@ -140,7 +140,7 @@ function getHistoryStatusMeta(item: SiteUpdateHistoryItem): {
   if (item.status === 'scheduled') {
     return {
       label: 'Scheduled',
-      tone: 'border-[#DDD6FE] bg-[#F5F3FF] text-[#5B21B6]',
+      tone: 'border-[#E2E8F0] bg-[#F5F3FF] text-[#1E293B]',
       bucket: 'scheduled',
     };
   }
@@ -157,7 +157,7 @@ function getHistoryStatusMeta(item: SiteUpdateHistoryItem): {
   }
   return {
     label: 'Ready',
-    tone: 'border-[#E7E6EB] bg-[#F8F7FC] text-[#4B5563]',
+    tone: 'border-[#E2E8F0] bg-[#F8FAFC] text-[#4B5563]',
     bucket: 'ready',
   };
 }
@@ -173,8 +173,8 @@ function getStatusBadgeMeta(status: ItemStatus) {
   if (status === 'scheduled') {
     return {
       label: 'Scheduled',
-      cls: 'border-[#DDD6FE] bg-[#F5F3FF] text-[#5B21B6]',
-      dot: 'bg-[#6D28D9]',
+      cls: 'border-[#E2E8F0] bg-[#F5F3FF] text-[#1E293B]',
+      dot: 'bg-[#0F172A]',
     };
   }
   if (status === 'stopped') {
@@ -723,11 +723,11 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
       {/* Main Content */}
       {loading ? (
         <div
-          className="min-h-[160px] rounded-[16px] border border-[#E7E6EB] bg-white"
+          className="min-h-[160px] rounded-[16px] border border-[#E2E8F0] bg-white"
           aria-hidden="true"
         />
       ) : filter === 'History' ? (
-        <div className="overflow-hidden rounded-[16px] border border-[#E7E6EB] bg-white">
+        <div className="overflow-hidden rounded-[16px] border border-[#E2E8F0] bg-white">
           {filteredHistory.length === 0 ? (
             <div className="px-6 py-12 text-center text-[13px] text-[#6B7280]">
               No history entries match your search.
@@ -740,10 +740,10 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className="flex flex-col gap-1.5 px-4 py-3.5 transition-colors hover:bg-[#F8F7FC]"
+                    className="flex flex-col gap-1.5 px-4 py-3.5 transition-colors hover:bg-[#F8FAFC]"
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11.5px] font-semibold text-[#6D28D9]">
+                      <span className="font-mono text-[11.5px] font-semibold text-[#0F172A]">
                         {item.versionLabel}
                       </span>
                       <span className="truncate text-[13.5px] font-semibold text-[#1F2937]">
@@ -760,14 +760,14 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                     )}
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#6B7280]">
                       {pageMeta?.fileName && (
-                        <span className="font-mono text-[#4C1D95]">
+                        <span className="font-mono text-[#0F172A]">
                           {ensureHtmlExtension(pageMeta.fileName)}
                         </span>
                       )}
                       <span>By {item.ownerName || 'Owner'}</span>
                       <span>{formatPktDateTime(item.createdAt)}</span>
                       {item.scheduledForUtc && (
-                        <span className="font-medium text-[#5B21B6]">
+                        <span className="font-medium text-[#1E293B]">
                           Scheduled: {formatPktDateTime(item.scheduledForUtc)}
                         </span>
                       )}
@@ -793,12 +793,12 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
             }
           }}
           className={`space-y-3 rounded-[16px] transition-colors ${
-            isDragging ? 'bg-[#F5F3FF]/60 p-2 ring-2 ring-dashed ring-[#6D28D9]' : ''
+            isDragging ? 'bg-[#F5F3FF]/60 p-2 ring-2 ring-dashed ring-[#0F172A]' : ''
           }`}
         >
           {filteredItems.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-[#DDD6FE] bg-white px-6 py-14 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#EDE9FE] text-[#6D28D9]">
+            <div className="flex flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-[#E2E8F0] bg-white px-6 py-14 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#F1F5F9] text-[#0F172A]">
                 <Plus size={22} />
               </div>
               <p className="mt-3 text-[14.5px] font-semibold text-[#1F2937]">
@@ -811,7 +811,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                   <button
                     type="button"
                     onClick={onResetFilters}
-                    className="h-9 rounded-[10px] border border-[#E7E6EB] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F8F7FC] cursor-pointer"
+                    className="h-9 rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
                   >
                     Clear filter
                   </button>
@@ -820,7 +820,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   aria-label="Add HTML file"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#6D28D9] px-4 text-[12.5px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#0F172A] px-4 text-[12.5px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
                 >
                   <Plus size={16} />
                   <span>Add File</span>
@@ -839,11 +839,11 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                 return (
                   <div
                     key={item.pageId}
-                    className="rounded-[16px] border border-[#E7E6EB] bg-white p-5 transition-colors hover:border-[#DDD6FE]"
+                    className="rounded-[16px] border border-[#E2E8F0] bg-white p-5 transition-colors hover:border-[#E2E8F0]"
                   >
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                       <div className="flex min-w-0 items-start gap-3.5">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#EDE9FE] text-[#6D28D9]">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#F1F5F9] text-[#0F172A]">
                           <FileCode2 size={20} />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -872,7 +872,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                           )}
 
                           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#6B7280]">
-                            <span className="font-mono font-medium text-[#4C1D95]">
+                            <span className="font-mono font-medium text-[#0F172A]">
                               {ensureHtmlExtension(item.fileName)}
                             </span>
                             <span>{formatBytes(item.sizeBytes)}</span>
@@ -884,7 +884,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                           </div>
 
                           {(item.scheduledForUtc || schedEntry?.scheduledForUtc) && (
-                            <div className="mt-2 inline-flex items-center gap-1.5 rounded-[8px] border border-[#DDD6FE] bg-[#F5F3FF] px-2.5 py-1 text-[11.5px] font-medium text-[#5B21B6]">
+                            <div className="mt-2 inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E8F0] bg-[#F5F3FF] px-2.5 py-1 text-[11.5px] font-medium text-[#1E293B]">
                               <Clock size={13} />
                               <span>
                                 Scheduled for{' '}
@@ -901,16 +901,16 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => void handleOpenPreview(item)}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-[9px] border border-[#E7E6EB] bg-white px-3 text-[12.5px] font-semibold text-[#374151] hover:bg-[#F8F7FC] cursor-pointer"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-[9px] border border-[#E2E8F0] bg-white px-3 text-[12.5px] font-semibold text-[#374151] hover:bg-[#F8FAFC] cursor-pointer"
                         >
-                          <Eye size={14} className="text-[#6D28D9]" />
+                          <Eye size={14} className="text-[#0F172A]" />
                           <span>Preview</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleOpenEdit(item)}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-[9px] border border-[#E7E6EB] bg-white px-3 text-[12.5px] font-semibold text-[#374151] hover:bg-[#F8F7FC] cursor-pointer"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-[9px] border border-[#E2E8F0] bg-white px-3 text-[12.5px] font-semibold text-[#374151] hover:bg-[#F8FAFC] cursor-pointer"
                         >
                           <Pencil size={14} className="text-[#4B5563]" />
                           <span>Edit</span>
@@ -919,7 +919,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => handleOpenSchedule(item)}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-[9px] border border-[#DDD6FE] bg-[#F5F3FF] px-3 text-[12.5px] font-semibold text-[#5B21B6] hover:bg-[#EDE9FE] cursor-pointer"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-[9px] border border-[#E2E8F0] bg-[#F5F3FF] px-3 text-[12.5px] font-semibold text-[#1E293B] hover:bg-[#F1F5F9] cursor-pointer"
                         >
                           <CalendarClock size={14} />
                           <span>Schedule</span>
@@ -980,7 +980,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
         onClick={() => fileInputRef.current?.click()}
         aria-label="Upload HTML file"
         title="Upload HTML file(s)"
-        className="fixed right-6 bottom-6 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-[#6D28D9] text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#5B21B6] cursor-pointer"
+        className="fixed right-6 bottom-6 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-[#0F172A] text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#1E293B] cursor-pointer"
       >
         <Plus size={24} strokeWidth={2.2} />
       </button>
@@ -995,8 +995,8 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
             }
           }}
         >
-          <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[16px] border border-[#E7E6EB] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#E7E6EB] px-5 py-4">
+          <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[16px] border border-[#E2E8F0] bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
               <div>
                 <h3 className="text-[16px] font-semibold text-[#1F2937]">
                   {uploadQueue.length === 1
@@ -1010,7 +1010,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setUploadQueue([])}
-                className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -1019,10 +1019,10 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
               {uploadQueue.map((entry, idx) => (
                 <div
                   key={entry.localId}
-                  className="space-y-2.5 rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-3.5"
+                  className="space-y-2.5 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11.5px] font-semibold text-[#4C1D95]">
+                    <span className="text-[11.5px] font-semibold text-[#0F172A]">
                       File {idx + 1}
                     </span>
                     {uploadQueue.length > 1 && (
@@ -1052,7 +1052,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                       )
                     }
                     placeholder="Name"
-                    className="h-9 w-full rounded-[9px] border border-[#E7E6EB] bg-white px-3 text-[12.5px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                    className="h-9 w-full rounded-[9px] border border-[#E2E8F0] bg-white px-3 text-[12.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                   />
                   <textarea
                     rows={2}
@@ -1067,7 +1067,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                       )
                     }
                     placeholder="Description (optional)"
-                    className="w-full rounded-[9px] border border-[#E7E6EB] bg-white px-3 py-2 text-[12.5px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                    className="w-full rounded-[9px] border border-[#E2E8F0] bg-white px-3 py-2 text-[12.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                   />
                   <input
                     type="text"
@@ -1082,7 +1082,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                       )
                     }
                     placeholder="page.html"
-                    className="h-9 w-full rounded-[9px] border border-[#E7E6EB] bg-white px-3 font-mono text-[12.5px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                    className="h-9 w-full rounded-[9px] border border-[#E2E8F0] bg-white px-3 font-mono text-[12.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                   />
                 </div>
               ))}
@@ -1101,8 +1101,8 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                     onClick={() => setUploadMode(opt.id)}
                     className={`h-8 rounded-[8px] border px-3 text-[12px] font-semibold cursor-pointer ${
                       uploadMode === opt.id
-                        ? 'border-[#6D28D9] bg-[#6D28D9] text-white'
-                        : 'border-[#E7E6EB] bg-white text-[#4B5563] hover:bg-[#F8F7FC]'
+                        ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                        : 'border-[#E2E8F0] bg-white text-[#4B5563] hover:bg-[#F8FAFC]'
                     }`}
                   >
                     {opt.label}
@@ -1117,11 +1117,11 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                 />
               )}
             </div>
-            <div className="flex items-center justify-end gap-2 border-t border-[#E7E6EB] px-5 py-3.5">
+            <div className="flex items-center justify-end gap-2 border-t border-[#E2E8F0] px-5 py-3.5">
               <button
                 type="button"
                 onClick={() => setUploadQueue([])}
-                className="h-9 rounded-[9px] border border-[#E7E6EB] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+                className="h-9 rounded-[9px] border border-[#E2E8F0] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
               >
                 Cancel
               </button>
@@ -1129,7 +1129,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                 type="button"
                 disabled={busyAction === 'upload'}
                 onClick={() => void handleConfirmUpload()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-[#6D28D9] px-4 text-[12.5px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-[#0F172A] px-4 text-[12.5px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
               >
                 {busyAction === 'upload' && (
                   <Loader2 size={14} className="animate-spin" />
@@ -1159,15 +1159,15 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
             }
           }}
         >
-          <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-[16px] border border-[#E7E6EB] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#E7E6EB] px-5 py-4">
+          <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-[16px] border border-[#E2E8F0] bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
               <h3 className="text-[16px] font-semibold text-[#1F2937]">
                 Edit Update Details
               </h3>
               <button
                 type="button"
                 onClick={() => setEditTarget(null)}
-                className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -1179,7 +1179,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                   type="text"
                   value={editDisplayName}
                   onChange={(e) => setEditDisplayName(e.target.value)}
-                  className="h-9 w-full rounded-[9px] border border-[#E7E6EB] px-3 text-[12.5px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                  className="h-9 w-full rounded-[9px] border border-[#E2E8F0] px-3 text-[12.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                 />
               </label>
 
@@ -1191,7 +1191,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                   rows={3}
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
-                  className="w-full rounded-[9px] border border-[#E7E6EB] px-3 py-2 text-[12.5px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                  className="w-full rounded-[9px] border border-[#E2E8F0] px-3 py-2 text-[12.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                 />
               </label>
 
@@ -1203,11 +1203,11 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                   type="text"
                   value={editFileName}
                   onChange={(e) => setEditFileName(e.target.value)}
-                  className="h-9 w-full rounded-[9px] border border-[#E7E6EB] px-3 font-mono text-[12.5px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+                  className="h-9 w-full rounded-[9px] border border-[#E2E8F0] px-3 font-mono text-[12.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
                 />
               </label>
 
-              <div className="rounded-[10px] border border-[#E7E6EB] bg-[#F8F7FC] p-3">
+              <div className="rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-[12px] font-semibold text-[#1F2937]">
@@ -1232,7 +1232,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => editFileInputRef.current?.click()}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[#DDD6FE] bg-white px-3 text-[11.5px] font-semibold text-[#5B21B6] hover:bg-[#F5F3FF] cursor-pointer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[#E2E8F0] bg-white px-3 text-[11.5px] font-semibold text-[#1E293B] hover:bg-[#F5F3FF] cursor-pointer"
                   >
                     <Upload size={13} />
                     <span>Choose File</span>
@@ -1252,11 +1252,11 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                 </label>
               )}
             </div>
-            <div className="flex items-center justify-end gap-2 border-t border-[#E7E6EB] px-5 py-3.5">
+            <div className="flex items-center justify-end gap-2 border-t border-[#E2E8F0] px-5 py-3.5">
               <button
                 type="button"
                 onClick={() => setEditTarget(null)}
-                className="h-9 rounded-[9px] border border-[#E7E6EB] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+                className="h-9 rounded-[9px] border border-[#E2E8F0] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
               >
                 Cancel
               </button>
@@ -1264,7 +1264,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                 type="button"
                 disabled={busyAction === 'edit'}
                 onClick={() => void handleSaveEdit()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-[#6D28D9] px-4 text-[12.5px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-[#0F172A] px-4 text-[12.5px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
               >
                 {busyAction === 'edit' && (
                   <Loader2 size={14} className="animate-spin" />
@@ -1286,8 +1286,8 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
             }
           }}
         >
-          <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[16px] border border-[#E7E6EB] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#E7E6EB] px-5 py-4">
+          <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[16px] border border-[#E2E8F0] bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
               <div>
                 <h3 className="text-[16px] font-semibold text-[#1F2937]">
                   Schedule Go Live
@@ -1299,7 +1299,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setScheduleTarget(null)}
-                className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -1307,7 +1307,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
             <div className="flex-1 overflow-y-auto px-5 py-4">
               <ScheduleFields value={scheduleDraft} onChange={setScheduleDraft} />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E6EB] px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] px-5 py-3.5">
               {scheduleTarget.scheduledForUtc ||
               getItemScheduleEntry(scheduleTarget) ? (
                 <button
@@ -1325,7 +1325,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => setScheduleTarget(null)}
-                  className="h-9 rounded-[9px] border border-[#E7E6EB] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+                  className="h-9 rounded-[9px] border border-[#E2E8F0] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1333,7 +1333,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
                   type="button"
                   disabled={busyAction === 'schedule'}
                   onClick={() => void handleSaveSchedule()}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-[#6D28D9] px-4 text-[12.5px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-[#0F172A] px-4 text-[12.5px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
                 >
                   {busyAction === 'schedule' && (
                     <Loader2 size={14} className="animate-spin" />
@@ -1356,7 +1356,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
             }
           }}
         >
-          <div className="w-full max-w-md rounded-[16px] border border-[#E7E6EB] bg-white p-5 shadow-2xl">
+          <div className="w-full max-w-md rounded-[16px] border border-[#E2E8F0] bg-white p-5 shadow-2xl">
             <h3 className="text-[16px] font-semibold text-[#1F2937]">
               Remove this file?
             </h3>
@@ -1369,7 +1369,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setRemoveTarget(null)}
-                className="h-9 rounded-[9px] border border-[#E7E6EB] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+                className="h-9 rounded-[9px] border border-[#E2E8F0] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
               >
                 Cancel
               </button>
@@ -1393,7 +1393,7 @@ export const OwnerUpdatesPanel: React.FC<OwnerUpdatesPanelProps> = ({
       {previewTarget && (
         <div className="fixed inset-0 z-[200] bg-white">
           {previewLoading ? (
-            <div className="h-full w-full bg-[#F6F5FA]" aria-hidden="true" />
+            <div className="h-full w-full bg-[#F8FAFC]" aria-hidden="true" />
           ) : (
             <iframe
               title={previewTarget.displayName || previewTarget.fileName}

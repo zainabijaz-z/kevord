@@ -151,12 +151,12 @@ export const PassportCard: React.FC<PassportCardProps> = ({
   return (
     <section
       aria-label="Kevord E-Passport"
-      className={`relative flex min-h-0 flex-col overflow-hidden rounded-[18px] border border-[#DDD6FE] bg-[#F8F7FC] text-[#1F2937] select-none ${className}`}
+      className={`relative flex min-h-0 flex-col overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-[#F8FAFC] text-[#1F2937] select-none ${className}`}
       style={{boxShadow: 'var(--shadow-card)'}}
     >
       {/* Muted Lavender Passport Header Banner with Custom Image or Guilloché Security Waves */}
       <div
-        className={`relative w-full shrink-0 overflow-hidden border-b border-[#DDD6FE] bg-[#EDE9FE] ${
+        className={`relative w-full shrink-0 overflow-hidden border-b border-[#E2E8F0] bg-[#F1F5F9] ${
           compact
             ? 'h-[82px] px-3.5'
             : 'h-[116px] px-4 [@media(min-height:800px)]:h-[126px] [@media(min-height:900px)]:h-[136px] [@media(max-height:720px)]:h-[80px]'
@@ -178,24 +178,24 @@ export const PassportCard: React.FC<PassportCardProps> = ({
           >
             <path
               d="M0 34 Q75 12 150 34 T300 34"
-              stroke="#C4B5FD"
+              stroke="#CBD5E1"
               strokeWidth="1.2"
             />
             <path
               d="M0 54 Q75 32 150 54 T300 54"
-              stroke="#C4B5FD"
+              stroke="#CBD5E1"
               strokeWidth="1.1"
             />
             <path
               d="M0 74 Q75 52 150 74 T300 74"
-              stroke="#DDD6FE"
+              stroke="#E2E8F0"
               strokeWidth="1"
             />
             <circle
               cx="248"
               cy="48"
               r="34"
-              stroke="#C4B5FD"
+              stroke="#CBD5E1"
               strokeWidth="1"
               strokeDasharray="3 3"
             />
@@ -203,7 +203,7 @@ export const PassportCard: React.FC<PassportCardProps> = ({
               cx="248"
               cy="48"
               r="22"
-              stroke="#C4B5FD"
+              stroke="#CBD5E1"
               strokeWidth="1"
             />
           </svg>
@@ -220,7 +220,7 @@ export const PassportCard: React.FC<PassportCardProps> = ({
       >
         <div className="relative inline-flex shrink-0">
           <div
-            className={`flex items-center justify-center overflow-hidden rounded-full border-[3px] border-[#F8F7FC] bg-[#C4B5FD] font-display font-semibold text-[#4C1D95] ${
+            className={`flex items-center justify-center overflow-hidden rounded-full border-[3px] border-[#F8FAFC] bg-[#CBD5E1] font-display font-semibold text-[#0F172A] ${
               compact
                 ? 'h-[58px] w-[58px] text-[18px]'
                 : 'h-[76px] w-[76px] text-[23px] [@media(min-height:820px)]:h-[84px] [@media(min-height:820px)]:w-[84px] [@media(min-height:820px)]:text-[25px] [@media(max-height:720px)]:h-[56px] [@media(max-height:720px)]:w-[56px] [@media(max-height:720px)]:text-[18px]'
@@ -239,7 +239,7 @@ export const PassportCard: React.FC<PassportCardProps> = ({
           <span
             title={badgeMeta.meaning}
             aria-label={badgeMeta.meaning}
-            className={`absolute -right-0.5 -bottom-0.5 rounded-full border-[#F8F7FC] ${
+            className={`absolute -right-0.5 -bottom-0.5 rounded-full border-[#F8FAFC] ${
               compact
                 ? 'h-[18px] w-[18px] border-[3.5px]'
                 : 'h-[23px] w-[23px] border-[4px] [@media(max-height:720px)]:h-[18px] [@media(max-height:720px)]:w-[18px] [@media(max-height:720px)]:border-[3.5px]'
@@ -278,9 +278,9 @@ export const PassportCard: React.FC<PassportCardProps> = ({
           }`}
         >
           {/* 1. PASSPORT HOLDER */}
-          <div className="shrink-0 rounded-[12px] border border-[#E7E6EB] bg-white px-3.5 py-3 [@media(min-height:800px)]:py-3.5 [@media(max-height:720px)]:py-2">
+          <div className="shrink-0 rounded-[12px] border border-[#E2E8F0] bg-white px-3.5 py-3 [@media(min-height:800px)]:py-3.5 [@media(max-height:720px)]:py-2">
             <div className="flex items-center gap-1.5 text-[9.5px] font-semibold tracking-[0.08em] text-[#6B7280] uppercase">
-              <User size={11} className="text-[#6D28D9]" />
+              <User size={11} className="text-[#0F172A]" />
               <span>PASSPORT HOLDER</span>
             </div>
             <p
@@ -293,9 +293,9 @@ export const PassportCard: React.FC<PassportCardProps> = ({
           </div>
 
           {/* 2. PASSPORT NO. */}
-          <div className="shrink-0 rounded-[12px] border border-[#E7E6EB] bg-white px-3.5 py-3 [@media(min-height:800px)]:py-3.5 [@media(max-height:720px)]:py-2">
+          <div className="shrink-0 rounded-[12px] border border-[#E2E8F0] bg-white px-3.5 py-3 [@media(min-height:800px)]:py-3.5 [@media(max-height:720px)]:py-2">
             <div className="flex items-center gap-1.5 text-[9.5px] font-semibold tracking-[0.08em] text-[#6B7280] uppercase">
-              <IdCard size={11} className="text-[#6D28D9]" />
+              <IdCard size={11} className="text-[#0F172A]" />
               <span>PASSPORT NO.</span>
             </div>
             <p
@@ -310,9 +310,9 @@ export const PassportCard: React.FC<PassportCardProps> = ({
           </div>
 
           {/* 3. ISSUED IN */}
-          <div className="shrink-0 rounded-[12px] border border-[#E7E6EB] bg-white px-3.5 py-3 [@media(min-height:800px)]:py-3.5 [@media(max-height:720px)]:py-2">
+          <div className="shrink-0 rounded-[12px] border border-[#E2E8F0] bg-white px-3.5 py-3 [@media(min-height:800px)]:py-3.5 [@media(max-height:720px)]:py-2">
             <div className="flex items-center gap-1.5 text-[9.5px] font-semibold tracking-[0.08em] text-[#6B7280] uppercase">
-              <MapPin size={11} className="text-[#6D28D9]" />
+              <MapPin size={11} className="text-[#0F172A]" />
               <span>ISSUED IN</span>
             </div>
             <p
@@ -326,14 +326,14 @@ export const PassportCard: React.FC<PassportCardProps> = ({
 
           {/* 4. INTRODUCTION: expands cleanly to fit bio and shrinks + truncates with "..." when height is tight */}
           <div
-            className={`flex min-h-[54px] flex-1 flex-col overflow-hidden rounded-[12px] border border-[#E7E6EB] bg-white px-3.5 ${
+            className={`flex min-h-[54px] flex-1 flex-col overflow-hidden rounded-[12px] border border-[#E2E8F0] bg-white px-3.5 ${
               compact
                 ? 'py-2.5'
                 : 'py-3 [@media(min-height:800px)]:py-3.5 [@media(max-height:720px)]:py-2'
             }`}
           >
             <div className="flex shrink-0 items-center gap-1.5 text-[9.5px] font-semibold tracking-[0.08em] text-[#6B7280] uppercase">
-              <FileText size={11} className="text-[#6D28D9]" />
+              <FileText size={11} className="text-[#0F172A]" />
               <span>INTRODUCTION</span>
             </div>
             <div
@@ -356,7 +356,7 @@ export const PassportCard: React.FC<PassportCardProps> = ({
         <button
           type="button"
           onClick={onVerifyClick}
-          className={`flex w-full shrink-0 items-center justify-center rounded-[10px] bg-[#6D28D9] px-4 font-semibold text-white transition-colors duration-150 hover:bg-[#5B21B6] cursor-pointer whitespace-nowrap ${
+          className={`flex w-full shrink-0 items-center justify-center rounded-[10px] bg-[#0F172A] px-4 font-semibold text-white transition-colors duration-150 hover:bg-[#1E293B] cursor-pointer whitespace-nowrap ${
             compact
               ? 'h-[38px] text-[12px]'
               : 'h-[46px] text-[13px] [@media(min-height:820px)]:h-[48px] [@media(max-height:720px)]:h-[38px]'

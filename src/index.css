@@ -1,44 +1,54 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", "Fluent Emoji Color", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Poppins", "Fluent Emoji Color", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", "Fluent Emoji Color", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Fluent Emoji Color", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", ui-sans-serif, system-ui, sans-serif;
 
-  --color-violet-primary: #6D28D9;
-  --color-violet-deep: #4C1D95;
-  --color-violet-accent: #5B21B6;
-  --color-lavender: #C4B5FD;
-  --color-lavender-light: #DDD6FE;
-  --color-lavender-soft: #EDE9FE;
+  /* Navy + White Primary Brand Tokens */
+  --color-navy-950: #0A1628;
+  --color-navy-900: #0F172A;
+  --color-navy-800: #1E293B;
+  --color-navy-700: #1E3A8A;
+  --color-navy-600: #1D4ED8;
+  --color-navy-100: #E2E8F0;
+  --color-navy-50: #F1F5F9;
 
-  --color-page-bg: #F6F5FA;
+  /* Legacy alias tokens updated to Navy so existing class refs stay cohesive */
+  --color-violet-primary: #0F172A;
+  --color-violet-deep: #0F172A;
+  --color-violet-accent: #1E3A8A;
+  --color-lavender: #CBD5E1;
+  --color-lavender-light: #E2E8F0;
+  --color-lavender-soft: #F1F5F9;
+
+  --color-page-bg: #F8FAFC;
   --color-surface: #FFFFFF;
-  --color-border-hairline: #E7E6EB;
+  --color-border-hairline: #E2E8F0;
 
-  --color-ink-body: #1F2937;
-  --color-ink-menu: #4B5563;
-  --color-ink-muted: #6B7280;
-  --color-ink-placeholder: #757575;
+  --color-ink-body: #0F172A;
+  --color-ink-menu: #334155;
+  --color-ink-muted: #64748B;
+  --color-ink-placeholder: #94A3B8;
 
   --color-success-bg: #DCFCE7;
   --color-success-text: #166534;
 
-  --shadow-card: 0 2px 6px rgba(30, 20, 70, 0.05);
-  --shadow-passport: 0 12px 28px rgba(76, 29, 149, 0.22);
-  --shadow-fab: 0 8px 20px rgba(109, 40, 217, 0.28);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+  --shadow-passport: 0 12px 28px rgba(15, 23, 42, 0.22);
+  --shadow-fab: 0 8px 20px rgba(15, 23, 42, 0.26);
 }
 
 @layer base {
   html {
-    background-color: #F6F5FA;
-    color: #1F2937;
+    background-color: #FFFFFF;
+    color: #0F172A;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scrollbar-gutter: stable;
   }
 
-  /* Unified narrow violet scrollbar across page and comment drawers */
+  /* Unified narrow slate scrollbar */
   *::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -51,25 +61,25 @@
   }
 
   *::-webkit-scrollbar-track {
-    background: #EDE9FE;
+    background: #F1F5F9;
     border-radius: 9999px;
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: #C4B5FD;
+    background-color: #CBD5E1;
     border-radius: 9999px;
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background-color: #6D28D9;
+    background-color: #64748B;
   }
 
   body {
     margin: 0;
-    background-color: #F6F5FA;
-    color: #1F2937;
+    background-color: #FFFFFF;
+    color: #0F172A;
     font-size: 14px;
-    line-height: 1.45;
+    line-height: 1.5;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -77,7 +87,7 @@
   }
 
   button, a, input, textarea, select {
-    outline-color: #6D28D9;
+    outline-color: #1E3A8A;
   }
 
   button:focus-visible,
@@ -85,7 +95,7 @@
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: 2px solid #6D28D9;
+    outline: 2px solid #1E3A8A;
     outline-offset: 2px;
   }
 

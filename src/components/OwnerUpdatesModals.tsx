@@ -160,10 +160,10 @@ const ModalFrame: React.FC<{
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`flex max-h-[90vh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-[16px] border border-[#E7E6EB] bg-white`}
+        className={`flex max-h-[90vh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-[16px] border border-[#E2E8F0] bg-white`}
         style={{boxShadow: 'var(--shadow-passport)'}}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#E7E6EB] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4">
           <div className="min-w-0">
             <h3 className="font-display truncate text-[16px] font-semibold text-[#1F2937]">
               {title}
@@ -176,7 +176,7 @@ const ModalFrame: React.FC<{
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -197,8 +197,8 @@ export const ScheduleFields: React.FC<{
   const daysInMonth = new Date(value.year, value.month, 0).getDate();
 
   return (
-    <div className="space-y-3 rounded-[12px] border border-[#DDD6FE] bg-[#F8F7FC] p-3.5">
-      <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#4C1D95]">
+    <div className="space-y-3 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+      <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#0F172A]">
         <CalendarClock size={14} />
         <span>Schedule Date, Time &amp; Timezone</span>
       </div>
@@ -211,7 +211,7 @@ export const ScheduleFields: React.FC<{
           <select
             value={value.year}
             onChange={(e) => onChange({...value, year: Number(e.target.value)})}
-            className="h-[36px] w-full rounded-[8px] border border-[#E7E6EB] bg-white px-2 text-[12.5px] text-[#1F2937]"
+            className="h-[36px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-2 text-[12.5px] text-[#1F2937]"
           >
             {years.map((y) => (
               <option key={y} value={y}>
@@ -232,7 +232,7 @@ export const ScheduleFields: React.FC<{
               const maxDay = new Date(value.year, nextMonth, 0).getDate();
               onChange({...value, month: nextMonth, day: Math.min(value.day, maxDay)});
             }}
-            className="h-[36px] w-full rounded-[8px] border border-[#E7E6EB] bg-white px-2 text-[12.5px] text-[#1F2937]"
+            className="h-[36px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-2 text-[12.5px] text-[#1F2937]"
           >
             {MONTH_NAMES.map((m, idx) => (
               <option key={m} value={idx + 1}>
@@ -249,7 +249,7 @@ export const ScheduleFields: React.FC<{
           <select
             value={Math.min(value.day, daysInMonth)}
             onChange={(e) => onChange({...value, day: Number(e.target.value)})}
-            className="h-[36px] w-full rounded-[8px] border border-[#E7E6EB] bg-white px-2 text-[12.5px] text-[#1F2937]"
+            className="h-[36px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-2 text-[12.5px] text-[#1F2937]"
           >
             {Array.from({length: daysInMonth}, (_, i) => i + 1).map((d) => (
               <option key={d} value={d}>
@@ -266,7 +266,7 @@ export const ScheduleFields: React.FC<{
           <select
             value={value.hour}
             onChange={(e) => onChange({...value, hour: Number(e.target.value)})}
-            className="h-[36px] w-full rounded-[8px] border border-[#E7E6EB] bg-white px-2 text-[12.5px] text-[#1F2937]"
+            className="h-[36px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-2 text-[12.5px] text-[#1F2937]"
           >
             {Array.from({length: 24}, (_, h) => (
               <option key={h} value={h}>
@@ -283,7 +283,7 @@ export const ScheduleFields: React.FC<{
           <select
             value={value.minute}
             onChange={(e) => onChange({...value, minute: Number(e.target.value)})}
-            className="h-[36px] w-full rounded-[8px] border border-[#E7E6EB] bg-white px-2 text-[12.5px] text-[#1F2937]"
+            className="h-[36px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-2 text-[12.5px] text-[#1F2937]"
           >
             {Array.from({length: 60}, (_, m) => (
               <option key={m} value={m}>
@@ -302,7 +302,7 @@ export const ScheduleFields: React.FC<{
         <select
           value={value.timezone}
           onChange={(e) => onChange({...value, timezone: e.target.value})}
-          className="h-[36px] w-full rounded-[8px] border border-[#E7E6EB] bg-white px-2.5 text-[12.5px] text-[#1F2937]"
+          className="h-[36px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-2.5 text-[12.5px] text-[#1F2937]"
         >
           {timezones.map((tz) => (
             <option key={tz} value={tz}>
@@ -312,8 +312,8 @@ export const ScheduleFields: React.FC<{
         </select>
       </label>
 
-      <div className="rounded-[8px] border border-[#E7E6EB] bg-white px-3 py-2 text-[11.5px] text-[#4B5563]">
-        <span className="font-semibold text-[#4C1D95]">Target execution:</span>{' '}
+      <div className="rounded-[8px] border border-[#E2E8F0] bg-white px-3 py-2 text-[11.5px] text-[#4B5563]">
+        <span className="font-semibold text-[#0F172A]">Target execution:</span>{' '}
         {previewZonedLabel(value)}
       </div>
     </div>
@@ -372,7 +372,7 @@ export const GoLiveModal: React.FC<{
                 className={`flex items-center justify-between rounded-[8px] border px-2.5 py-1.5 ${
                   on
                     ? 'border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]'
-                    : 'border-[#E7E6EB] bg-[#F8F7FC] text-[#6B7280]'
+                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#6B7280]'
                 }`}
               >
                 <span className="truncate font-medium">{feat.label}</span>
@@ -394,7 +394,7 @@ export const GoLiveModal: React.FC<{
             onChange={(e) => setVersionLabel(e.target.value)}
             maxLength={40}
             placeholder="e.g., v2.0.0 (leave blank to auto-number)"
-            className="h-[36px] w-full rounded-[10px] border border-[#E7E6EB] px-3 font-mono text-[12.5px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+            className="h-[36px] w-full rounded-[10px] border border-[#E2E8F0] px-3 font-mono text-[12.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
           />
         </label>
 
@@ -407,7 +407,7 @@ export const GoLiveModal: React.FC<{
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Why are you switching live to this version?"
-            className="w-full rounded-[10px] border border-[#E7E6EB] px-3 py-2 text-[12.5px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+            className="w-full rounded-[10px] border border-[#E2E8F0] px-3 py-2 text-[12.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
           />
         </label>
 
@@ -421,7 +421,7 @@ export const GoLiveModal: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="h-[36px] rounded-[9px] border border-[#E7E6EB] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="h-[36px] rounded-[9px] border border-[#E2E8F0] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             Cancel
           </button>
@@ -429,7 +429,7 @@ export const GoLiveModal: React.FC<{
             type="button"
             disabled={busy}
             onClick={() => void handleSubmit()}
-            className="inline-flex h-[36px] items-center gap-1.5 rounded-[9px] bg-[#6D28D9] px-4 text-[12.5px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+            className="inline-flex h-[36px] items-center gap-1.5 rounded-[9px] bg-[#0F172A] px-4 text-[12.5px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
           >
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Rocket size={14} />}
             <span>{busy ? 'Going Live...' : 'Confirm Go Live'}</span>
@@ -511,7 +511,7 @@ export const CreateSnapshotModal: React.FC<{
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Holiday Banner & Courses Release"
-              className="h-[38px] w-full rounded-[10px] border border-[#E7E6EB] px-3 text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+              className="h-[38px] w-full rounded-[10px] border border-[#E2E8F0] px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
             />
           </label>
           <label className="space-y-1">
@@ -524,7 +524,7 @@ export const CreateSnapshotModal: React.FC<{
               onChange={(e) => setVersionLabel(e.target.value)}
               maxLength={40}
               placeholder="e.g., v2.0.0"
-              className="h-[38px] w-full rounded-[10px] border border-[#E7E6EB] px-3 font-mono text-[13px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+              className="h-[38px] w-full rounded-[10px] border border-[#E2E8F0] px-3 font-mono text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
             />
           </label>
           <label className="space-y-1 sm:col-span-3">
@@ -534,7 +534,7 @@ export const CreateSnapshotModal: React.FC<{
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Describe what changed in this version..."
-              className="w-full rounded-[10px] border border-[#E7E6EB] px-3 py-2 text-[12.5px] text-[#1F2937] focus:border-[#6D28D9] focus:outline-none"
+              className="w-full rounded-[10px] border border-[#E2E8F0] px-3 py-2 text-[12.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
             />
           </label>
         </div>
@@ -555,8 +555,8 @@ export const CreateSnapshotModal: React.FC<{
                   }
                   className={`flex items-center justify-between rounded-[10px] border px-3 py-2 text-left transition-colors cursor-pointer ${
                     checked
-                      ? 'border-[#C4B5FD] bg-[#EDE9FE]/55 text-[#4C1D95]'
-                      : 'border-[#E7E6EB] bg-white text-[#6B7280]'
+                      ? 'border-[#CBD5E1] bg-[#F1F5F9]/55 text-[#0F172A]'
+                      : 'border-[#E2E8F0] bg-white text-[#6B7280]'
                   }`}
                 >
                   <div className="min-w-0 pr-2">
@@ -566,7 +566,7 @@ export const CreateSnapshotModal: React.FC<{
                   <span
                     className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                       checked
-                        ? 'bg-[#6D28D9] text-white'
+                        ? 'bg-[#0F172A] text-white'
                         : 'bg-[#E5E7EB] text-[#4B5563]'
                     }`}
                   >
@@ -578,14 +578,14 @@ export const CreateSnapshotModal: React.FC<{
           </div>
         </div>
 
-        <div className="space-y-2.5 rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-3">
+        <div className="space-y-2.5 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
           <label className="flex items-center justify-between gap-2 text-[12px] font-semibold text-[#374151] cursor-pointer">
             <span>Show Live Announcement Banner</span>
             <input
               type="checkbox"
               checked={bannerEnabled}
               onChange={(e) => setBannerEnabled(e.target.checked)}
-              className="h-4 w-4 accent-[#6D28D9]"
+              className="h-4 w-4 accent-[#0F172A]"
             />
           </label>
           {bannerEnabled && (
@@ -595,14 +595,14 @@ export const CreateSnapshotModal: React.FC<{
                 value={bannerText}
                 onChange={(e) => setBannerText(e.target.value)}
                 placeholder="Live announcement text..."
-                className="h-[34px] rounded-[8px] border border-[#E7E6EB] bg-white px-2.5 text-[12px] sm:col-span-3"
+                className="h-[34px] rounded-[8px] border border-[#E2E8F0] bg-white px-2.5 text-[12px] sm:col-span-3"
               />
               <select
                 value={bannerTone}
                 onChange={(e) =>
                   setBannerTone(e.target.value as SiteLiveConfig['liveBannerTone'])
                 }
-                className="h-[34px] rounded-[8px] border border-[#E7E6EB] bg-white px-2 text-[12px]"
+                className="h-[34px] rounded-[8px] border border-[#E2E8F0] bg-white px-2 text-[12px]"
               >
                 <option value="violet">Violet</option>
                 <option value="info">Blue</option>
@@ -612,14 +612,14 @@ export const CreateSnapshotModal: React.FC<{
             </div>
           )}
 
-          <div className="border-t border-[#E7E6EB] pt-2.5">
+          <div className="border-t border-[#E2E8F0] pt-2.5">
             <label className="flex items-center justify-between gap-2 text-[12px] font-semibold text-[#374151] cursor-pointer">
               <span>Read-Only Maintenance Notice</span>
               <input
                 type="checkbox"
                 checked={readOnlyMode}
                 onChange={(e) => setReadOnlyMode(e.target.checked)}
-                className="h-4 w-4 accent-[#6D28D9]"
+                className="h-4 w-4 accent-[#0F172A]"
               />
             </label>
             {readOnlyMode && (
@@ -628,7 +628,7 @@ export const CreateSnapshotModal: React.FC<{
                 value={maintenanceNote}
                 onChange={(e) => setMaintenanceNote(e.target.value)}
                 placeholder="Optional note shown to users during maintenance..."
-                className="mt-2 h-[34px] w-full rounded-[8px] border border-[#E7E6EB] bg-white px-2.5 text-[12px]"
+                className="mt-2 h-[34px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-2.5 text-[12px]"
               />
             )}
           </div>
@@ -639,7 +639,7 @@ export const CreateSnapshotModal: React.FC<{
             type="checkbox"
             checked={goLiveNow}
             onChange={(e) => setGoLiveNow(e.target.checked)}
-            className="h-4 w-4 accent-[#6D28D9]"
+            className="h-4 w-4 accent-[#0F172A]"
           />
           <span>Make this snapshot Go Live immediately (keeps all user data)</span>
         </label>
@@ -654,7 +654,7 @@ export const CreateSnapshotModal: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="h-[36px] rounded-[9px] border border-[#E7E6EB] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="h-[36px] rounded-[9px] border border-[#E2E8F0] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             Cancel
           </button>
@@ -662,7 +662,7 @@ export const CreateSnapshotModal: React.FC<{
             type="button"
             disabled={busy}
             onClick={() => void handleSave()}
-            className="inline-flex h-[36px] items-center gap-1.5 rounded-[9px] bg-[#6D28D9] px-4 text-[12.5px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+            className="inline-flex h-[36px] items-center gap-1.5 rounded-[9px] bg-[#0F172A] px-4 text-[12.5px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
           >
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
             <span>{goLiveNow ? 'Save & Go Live' : 'Save Snapshot'}</span>
@@ -724,7 +724,7 @@ export const ScheduleLiveModal: React.FC<{
               onChange={(e) => setVersionLabel(e.target.value)}
               maxLength={40}
               placeholder="e.g., v2.1.0"
-              className="h-[36px] w-full rounded-[9px] border border-[#E7E6EB] px-3 font-mono text-[12.5px]"
+              className="h-[36px] w-full rounded-[9px] border border-[#E2E8F0] px-3 font-mono text-[12.5px]"
             />
           </label>
           <label className="block space-y-1">
@@ -736,13 +736,13 @@ export const ScheduleLiveModal: React.FC<{
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="e.g., Switch live during low-traffic window"
-              className="h-[36px] w-full rounded-[9px] border border-[#E7E6EB] px-3 text-[12.5px]"
+              className="h-[36px] w-full rounded-[9px] border border-[#E2E8F0] px-3 text-[12.5px]"
             />
           </label>
         </div>
 
-        <div className="flex items-start gap-2 rounded-[10px] border border-[#E7E6EB] bg-[#F8F7FC] px-3 py-2 text-[11.5px] text-[#4B5563]">
-          <Clock size={14} className="mt-0.5 shrink-0 text-[#6D28D9]" />
+        <div className="flex items-start gap-2 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[11.5px] text-[#4B5563]">
+          <Clock size={14} className="mt-0.5 shrink-0 text-[#0F172A]" />
           <span>
             You can cancel this pending live anytime before it runs. Cancelling keeps the
             history entry permanently recorded.
@@ -759,7 +759,7 @@ export const ScheduleLiveModal: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="h-[36px] rounded-[9px] border border-[#E7E6EB] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="h-[36px] rounded-[9px] border border-[#E2E8F0] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             Cancel
           </button>
@@ -767,7 +767,7 @@ export const ScheduleLiveModal: React.FC<{
             type="button"
             disabled={busy}
             onClick={() => void handleSubmit()}
-            className="inline-flex h-[36px] items-center gap-1.5 rounded-[9px] bg-[#6D28D9] px-4 text-[12.5px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+            className="inline-flex h-[36px] items-center gap-1.5 rounded-[9px] bg-[#0F172A] px-4 text-[12.5px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
           >
             {busy ? (
               <Loader2 size={14} className="animate-spin" />
@@ -824,7 +824,7 @@ export const CancelScheduleModal: React.FC<{
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Why are you cancelling this scheduled live?"
-            className="w-full rounded-[9px] border border-[#E7E6EB] px-3 py-2 text-[12.5px]"
+            className="w-full rounded-[9px] border border-[#E2E8F0] px-3 py-2 text-[12.5px]"
           />
         </label>
 
@@ -838,7 +838,7 @@ export const CancelScheduleModal: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="h-[36px] rounded-[9px] border border-[#E7E6EB] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] cursor-pointer"
+            className="h-[36px] rounded-[9px] border border-[#E2E8F0] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] cursor-pointer"
           >
             Keep Scheduled
           </button>
@@ -967,7 +967,7 @@ export const MergeHistoriesModal: React.FC<{
             <select
               value={baseId}
               onChange={(e) => setBaseId(e.target.value)}
-              className="h-[38px] w-full rounded-[9px] border border-[#E7E6EB] bg-white px-2.5 text-[12.5px]"
+              className="h-[38px] w-full rounded-[9px] border border-[#E2E8F0] bg-white px-2.5 text-[12.5px]"
             >
               {histories.map((h) => (
                 <option key={h.id} value={h.id}>
@@ -976,7 +976,7 @@ export const MergeHistoriesModal: React.FC<{
               ))}
             </select>
           </label>
-          <div className="hidden pb-2 text-[#6D28D9] sm:block">
+          <div className="hidden pb-2 text-[#0F172A] sm:block">
             <GitMerge size={18} />
           </div>
           <label className="space-y-1">
@@ -986,7 +986,7 @@ export const MergeHistoriesModal: React.FC<{
             <select
               value={incomingId}
               onChange={(e) => setIncomingId(e.target.value)}
-              className="h-[38px] w-full rounded-[9px] border border-[#E7E6EB] bg-white px-2.5 text-[12.5px]"
+              className="h-[38px] w-full rounded-[9px] border border-[#E2E8F0] bg-white px-2.5 text-[12.5px]"
             >
               {histories.map((h) => (
                 <option key={h.id} value={h.id}>
@@ -1011,7 +1011,7 @@ export const MergeHistoriesModal: React.FC<{
                   ? `Merged ${base.versionLabel} + ${incoming.versionLabel}`
                   : 'Merged Release'
               }
-              className="h-[36px] w-full rounded-[9px] border border-[#E7E6EB] px-3 text-[12.5px]"
+              className="h-[36px] w-full rounded-[9px] border border-[#E2E8F0] px-3 text-[12.5px]"
             />
           </label>
           <label className="space-y-1">
@@ -1024,7 +1024,7 @@ export const MergeHistoriesModal: React.FC<{
               onChange={(e) => setVersionLabel(e.target.value)}
               maxLength={40}
               placeholder="e.g., v2.0.0"
-              className="h-[36px] w-full rounded-[9px] border border-[#E7E6EB] px-3 font-mono text-[12.5px]"
+              className="h-[36px] w-full rounded-[9px] border border-[#E2E8F0] px-3 font-mono text-[12.5px]"
             />
           </label>
           <label className="space-y-1">
@@ -1034,7 +1034,7 @@ export const MergeHistoriesModal: React.FC<{
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Optional description of combined release"
-              className="h-[36px] w-full rounded-[9px] border border-[#E7E6EB] px-3 text-[12.5px]"
+              className="h-[36px] w-full rounded-[9px] border border-[#E2E8F0] px-3 text-[12.5px]"
             />
           </label>
         </div>
@@ -1056,14 +1056,14 @@ export const MergeHistoriesModal: React.FC<{
                     key={feat.key}
                     className={`rounded-[10px] border p-2.5 text-[11.5px] ${
                       differs
-                        ? 'border-[#C4B5FD] bg-[#F8F7FC]'
-                        : 'border-[#E7E6EB] bg-white'
+                        ? 'border-[#CBD5E1] bg-[#F8FAFC]'
+                        : 'border-[#E2E8F0] bg-white'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-[#1F2937]">{feat.label}</span>
                       {differs && (
-                        <span className="rounded bg-[#EDE9FE] px-1.5 py-0.5 text-[10px] font-semibold text-[#4C1D95]">
+                        <span className="rounded bg-[#F1F5F9] px-1.5 py-0.5 text-[10px] font-semibold text-[#0F172A]">
                           Changed
                         </span>
                       )}
@@ -1076,8 +1076,8 @@ export const MergeHistoriesModal: React.FC<{
                         }
                         className={`rounded-[7px] border px-2 py-1 text-[10.5px] font-semibold cursor-pointer ${
                           choice === 'base'
-                            ? 'border-[#6D28D9] bg-[#6D28D9] text-white'
-                            : 'border-[#E7E6EB] bg-white text-[#4B5563]'
+                            ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                            : 'border-[#E2E8F0] bg-white text-[#4B5563]'
                         }`}
                       >
                         A ({aVal ? 'ON' : 'OFF'})
@@ -1089,8 +1089,8 @@ export const MergeHistoriesModal: React.FC<{
                         }
                         className={`rounded-[7px] border px-2 py-1 text-[10.5px] font-semibold cursor-pointer ${
                           choice === 'incoming'
-                            ? 'border-[#6D28D9] bg-[#6D28D9] text-white'
-                            : 'border-[#E7E6EB] bg-white text-[#4B5563]'
+                            ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                            : 'border-[#E2E8F0] bg-white text-[#4B5563]'
                         }`}
                       >
                         B ({bVal ? 'ON' : 'OFF'})
@@ -1119,7 +1119,7 @@ export const MergeHistoriesModal: React.FC<{
                       for (const d of fileDiffs) next[d.path] = 'base';
                       setFileChoices(next);
                     }}
-                    className="rounded border border-[#E7E6EB] bg-white px-2 py-0.5 font-semibold text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+                    className="rounded border border-[#E2E8F0] bg-white px-2 py-0.5 font-semibold text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
                   >
                     All from A
                   </button>
@@ -1130,7 +1130,7 @@ export const MergeHistoriesModal: React.FC<{
                       for (const d of fileDiffs) next[d.path] = 'incoming';
                       setFileChoices(next);
                     }}
-                    className="rounded border border-[#DDD6FE] bg-[#EDE9FE] px-2 py-0.5 font-semibold text-[#4C1D95] hover:bg-[#DDD6FE] cursor-pointer"
+                    className="rounded border border-[#E2E8F0] bg-[#F1F5F9] px-2 py-0.5 font-semibold text-[#0F172A] hover:bg-[#E2E8F0] cursor-pointer"
                   >
                     All from B
                   </button>
@@ -1139,12 +1139,12 @@ export const MergeHistoriesModal: React.FC<{
             </div>
 
             {fileDiffs.length === 0 ? (
-              <div className="rounded-[10px] border border-[#E7E6EB] bg-[#F8F7FC] px-3 py-3 text-center text-[12px] text-[#6B7280]">
+              <div className="rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-3 text-center text-[12px] text-[#6B7280]">
                 Both histories share identical tracked file manifests. Feature toggles above
                 will still be merged.
               </div>
             ) : (
-              <div className="max-h-[200px] divide-y divide-[#E7E6EB] overflow-y-auto rounded-[10px] border border-[#E7E6EB]">
+              <div className="max-h-[200px] divide-y divide-[#E2E8F0] overflow-y-auto rounded-[10px] border border-[#E2E8F0]">
                 {fileDiffs.map((d) => {
                   const pick = fileChoices[d.path] ?? 'incoming';
                   return (
@@ -1153,7 +1153,7 @@ export const MergeHistoriesModal: React.FC<{
                       className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-[11.5px]"
                     >
                       <div className="flex min-w-0 items-center gap-2">
-                        <FileCode2 size={12} className="shrink-0 text-[#6D28D9]" />
+                        <FileCode2 size={12} className="shrink-0 text-[#0F172A]" />
                         <span className="truncate font-mono text-[#1F2937]">{d.path}</span>
                         <span
                           className={`rounded px-1.5 py-0.5 text-[9.5px] font-semibold uppercase ${
@@ -1175,7 +1175,7 @@ export const MergeHistoriesModal: React.FC<{
                             [d.path]: e.target.value as 'base' | 'incoming' | 'skip',
                           }))
                         }
-                        className="h-[26px] rounded-[6px] border border-[#E7E6EB] bg-white px-2 text-[11px] font-medium"
+                        className="h-[26px] rounded-[6px] border border-[#E2E8F0] bg-white px-2 text-[11px] font-medium"
                       >
                         <option value="base">Keep A ({base.versionLabel})</option>
                         <option value="incoming">Take B ({incoming.versionLabel})</option>
@@ -1202,8 +1202,8 @@ export const MergeHistoriesModal: React.FC<{
               onClick={() => setMode(opt.id)}
               className={`rounded-[9px] border px-3 py-1.5 text-[12px] font-semibold cursor-pointer ${
                 mode === opt.id
-                  ? 'border-[#6D28D9] bg-[#6D28D9] text-white'
-                  : 'border-[#E7E6EB] bg-white text-[#4B5563] hover:bg-[#F6F5FA]'
+                  ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                  : 'border-[#E2E8F0] bg-white text-[#4B5563] hover:bg-[#F8FAFC]'
               }`}
             >
               {opt.label}
@@ -1225,7 +1225,7 @@ export const MergeHistoriesModal: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="h-[36px] rounded-[9px] border border-[#E7E6EB] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] cursor-pointer"
+            className="h-[36px] rounded-[9px] border border-[#E2E8F0] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] cursor-pointer"
           >
             Cancel
           </button>
@@ -1233,7 +1233,7 @@ export const MergeHistoriesModal: React.FC<{
             type="button"
             disabled={busy || !base || !incoming || baseId === incomingId}
             onClick={() => void handleSubmit()}
-            className="inline-flex h-[36px] items-center gap-1.5 rounded-[9px] bg-[#6D28D9] px-4 text-[12.5px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+            className="inline-flex h-[36px] items-center gap-1.5 rounded-[9px] bg-[#0F172A] px-4 text-[12.5px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
           >
             {busy ? <Loader2 size={14} className="animate-spin" /> : <GitMerge size={14} />}
             <span>
@@ -1570,7 +1570,7 @@ export const GitHubCombineModal: React.FC<{
     >
       <div className="space-y-4">
         {/* Connected Accounts Section */}
-        <div className="rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] p-3.5">
+        <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Github size={16} className="text-[#1F2937]" />
@@ -1582,7 +1582,7 @@ export const GitHubCombineModal: React.FC<{
               <button
                 type="button"
                 onClick={() => void refreshStatus()}
-                className="inline-flex h-[32px] items-center gap-1 rounded-[8px] border border-[#E7E6EB] bg-white px-2.5 text-[11.5px] font-semibold text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+                className="inline-flex h-[32px] items-center gap-1 rounded-[8px] border border-[#E2E8F0] bg-white px-2.5 text-[11.5px] font-semibold text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
               >
                 <RefreshCw size={12} />
                 <span>Refresh</span>
@@ -1624,7 +1624,7 @@ export const GitHubCombineModal: React.FC<{
                     setCopiedCallback(true);
                     setTimeout(() => setCopiedCallback(false), 1800);
                   }}
-                  className="inline-flex shrink-0 items-center gap-1 rounded bg-[#EDE9FE] px-2 py-0.5 font-sans text-[10.5px] font-semibold text-[#4C1D95] cursor-pointer"
+                  className="inline-flex shrink-0 items-center gap-1 rounded bg-[#F1F5F9] px-2 py-0.5 font-sans text-[10.5px] font-semibold text-[#0F172A] cursor-pointer"
                 >
                   {copiedCallback ? <Check size={10} /> : <Copy size={10} />}
                   <span>{copiedCallback ? 'Copied' : 'Copy'}</span>
@@ -1638,7 +1638,7 @@ export const GitHubCombineModal: React.FC<{
               {accounts.map((acc) => (
                 <div
                   key={acc.id}
-                  className="inline-flex items-center gap-2 rounded-[10px] border border-[#E7E6EB] bg-white px-2.5 py-1.5 text-[12px]"
+                  className="inline-flex items-center gap-2 rounded-[10px] border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-[12px]"
                 >
                   {acc.avatarUrl ? (
                     <img
@@ -1666,8 +1666,8 @@ export const GitHubCombineModal: React.FC<{
 
         {/* Source & Target Account / Repo / Branch Selectors */}
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_auto_1fr] lg:items-center">
-          <div className="space-y-2 rounded-[12px] border border-[#E7E6EB] bg-white p-3">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#6D28D9]">
+          <div className="space-y-2 rounded-[12px] border border-[#E2E8F0] bg-white p-3">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#0F172A]">
               Source (Copy From)
             </div>
             <select
@@ -1677,7 +1677,7 @@ export const GitHubCombineModal: React.FC<{
                 setSourceRepo('');
                 setCompareResult(null);
               }}
-              className="h-[34px] w-full rounded-[8px] border border-[#E7E6EB] px-2 text-[12px]"
+              className="h-[34px] w-full rounded-[8px] border border-[#E2E8F0] px-2 text-[12px]"
             >
               <option value="">Select GitHub account...</option>
               {accounts.map((a) => (
@@ -1696,7 +1696,7 @@ export const GitHubCombineModal: React.FC<{
                 if (found) setSourceBranch(found.defaultBranch);
                 setCompareResult(null);
               }}
-              className="h-[34px] w-full rounded-[8px] border border-[#E7E6EB] px-2 text-[12px]"
+              className="h-[34px] w-full rounded-[8px] border border-[#E2E8F0] px-2 text-[12px]"
             >
               <option value="">
                 {loadingReposFor === sourceAccountId
@@ -1716,7 +1716,7 @@ export const GitHubCombineModal: React.FC<{
                 setSourceBranch(e.target.value);
                 setCompareResult(null);
               }}
-              className="h-[34px] w-full rounded-[8px] border border-[#E7E6EB] px-2 text-[12px]"
+              className="h-[34px] w-full rounded-[8px] border border-[#E2E8F0] px-2 text-[12px]"
             >
               {(sourceBranches.length > 0 ? sourceBranches : [{name: sourceBranch, sha: ''}]).map(
                 (b) => (
@@ -1728,11 +1728,11 @@ export const GitHubCombineModal: React.FC<{
             </select>
           </div>
 
-          <div className="flex justify-center text-[#6D28D9]">
+          <div className="flex justify-center text-[#0F172A]">
             <ArrowRight size={20} className="rotate-90 lg:rotate-0" />
           </div>
 
-          <div className="space-y-2 rounded-[12px] border border-[#E7E6EB] bg-white p-3">
+          <div className="space-y-2 rounded-[12px] border border-[#E2E8F0] bg-white p-3">
             <div className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#0E7490]">
               Target (Combine Into)
             </div>
@@ -1743,7 +1743,7 @@ export const GitHubCombineModal: React.FC<{
                 setTargetRepo('');
                 setCompareResult(null);
               }}
-              className="h-[34px] w-full rounded-[8px] border border-[#E7E6EB] px-2 text-[12px]"
+              className="h-[34px] w-full rounded-[8px] border border-[#E2E8F0] px-2 text-[12px]"
             >
               <option value="">Select GitHub account...</option>
               {accounts.map((a) => (
@@ -1762,7 +1762,7 @@ export const GitHubCombineModal: React.FC<{
                 if (found) setTargetBranch(found.defaultBranch);
                 setCompareResult(null);
               }}
-              className="h-[34px] w-full rounded-[8px] border border-[#E7E6EB] px-2 text-[12px]"
+              className="h-[34px] w-full rounded-[8px] border border-[#E2E8F0] px-2 text-[12px]"
             >
               <option value="">
                 {loadingReposFor === targetAccountId
@@ -1782,7 +1782,7 @@ export const GitHubCombineModal: React.FC<{
                 setTargetBranch(e.target.value);
                 setCompareResult(null);
               }}
-              className="h-[34px] w-full rounded-[8px] border border-[#E7E6EB] px-2 text-[12px]"
+              className="h-[34px] w-full rounded-[8px] border border-[#E2E8F0] px-2 text-[12px]"
             >
               {(targetBranches.length > 0 ? targetBranches : [{name: targetBranch, sha: ''}]).map(
                 (b) => (
@@ -1804,7 +1804,7 @@ export const GitHubCombineModal: React.FC<{
             type="button"
             disabled={comparing || !sourceRepo || !targetRepo}
             onClick={() => void handleCompare()}
-            className="inline-flex h-[36px] items-center gap-1.5 rounded-[9px] bg-[#6D28D9] px-4 text-[12.5px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-50 cursor-pointer"
+            className="inline-flex h-[36px] items-center gap-1.5 rounded-[9px] bg-[#0F172A] px-4 text-[12.5px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-50 cursor-pointer"
           >
             {comparing ? (
               <Loader2 size={14} className="animate-spin" />
@@ -1830,7 +1830,7 @@ export const GitHubCombineModal: React.FC<{
 
         {/* Compare Results & Customizable Per-File Actions */}
         {compareResult && (
-          <div className="space-y-3 rounded-[12px] border border-[#E7E6EB] bg-white p-3.5">
+          <div className="space-y-3 rounded-[12px] border border-[#E2E8F0] bg-white p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
                 <span className="rounded bg-[#FEF3C7] px-2 py-0.5 font-semibold text-[#92400E]">
@@ -1842,7 +1842,7 @@ export const GitHubCombineModal: React.FC<{
                 <span className="rounded bg-[#F3F4F6] px-2 py-0.5 font-semibold text-[#4B5563]">
                   {compareResult.summary.targetOnly} target-only
                 </span>
-                <span className="rounded bg-[#EDE9FE] px-2 py-0.5 font-semibold text-[#4C1D95]">
+                <span className="rounded bg-[#F1F5F9] px-2 py-0.5 font-semibold text-[#0F172A]">
                   {selectedOps.length} selected to apply
                 </span>
               </div>
@@ -1855,7 +1855,7 @@ export const GitHubCombineModal: React.FC<{
                     for (const f of compareResult.files) next[f.path] = f.defaultAction;
                     setFileActions(next);
                   }}
-                  className="rounded-[7px] border border-[#DDD6FE] bg-[#EDE9FE] px-2 py-1 font-semibold text-[#4C1D95] cursor-pointer"
+                  className="rounded-[7px] border border-[#E2E8F0] bg-[#F1F5F9] px-2 py-1 font-semibold text-[#0F172A] cursor-pointer"
                 >
                   Auto-select changed
                 </button>
@@ -1866,7 +1866,7 @@ export const GitHubCombineModal: React.FC<{
                     for (const f of compareResult.files) next[f.path] = 'skip';
                     setFileActions(next);
                   }}
-                  className="rounded-[7px] border border-[#E7E6EB] bg-white px-2 py-1 font-semibold text-[#4B5563] cursor-pointer"
+                  className="rounded-[7px] border border-[#E2E8F0] bg-white px-2 py-1 font-semibold text-[#4B5563] cursor-pointer"
                 >
                   Clear all
                 </button>
@@ -1879,7 +1879,7 @@ export const GitHubCombineModal: React.FC<{
                 value={fileSearch}
                 onChange={(e) => setFileSearch(e.target.value)}
                 placeholder="Filter file path..."
-                className="h-[32px] min-w-[180px] flex-1 rounded-[8px] border border-[#E7E6EB] px-2.5 text-[12px]"
+                className="h-[32px] min-w-[180px] flex-1 rounded-[8px] border border-[#E2E8F0] px-2.5 text-[12px]"
               />
               {(['changed', 'selected', 'modified', 'added', 'deleted', 'all'] as const).map(
                 (tab) => (
@@ -1889,8 +1889,8 @@ export const GitHubCombineModal: React.FC<{
                     onClick={() => setFileFilter(tab)}
                     className={`rounded-[7px] px-2.5 py-1 text-[11px] font-semibold capitalize cursor-pointer ${
                       fileFilter === tab
-                        ? 'bg-[#6D28D9] text-white'
-                        : 'bg-[#F6F5FA] text-[#4B5563] hover:bg-[#EDE9FE]'
+                        ? 'bg-[#0F172A] text-white'
+                        : 'bg-[#F8FAFC] text-[#4B5563] hover:bg-[#F1F5F9]'
                     }`}
                   >
                     {tab}
@@ -1899,7 +1899,7 @@ export const GitHubCombineModal: React.FC<{
               )}
             </div>
 
-            <div className="max-h-[260px] divide-y divide-[#E7E6EB] overflow-y-auto rounded-[10px] border border-[#E7E6EB]">
+            <div className="max-h-[260px] divide-y divide-[#E2E8F0] overflow-y-auto rounded-[10px] border border-[#E2E8F0]">
               {filteredFiles.length === 0 ? (
                 <div className="p-4 text-center text-[12px] text-[#6B7280]">
                   No files match this filter.
@@ -1910,10 +1910,10 @@ export const GitHubCombineModal: React.FC<{
                   return (
                     <div
                       key={file.path}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-[11.5px] hover:bg-[#F8F7FC]"
+                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-[11.5px] hover:bg-[#F8FAFC]"
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-2">
-                        <FileCode2 size={13} className="shrink-0 text-[#6D28D9]" />
+                        <FileCode2 size={13} className="shrink-0 text-[#0F172A]" />
                         <span className="truncate font-mono text-[#1F2937]">{file.path}</span>
                         <span
                           className={`shrink-0 rounded px-1.5 py-0.5 text-[9.5px] font-semibold uppercase ${
@@ -1934,7 +1934,7 @@ export const GitHubCombineModal: React.FC<{
                         <button
                           type="button"
                           onClick={() => void handleViewDiff(file.path)}
-                          className="inline-flex h-[26px] items-center gap-1 rounded-[6px] border border-[#E7E6EB] bg-white px-2 text-[10.5px] font-semibold text-[#4B5563] hover:text-[#4C1D95] cursor-pointer"
+                          className="inline-flex h-[26px] items-center gap-1 rounded-[6px] border border-[#E2E8F0] bg-white px-2 text-[10.5px] font-semibold text-[#4B5563] hover:text-[#0F172A] cursor-pointer"
                         >
                           {loadingDiffPath === file.path ? (
                             <Loader2 size={11} className="animate-spin" />
@@ -1951,7 +1951,7 @@ export const GitHubCombineModal: React.FC<{
                               [file.path]: e.target.value as GitHubFileAction,
                             }))
                           }
-                          className="h-[26px] rounded-[6px] border border-[#E7E6EB] bg-white px-2 text-[11px] font-semibold text-[#1F2937]"
+                          className="h-[26px] rounded-[6px] border border-[#E2E8F0] bg-white px-2 text-[11px] font-semibold text-[#1F2937]"
                         >
                           {file.changeType !== 'deleted' && (
                             <option value="replace">Replace target w/ source</option>
@@ -1974,7 +1974,7 @@ export const GitHubCombineModal: React.FC<{
 
             {/* Inline Line-by-Line Diff Preview */}
             {activeDiff && (
-              <div className="rounded-[10px] border border-[#C4B5FD] bg-[#0F172A] text-[#E2E8F0]">
+              <div className="rounded-[10px] border border-[#CBD5E1] bg-[#0F172A] text-[#E2E8F0]">
                 <div className="flex items-center justify-between border-b border-white/10 px-3 py-2 text-[11.5px]">
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="truncate font-mono font-semibold text-white">
@@ -2019,21 +2019,21 @@ export const GitHubCombineModal: React.FC<{
                 onChange={(e) => setCombineVersion(e.target.value)}
                 maxLength={40}
                 placeholder="Version (e.g. v2.0.0)"
-                className="h-[36px] rounded-[9px] border border-[#E7E6EB] px-3 font-mono text-[12px]"
+                className="h-[36px] rounded-[9px] border border-[#E2E8F0] px-3 font-mono text-[12px]"
               />
               <input
                 type="text"
                 value={combineTitle}
                 onChange={(e) => setCombineTitle(e.target.value)}
                 placeholder="History entry title (optional)"
-                className="h-[36px] rounded-[9px] border border-[#E7E6EB] px-3 text-[12px]"
+                className="h-[36px] rounded-[9px] border border-[#E2E8F0] px-3 text-[12px]"
               />
               <input
                 type="text"
                 value={commitMessage}
                 onChange={(e) => setCommitMessage(e.target.value)}
                 placeholder="GitHub commit message..."
-                className="h-[36px] rounded-[9px] border border-[#E7E6EB] px-3 text-[12px]"
+                className="h-[36px] rounded-[9px] border border-[#E2E8F0] px-3 text-[12px]"
               />
             </div>
 
@@ -2043,7 +2043,7 @@ export const GitHubCombineModal: React.FC<{
                   type="checkbox"
                   checked={goLiveAfter}
                   onChange={(e) => setGoLiveAfter(e.target.checked)}
-                  className="h-4 w-4 accent-[#6D28D9]"
+                  className="h-4 w-4 accent-[#0F172A]"
                 />
                 <span>Mark resulting release as Live after GitHub commit</span>
               </label>
@@ -2197,10 +2197,10 @@ export const UploadCustomHtmlModal: React.FC<{
           }}
           className={`flex flex-col items-center justify-center rounded-[12px] border-2 border-dashed px-4 py-6 text-center transition-colors ${
             dragging
-              ? 'border-[#6D28D9] bg-[#EDE9FE]/50'
+              ? 'border-[#0F172A] bg-[#F1F5F9]/50'
               : fileName
                 ? 'border-[#86EFAC] bg-[#F0FDF4]'
-                : 'border-[#DDD6FE] bg-[#F8F7FC]'
+                : 'border-[#E2E8F0] bg-[#F8FAFC]'
           }`}
         >
           <input
@@ -2216,7 +2216,7 @@ export const UploadCustomHtmlModal: React.FC<{
 
           <Upload
             size={22}
-            className={fileName ? 'text-[#16A34A]' : 'text-[#6D28D9]'}
+            className={fileName ? 'text-[#16A34A]' : 'text-[#0F172A]'}
           />
           {fileName ? (
             <>
@@ -2235,7 +2235,7 @@ export const UploadCustomHtmlModal: React.FC<{
                 <button
                   type="button"
                   onClick={() => setShowPreview((p) => !p)}
-                  className="inline-flex h-[30px] items-center gap-1 rounded-[7px] border border-[#DDD6FE] bg-white px-2.5 text-[11.5px] font-semibold text-[#4C1D95] hover:bg-[#EDE9FE] cursor-pointer"
+                  className="inline-flex h-[30px] items-center gap-1 rounded-[7px] border border-[#E2E8F0] bg-white px-2.5 text-[11.5px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
                 >
                   <Eye size={12} />
                   <span>{showPreview ? 'Hide Preview' : 'Show Preview'}</span>
@@ -2245,7 +2245,7 @@ export const UploadCustomHtmlModal: React.FC<{
           ) : (
             <>
               <p className="mt-2 text-[13px] font-semibold text-[#1F2937]">
-                Drop a local <span className="font-mono text-[#6D28D9]">.html</span> file here
+                Drop a local <span className="font-mono text-[#0F172A]">.html</span> file here
               </p>
               <p className="mt-0.5 text-[11.5px] text-[#6B7280]">
                 Strictly .html only · Max 2 MB
@@ -2253,7 +2253,7 @@ export const UploadCustomHtmlModal: React.FC<{
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="mt-3 inline-flex h-[34px] items-center gap-1.5 rounded-[9px] bg-[#6D28D9] px-3.5 text-[12px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                className="mt-3 inline-flex h-[34px] items-center gap-1.5 rounded-[9px] bg-[#0F172A] px-3.5 text-[12px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
               >
                 <Upload size={13} />
                 <span>Select .html File</span>
@@ -2264,8 +2264,8 @@ export const UploadCustomHtmlModal: React.FC<{
 
         {/* Sandboxed preview of the uploaded file */}
         {showPreview && htmlContent && (
-          <div className="overflow-hidden rounded-[10px] border border-[#E7E6EB] bg-white">
-            <div className="flex items-center justify-between border-b border-[#E7E6EB] bg-[#F8F7FC] px-3 py-1.5 text-[11px] font-semibold text-[#4B5563]">
+          <div className="overflow-hidden rounded-[10px] border border-[#E2E8F0] bg-white">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-[11px] font-semibold text-[#4B5563]">
               <span>Sandboxed Preview (Non-Owner View)</span>
               <span className="font-mono text-[10.5px] text-[#6B7280]">{fileName}</span>
             </div>
@@ -2290,7 +2290,7 @@ export const UploadCustomHtmlModal: React.FC<{
               onChange={(e) => setVersionLabel(e.target.value)}
               maxLength={40}
               placeholder="e.g., v2.0.0"
-              className="h-[36px] w-full rounded-[9px] border border-[#E7E6EB] px-3 font-mono text-[12.5px]"
+              className="h-[36px] w-full rounded-[9px] border border-[#E2E8F0] px-3 font-mono text-[12.5px]"
             />
           </label>
           <label className="space-y-1">
@@ -2302,7 +2302,7 @@ export const UploadCustomHtmlModal: React.FC<{
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Scheduled Maintenance Page"
-              className="h-[36px] w-full rounded-[9px] border border-[#E7E6EB] px-3 text-[12.5px]"
+              className="h-[36px] w-full rounded-[9px] border border-[#E2E8F0] px-3 text-[12.5px]"
             />
           </label>
           <label className="space-y-1">
@@ -2314,7 +2314,7 @@ export const UploadCustomHtmlModal: React.FC<{
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Shown in Updates history"
-              className="h-[36px] w-full rounded-[9px] border border-[#E7E6EB] px-3 text-[12.5px]"
+              className="h-[36px] w-full rounded-[9px] border border-[#E2E8F0] px-3 text-[12.5px]"
             />
           </label>
         </div>
@@ -2333,8 +2333,8 @@ export const UploadCustomHtmlModal: React.FC<{
               onClick={() => setMode(opt.id)}
               className={`rounded-[9px] border px-3 py-1.5 text-[12px] font-semibold cursor-pointer ${
                 mode === opt.id
-                  ? 'border-[#6D28D9] bg-[#6D28D9] text-white'
-                  : 'border-[#E7E6EB] bg-white text-[#4B5563] hover:bg-[#F6F5FA]'
+                  ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                  : 'border-[#E2E8F0] bg-white text-[#4B5563] hover:bg-[#F8FAFC]'
               }`}
             >
               {opt.label}
@@ -2356,7 +2356,7 @@ export const UploadCustomHtmlModal: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="h-[36px] rounded-[9px] border border-[#E7E6EB] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+            className="h-[36px] rounded-[9px] border border-[#E2E8F0] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
           >
             Cancel
           </button>
@@ -2364,7 +2364,7 @@ export const UploadCustomHtmlModal: React.FC<{
             type="button"
             disabled={busy || !htmlContent}
             onClick={() => void handleSubmit()}
-            className="inline-flex h-[36px] items-center gap-1.5 rounded-[9px] bg-[#6D28D9] px-4 text-[12.5px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 cursor-pointer"
+            className="inline-flex h-[36px] items-center gap-1.5 rounded-[9px] bg-[#0F172A] px-4 text-[12.5px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
           >
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
             <span>
@@ -2423,7 +2423,7 @@ export const PreviewCustomHtmlModal: React.FC<{
         </div>
       ) : htmlContent === null ? (
         <div className="flex h-[320px] items-center justify-center text-[13px] text-[#6B7280]">
-          <Loader2 size={18} className="mr-2 animate-spin text-[#6D28D9]" />
+          <Loader2 size={18} className="mr-2 animate-spin text-[#0F172A]" />
           Loading HTML preview...
         </div>
       ) : (
@@ -2432,7 +2432,7 @@ export const PreviewCustomHtmlModal: React.FC<{
           srcDoc={htmlContent}
           sandbox="allow-scripts allow-forms allow-popups"
           referrerPolicy="no-referrer"
-          className="h-[520px] w-full rounded-[10px] border border-[#E7E6EB] bg-white"
+          className="h-[520px] w-full rounded-[10px] border border-[#E2E8F0] bg-white"
         />
       )}
     </ModalFrame>

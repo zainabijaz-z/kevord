@@ -10,6 +10,7 @@ import type {
   CommunityGroup,
   CourseCategory,
   CourseItem,
+  EcosystemRecord,
   FeedPost,
   JobFilter,
   JobItem,
@@ -46,6 +47,9 @@ interface SearchViewProps {
   applyBlockedReason?: string;
   communities: CommunityGroup[];
   supporters: SupporterItem[];
+  services?: EcosystemRecord[];
+  projects?: EcosystemRecord[];
+  organizations?: EcosystemRecord[];
   onNavigate: (tab: NavTab) => void;
   onToggleEnroll: (courseId: string) => void;
   onDeleteCourse?: (courseId: string) => void;
@@ -88,15 +92,31 @@ interface SearchViewProps {
     replyId: string
   ) => void;
   onDeletePost?: (postId: string) => void;
+  savedPostIds?: Set<string>;
+  onToggleRepost?: (postId: string) => void;
+  onEditPost?: (
+    postId: string,
+    updates: {tag: FeedPost['tag']; body: string}
+  ) => Promise<void> | void;
+  onToggleSavePost?: (post: FeedPost) => void;
+  onReportPost?: (
+    postId: string,
+    payload: {reason: string; details: string}
+  ) => Promise<void> | void;
+  onNotify?: (message: string) => void;
+  onOpenPost?: (postId: string) => void;
 }
 
 const SCOPES: SearchScope[] = [
   'All',
-  'Posts',
+  'Supporters',
+  'Communities',
   'Courses',
   'Opportunities',
-  'Communities',
-  'Supporters',
+  'Services',
+  'Projects',
+  'Organizations',
+  'Posts',
 ];
 
 export const SearchView: React.FC<SearchViewProps> = ({
@@ -122,6 +142,9 @@ export const SearchView: React.FC<SearchViewProps> = ({
   applyBlockedReason = 'Get the Silver E-Passport to apply',
   communities,
   supporters,
+  services = [],
+  projects = [],
+  organizations = [],
   onNavigate,
   onToggleEnroll,
   onDeleteCourse,
@@ -140,6 +163,13 @@ export const SearchView: React.FC<SearchViewProps> = ({
   onAddCommentReply,
   onDeleteCommentReply,
   onDeletePost,
+  savedPostIds,
+  onToggleRepost,
+  onEditPost,
+  onToggleSavePost,
+  onReportPost,
+  onNotify,
+  onOpenPost,
 }) => {
   const [visiblePostCount, setVisiblePostCount] = useState(10);
 
@@ -256,11 +286,56 @@ export const SearchView: React.FC<SearchViewProps> = ({
     [supporters, supporterFilter, q]
   );
 
+  const matchedServices = useMemo(
+    () =>
+      services.filter((s) => {
+        if (!q) return true;
+        return (
+          s.title.toLowerCase().includes(q) ||
+          String(s.payload?.category ?? '').toLowerCase().includes(q) ||
+          String(s.payload?.description ?? '').toLowerCase().includes(q)
+        );
+      }),
+    [services, q]
+  );
+
+  const matchedProjects = useMemo(
+    () =>
+      projects.filter((p) => {
+        if (!q) return true;
+        const stack = Array.isArray(p.payload?.skills)
+          ? p.payload.skills.join(' ').toLowerCase()
+          : '';
+        return (
+          p.title.toLowerCase().includes(q) ||
+          String(p.payload?.description ?? '').toLowerCase().includes(q) ||
+          stack.includes(q)
+        );
+      }),
+    [projects, q]
+  );
+
+  const matchedOrganizations = useMemo(
+    () =>
+      organizations.filter((o) => {
+        if (!q) return true;
+        return (
+          o.title.toLowerCase().includes(q) ||
+          String(o.payload?.sector ?? '').toLowerCase().includes(q) ||
+          String(o.payload?.description ?? '').toLowerCase().includes(q)
+        );
+      }),
+    [organizations, q]
+  );
+
   const showPosts = scope === 'All' || scope === 'Posts';
   const showCourses = scope === 'All' || scope === 'Courses';
   const showJobs = scope === 'All' || scope === 'Opportunities';
   const showCommunities = scope === 'All' || scope === 'Communities';
   const showSupporters = scope === 'All' || scope === 'Supporters';
+  const showServices = scope === 'All' || scope === 'Services';
+  const showProjects = scope === 'All' || scope === 'Projects';
+  const showOrganizations = scope === 'All' || scope === 'Organizations';
 
   const visiblePosts = matchedPosts.slice(0, visiblePostCount);
   const remainingPosts = matchedPosts.length - visiblePosts.length;
@@ -270,7 +345,10 @@ export const SearchView: React.FC<SearchViewProps> = ({
     (showCourses ? matchedCourses.length : 0) +
     (showJobs ? matchedJobs.length : 0) +
     (showCommunities ? matchedCommunities.length : 0) +
-    (showSupporters ? matchedSupporters.length : 0);
+    (showSupporters ? matchedSupporters.length : 0) +
+    (showServices ? matchedServices.length : 0) +
+    (showProjects ? matchedProjects.length : 0) +
+    (showOrganizations ? matchedOrganizations.length : 0);
 
   return (
     <div className="space-y-5">
@@ -285,8 +363,8 @@ export const SearchView: React.FC<SearchViewProps> = ({
               onClick={() => onScopeChange(item)}
               className={`rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 active
-                  ? 'bg-[#6D28D9] text-white'
-                  : 'bg-[#EDE9FE] text-[#6D28D9] hover:bg-[#DDD6FE]'
+                  ? 'bg-[#0F172A] text-white'
+                  : 'bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
               }`}
             >
               {item}
@@ -297,7 +375,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
 
       {totalResults === 0 ? (
         <div
-          className="rounded-[16px] border border-[#E7E6EB] bg-white p-8 text-center"
+          className="rounded-[16px] border border-[#E2E8F0] bg-white p-8 text-center"
           style={{boxShadow: 'var(--shadow-card)'}}
         >
           <p className="text-[14px] text-[#6B7280]">
@@ -309,7 +387,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
               onQueryChange('');
               onScopeChange('All');
             }}
-            className="mt-3 rounded-[10px] bg-[#6D28D9] px-[18px] py-2 text-[13px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+            className="mt-3 rounded-[10px] bg-[#0F172A] px-[18px] py-2 text-[13px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
           >
             Clear search
           </button>
@@ -327,7 +405,14 @@ export const SearchView: React.FC<SearchViewProps> = ({
                     currentUserName={currentUserName}
                     currentUserIsOwner={currentUserIsOwner}
                     currentUserIsAdmin={currentUserIsAdmin}
+                    saved={savedPostIds?.has(post.id) ?? false}
                     onToggleLike={onToggleLike}
+                    onToggleRepost={onToggleRepost}
+                    onEditPost={onEditPost}
+                    onToggleSavePost={onToggleSavePost}
+                    onReportPost={onReportPost}
+                    onNotify={onNotify}
+                    onOpenPost={onOpenPost}
                     onAddComment={onAddComment}
                     onDeleteComment={onDeleteComment}
                     onToggleCommentLike={onToggleCommentLike}
@@ -344,7 +429,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setVisiblePostCount((prev) => prev + 10)}
-                    className="h-[40px] rounded-[10px] border border-[#6D28D9] bg-white px-6 text-[13px] font-semibold text-[#6D28D9] transition-colors hover:bg-[#EDE9FE] cursor-pointer tabular-nums"
+                    className="h-[40px] rounded-[10px] border border-[#0F172A] bg-white px-6 text-[13px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer tabular-nums"
                   >
                     Show more
                   </button>
@@ -356,13 +441,13 @@ export const SearchView: React.FC<SearchViewProps> = ({
           {showCourses && matchedCourses.length > 0 && (
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-[15px] font-semibold text-[#4C1D95]">
+                <h2 className="font-display text-[15px] font-semibold text-[#0F172A]">
                   Courses ({formatCompactCount(matchedCourses.length)})
                 </h2>
                 <button
                   type="button"
                   onClick={() => onNavigate('courses')}
-                  className="text-[13px] font-semibold text-[#6D28D9] hover:underline cursor-pointer"
+                  className="text-[13px] font-semibold text-[#0F172A] hover:underline cursor-pointer"
                 >
                   View all
                 </button>
@@ -383,11 +468,11 @@ export const SearchView: React.FC<SearchViewProps> = ({
                   return (
                     <div
                       key={course.id}
-                      className="flex flex-col justify-between overflow-hidden rounded-[16px] border border-[#E7E6EB] bg-white"
+                      className="flex flex-col justify-between overflow-hidden rounded-[16px] border border-[#E2E8F0] bg-white"
                       style={{boxShadow: 'var(--shadow-card)'}}
                     >
                       {safeBannerUrl && (
-                        <div className="h-[88px] w-full shrink-0 overflow-hidden border-b border-[#E7E6EB]/70 bg-[#EDE9FE]">
+                        <div className="h-[88px] w-full shrink-0 overflow-hidden border-b border-[#E2E8F0]/70 bg-[#F1F5F9]">
                           <img
                             src={safeBannerUrl}
                             alt={`${course.title} banner`}
@@ -403,14 +488,14 @@ export const SearchView: React.FC<SearchViewProps> = ({
                           <p className="mt-1 text-[12px] text-[#6B7280]">
                             Instructor: {course.instructor}
                           </p>
-                          <p className="mt-1 text-[11.5px] font-medium text-[#4C1D95] tabular-nums">
+                          <p className="mt-1 text-[11.5px] font-medium text-[#0F172A] tabular-nums">
                             {course.seatsLeft === null
                               ? 'Unlimited seats'
                               : `${course.seatsLeft} seats left`}
                           </p>
                         </div>
                         <div className="mt-4 flex items-center justify-between gap-2">
-                          <span className="font-display text-[15px] font-semibold text-[#4C1D95] tabular-nums">
+                          <span className="font-display text-[15px] font-semibold text-[#0F172A] tabular-nums">
                             {coursePrice === 0 ? 'Free' : `PKR ${coursePrice.toLocaleString()}`}
                           </span>
                           <div className="flex items-center gap-2">
@@ -420,7 +505,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
                                 onClick={() => onManageCourse(course)}
                                 aria-label={`Manage ${course.title}`}
                                 title="Manage course learners"
-                                className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] border border-[#DDD6FE] bg-white text-[#4C1D95] hover:bg-[#EDE9FE] cursor-pointer"
+                                className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer"
                               >
                                 <UserCog size={14} />
                               </button>
@@ -437,11 +522,11 @@ export const SearchView: React.FC<SearchViewProps> = ({
                               </button>
                             )}
                             {isCourseCreator ? (
-                              <span className="inline-flex h-[34px] items-center rounded-[10px] border border-[#DDD6FE] bg-[#F8F7FC] px-3 text-[12px] font-semibold text-[#4C1D95] whitespace-nowrap">
+                              <span className="inline-flex h-[34px] items-center rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[12px] font-semibold text-[#0F172A] whitespace-nowrap">
                                 Your course
                               </span>
                             ) : course.enrolled ? (
-                              <span className="inline-flex h-[34px] items-center gap-1 rounded-[10px] border border-[#C4B5FD] bg-[#EDE9FE] px-3 text-[12px] font-semibold text-[#4C1D95] whitespace-nowrap">
+                              <span className="inline-flex h-[34px] items-center gap-1 rounded-[10px] border border-[#CBD5E1] bg-[#F1F5F9] px-3 text-[12px] font-semibold text-[#0F172A] whitespace-nowrap">
                                 <Check size={13} />
                                 <span>Enrolled</span>
                               </span>
@@ -452,8 +537,8 @@ export const SearchView: React.FC<SearchViewProps> = ({
                                 onClick={() => onToggleEnroll(course.id)}
                                 className={`h-[34px] rounded-[10px] px-4 text-[12px] font-semibold whitespace-nowrap ${
                                   isFull
-                                    ? 'border border-[#E7E6EB] bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed'
-                                    : 'bg-[#6D28D9] text-white hover:bg-[#5B21B6] cursor-pointer'
+                                    ? 'border border-[#E2E8F0] bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed'
+                                    : 'bg-[#0F172A] text-white hover:bg-[#1E293B] cursor-pointer'
                                 }`}
                               >
                                 {isFull
@@ -476,13 +561,13 @@ export const SearchView: React.FC<SearchViewProps> = ({
           {showJobs && matchedJobs.length > 0 && (
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-[15px] font-semibold text-[#4C1D95]">
+                <h2 className="font-display text-[15px] font-semibold text-[#0F172A]">
                   Opportunities ({formatCompactCount(matchedJobs.length)})
                 </h2>
                 <button
                   type="button"
                   onClick={() => onNavigate('jobs')}
-                  className="text-[13px] font-semibold text-[#6D28D9] hover:underline cursor-pointer"
+                  className="text-[13px] font-semibold text-[#0F172A] hover:underline cursor-pointer"
                 >
                   View all
                 </button>
@@ -496,7 +581,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
                   return (
                     <div
                       key={job.id}
-                      className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-[#E7E6EB] bg-white px-5 py-4"
+                      className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-[#E2E8F0] bg-white px-5 py-4"
                       style={{boxShadow: 'var(--shadow-card)'}}
                     >
                       <div>
@@ -522,12 +607,12 @@ export const SearchView: React.FC<SearchViewProps> = ({
                         onClick={() => onApplyJob(job)}
                         className={`inline-flex h-[34px] items-center gap-1.5 rounded-[10px] px-4 text-[12px] font-semibold transition-colors whitespace-nowrap ${
                           isOwnJob
-                            ? 'border border-[#E7E6EB] bg-[#F3F4F6] text-[#6B7280] cursor-not-allowed'
+                            ? 'border border-[#E2E8F0] bg-[#F3F4F6] text-[#6B7280] cursor-not-allowed'
                             : job.applied
-                              ? 'border border-[#6D28D9] bg-white text-[#6D28D9] hover:bg-[#EDE9FE] cursor-pointer'
+                              ? 'border border-[#0F172A] bg-white text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer'
                               : canApplyThisJob
-                                ? 'bg-[#6D28D9] text-white hover:bg-[#5B21B6] cursor-pointer'
-                                : 'border border-[#E7E6EB] bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed'
+                                ? 'bg-[#0F172A] text-white hover:bg-[#1E293B] cursor-pointer'
+                                : 'border border-[#E2E8F0] bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed'
                         }`}
                       >
                         {isOwnJob ? (
@@ -555,13 +640,13 @@ export const SearchView: React.FC<SearchViewProps> = ({
           {showCommunities && matchedCommunities.length > 0 && (
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-[15px] font-semibold text-[#4C1D95]">
+                <h2 className="font-display text-[15px] font-semibold text-[#0F172A]">
                   Communities ({formatCompactCount(matchedCommunities.length)})
                 </h2>
                 <button
                   type="button"
                   onClick={() => onNavigate('community')}
-                  className="text-[13px] font-semibold text-[#6D28D9] hover:underline cursor-pointer"
+                  className="text-[13px] font-semibold text-[#0F172A] hover:underline cursor-pointer"
                 >
                   View all
                 </button>
@@ -570,14 +655,14 @@ export const SearchView: React.FC<SearchViewProps> = ({
                 {matchedCommunities.map((group) => (
                   <div
                     key={group.id}
-                    className="rounded-[16px] border border-[#E7E6EB] bg-white p-4"
+                    className="rounded-[16px] border border-[#E2E8F0] bg-white p-4"
                     style={{boxShadow: 'var(--shadow-card)'}}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-display text-[15px] font-semibold text-[#4C1D95]">
+                      <h3 className="font-display text-[15px] font-semibold text-[#0F172A]">
                         {group.name}
                       </h3>
-                      <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[11px] font-semibold text-[#4C1D95]">
+                      <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A]">
                         {group.category}
                       </span>
                     </div>
@@ -597,13 +682,13 @@ export const SearchView: React.FC<SearchViewProps> = ({
           {showSupporters && matchedSupporters.length > 0 && (
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-[15px] font-semibold text-[#4C1D95]">
+                <h2 className="font-display text-[15px] font-semibold text-[#0F172A]">
                   Supporters ({formatCompactCount(matchedSupporters.length)})
                 </h2>
                 <button
                   type="button"
                   onClick={() => onNavigate('supporters')}
-                  className="text-[13px] font-semibold text-[#6D28D9] hover:underline cursor-pointer"
+                  className="text-[13px] font-semibold text-[#0F172A] hover:underline cursor-pointer"
                 >
                   View all
                 </button>
@@ -617,12 +702,12 @@ export const SearchView: React.FC<SearchViewProps> = ({
                   return (
                     <div
                       key={person.id}
-                      className="flex items-center justify-between gap-3 rounded-[16px] border border-[#E7E6EB] bg-white p-4"
+                      className="flex items-center justify-between gap-3 rounded-[16px] border border-[#E2E8F0] bg-white p-4"
                       style={{boxShadow: 'var(--shadow-card)'}}
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div className="relative inline-flex shrink-0">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#C4B5FD] text-[13px] font-semibold text-[#4C1D95]">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#CBD5E1] text-[13px] font-semibold text-[#0F172A]">
                             {person.initials}
                           </div>
                           <span
@@ -636,7 +721,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onOpenUserProfile(person.name)}
-                              className="block max-w-full truncate text-left font-display text-[14px] font-semibold text-[#1F2937] hover:text-[#6D28D9] cursor-pointer"
+                              className="block max-w-full truncate text-left font-display text-[14px] font-semibold text-[#1F2937] hover:text-[#0F172A] cursor-pointer"
                             >
                               {person.name}
                             </button>
@@ -732,7 +817,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
                             onClick={() =>
                               onRespondSupporter(person.id, 'accept')
                             }
-                            className="inline-flex h-[32px] items-center gap-1 rounded-[10px] bg-[#6D28D9] px-2.5 text-[12px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                            className="inline-flex h-[32px] items-center gap-1 rounded-[10px] bg-[#0F172A] px-2.5 text-[12px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
                           >
                             <Check size={13} />
                             <span>Accept</span>
@@ -765,7 +850,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
                               onClick={() => onOpenVentChat(person)}
                               aria-label={`Message ${person.name} in Vent`}
                               title={`Message ${person.name} in Vent`}
-                              className="inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[10px] border border-[#E7E6EB] bg-white text-[#4B5563] transition-colors hover:bg-[#F6F5FA] hover:text-[#1F2937] cursor-pointer"
+                              className="inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[10px] border border-[#E2E8F0] bg-white text-[#4B5563] transition-colors hover:bg-[#F8FAFC] hover:text-[#1F2937] cursor-pointer"
                             >
                               <MessageCircle size={14} />
                             </button>
@@ -775,8 +860,8 @@ export const SearchView: React.FC<SearchViewProps> = ({
                             onClick={() => onToggleSupporter(person.id)}
                             className={`inline-flex h-[32px] shrink-0 items-center gap-1 rounded-[10px] px-3 text-[12px] font-semibold transition-colors cursor-pointer ${
                               person.isSupporter
-                                ? 'bg-[#EDE9FE] text-[#4C1D95] hover:bg-[#FEE2E2] hover:text-[#DC2626]'
-                                : 'bg-[#6D28D9] text-white hover:bg-[#5B21B6]'
+                                ? 'bg-[#F1F5F9] text-[#0F172A] hover:bg-[#FEE2E2] hover:text-[#DC2626]'
+                                : 'bg-[#0F172A] text-white hover:bg-[#1E293B]'
                             }`}
                           >
                             {person.isSupporter ? (
@@ -796,6 +881,90 @@ export const SearchView: React.FC<SearchViewProps> = ({
                     </div>
                   );
                 })}
+              </div>
+            </section>
+          )}
+
+          {showServices && matchedServices.length > 0 && (
+            <section className="space-y-2.5">
+              <h3 className="font-display text-[15px] font-semibold text-[#0F172A]">
+                Services ({matchedServices.length})
+              </h3>
+              <div className="grid gap-3 md:grid-cols-2">
+                {matchedServices.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => onNavigate('marketplace_services')}
+                    className="rounded-xl border border-[#E2E8F0] bg-white p-4 text-left hover:border-[#94A3B8] cursor-pointer"
+                  >
+                    <div className="text-[11px] font-semibold text-[#1E3A8A] uppercase">
+                      {String(s.payload?.category ?? 'Service')}
+                    </div>
+                    <div className="mt-1 font-semibold text-[#0F172A]">{s.title}</div>
+                    <div className="mt-1 line-clamp-2 text-[12.5px] text-[#64748B]">
+                      {String(s.payload?.description ?? '')}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {showProjects && matchedProjects.length > 0 && (
+            <section className="space-y-2.5">
+              <h3 className="font-display text-[15px] font-semibold text-[#0F172A]">
+                Projects ({matchedProjects.length})
+              </h3>
+              <div className="grid gap-3 md:grid-cols-2">
+                {matchedProjects.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() =>
+                      onNavigate(
+                        p.kind === 'freelance_project'
+                          ? 'marketplace_freelance'
+                          : 'collab_explore'
+                      )
+                    }
+                    className="rounded-xl border border-[#E2E8F0] bg-white p-4 text-left hover:border-[#94A3B8] cursor-pointer"
+                  >
+                    <div className="text-[11px] font-semibold text-[#1E3A8A] uppercase">
+                      {p.kind === 'freelance_project' ? 'Freelance Project' : 'Collaboration'}
+                    </div>
+                    <div className="mt-1 font-semibold text-[#0F172A]">{p.title}</div>
+                    <div className="mt-1 line-clamp-2 text-[12.5px] text-[#64748B]">
+                      {String(p.payload?.description ?? '')}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {showOrganizations && matchedOrganizations.length > 0 && (
+            <section className="space-y-2.5">
+              <h3 className="font-display text-[15px] font-semibold text-[#0F172A]">
+                Organizations ({matchedOrganizations.length})
+              </h3>
+              <div className="grid gap-3 md:grid-cols-2">
+                {matchedOrganizations.map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => onNavigate('organizations')}
+                    className="rounded-xl border border-[#E2E8F0] bg-white p-4 text-left hover:border-[#94A3B8] cursor-pointer"
+                  >
+                    <div className="text-[11px] font-semibold text-[#1E3A8A] uppercase">
+                      {String(o.payload?.sector ?? 'Organization')}
+                    </div>
+                    <div className="mt-1 font-semibold text-[#0F172A]">{o.title}</div>
+                    <div className="mt-1 line-clamp-2 text-[12.5px] text-[#64748B]">
+                      {String(o.payload?.description ?? '')}
+                    </div>
+                  </button>
+                ))}
               </div>
             </section>
           )}

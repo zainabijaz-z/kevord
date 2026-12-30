@@ -13,8 +13,26 @@ import {formatRelativeTimePk} from '../lib/pakistanLocale.ts';
 import {getSupabaseAdmin, verifyBearerUser} from '../lib/supabaseAdmin.ts';
 
 const VALID_TAGS = new Set(['News', 'Tip', 'Question', 'Achievement', 'Guide']);
+const VALID_REPORT_REASONS = new Set([
+  'Spam',
+  'Harassment or abuse',
+  'Misinformation',
+  'Inappropriate content',
+  'Other',
+]);
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+// Track per-user reposts and submitted moderation reports in memory alongside DB counters
+const repostersByPost = new Map<string, Set<string>>();
+const postReports: Array<{
+  id: string;
+  postId: string;
+  reporterId: string;
+  reason: string;
+  details: string;
+  createdAt: string;
+}> = [];
 
 function cleanRoleLabel(raw?: string | null): string {
   const value = (raw ?? '').split('|')[0].trim();
@@ -351,7 +369,11 @@ export function createPostsRouter(): Router {
         likes: likesCount,
         likedByMe: postLikedByMe.has(row.id),
         commentsCount: comments.length + totalRepliesCount,
-        shares: row.shares_count ?? 0,
+        shares: Math.max(
+          Number(row.shares_count ?? 0),
+          repostersByPost.get(row.id)?.size ?? 0
+        ),
+        sharedByMe: repostersByPost.get(row.id)?.has(user.id) ?? false,
         isAnswerCount: row.tag === 'Question',
         comments,
         isFollowing: followingIds.has(row.author_id),
@@ -558,8 +580,245 @@ export function createPostsRouter(): Router {
 
     await removeStorageFilesByUrls(admin, [existing.media_url]);
 
+    repostersByPost.delete(postId);
     broadcastLiveEvent('posts');
     res.json({ok: true});
+  });
+
+  // PATCH /api/posts/:postId - Strictly uploader-only post edit (tag & body)
+  router.patch('/:postId', async (req, res) => {
+    const admin = getSupabaseAdmin();
+    if (!admin) {
+      res.status(503).json({error: 'Supabase is not configured.'});
+      return;
+    }
+    const user = await requireAuth(req, res);
+    if (!user) return;
+
+    const postId = String(req.params.postId ?? '').trim();
+    if (!UUID_REGEX.test(postId)) {
+      res.status(400).json({error: 'Invalid post ID.'});
+      return;
+    }
+
+    const {data: existing, error: fetchError} = await admin
+      .from('posts')
+      .select('id, author_id, tag, body, media_url')
+      .eq('id', postId)
+      .maybeSingle();
+
+    if (fetchError || !existing) {
+      res.status(404).json({error: 'Post not found.'});
+      return;
+    }
+    if (existing.author_id !== user.id) {
+      res.status(403).json({error: 'Only the post author can edit this post.'});
+      return;
+    }
+
+    const nextTag =
+      req.body?.tag !== undefined
+        ? String(req.body.tag).trim()
+        : String(existing.tag);
+    const nextBody =
+      req.body?.body !== undefined
+        ? String(req.body.body).trim()
+        : String(existing.body ?? '');
+
+    if (!VALID_TAGS.has(nextTag)) {
+      res.status(400).json({error: 'Invalid post category.'});
+      return;
+    }
+    if (nextBody.length > 5000) {
+      res.status(400).json({error: 'Post body exceeds 5000 character limit.'});
+      return;
+    }
+    if (!nextBody && !existing.media_url) {
+      res.status(400).json({error: 'Post text cannot be empty without media.'});
+      return;
+    }
+
+    const {data: updated, error: updateError} = await admin
+      .from('posts')
+      .update({tag: nextTag, body: nextBody})
+      .eq('id', postId)
+      .eq('author_id', user.id)
+      .select('id, tag, body')
+      .single();
+
+    if (updateError || !updated) {
+      res.status(500).json({error: 'Failed to update post.'});
+      return;
+    }
+
+    broadcastLiveEvent('posts');
+    res.json({
+      post: {
+        id: updated.id,
+        tag: updated.tag,
+        body: updated.body,
+        isAnswerCount: updated.tag === 'Question',
+      },
+    });
+  });
+
+  // POST /api/posts/:postId/repost - Toggle repost and update counter
+  router.post('/:postId/repost', async (req, res) => {
+    const admin = getSupabaseAdmin();
+    if (!admin) {
+      res.status(503).json({error: 'Supabase is not configured.'});
+      return;
+    }
+    const user = await requireAuth(req, res);
+    if (!user) return;
+
+    const postId = String(req.params.postId ?? '').trim();
+    if (!UUID_REGEX.test(postId)) {
+      res.status(400).json({error: 'Invalid post ID.'});
+      return;
+    }
+
+    const {data: postRow} = await admin
+      .from('posts')
+      .select('id, author_id, shares_count')
+      .eq('id', postId)
+      .maybeSingle();
+
+    if (!postRow) {
+      res.status(404).json({error: 'Post not found.'});
+      return;
+    }
+
+    let bucket = repostersByPost.get(postId);
+    if (!bucket) {
+      bucket = new Set<string>();
+      repostersByPost.set(postId, bucket);
+    }
+
+    const wasReposted = bucket.has(user.id);
+    const sharedByMe = !wasReposted;
+    if (sharedByMe) {
+      bucket.add(user.id);
+    } else {
+      bucket.delete(user.id);
+    }
+
+    const baseShares = Number(postRow.shares_count ?? 0);
+    const nextShares = Math.max(
+      bucket.size,
+      Math.max(0, baseShares + (sharedByMe ? 1 : -1))
+    );
+
+    // Best-effort DB persistence of shares_count if column exists
+    await admin
+      .from('posts')
+      .update({shares_count: nextShares})
+      .eq('id', postId)
+      .then(
+        () => {},
+        () => {}
+      );
+
+    if (sharedByMe && postRow.author_id !== user.id) {
+      const {data: actor} = await admin
+        .from('profiles')
+        .select('full_name')
+        .eq('id', user.id)
+        .maybeSingle();
+      await admin
+        .from('notifications')
+        .insert({
+          user_id: postRow.author_id,
+          actor_id: user.id,
+          title: `${actor?.full_name ?? 'A member'} reposted your post`,
+          target_tab: 'home',
+        })
+        .then(
+          () => {},
+          () => {}
+        );
+      broadcastLiveEvent('notifications');
+    }
+
+    broadcastLiveEvent('posts');
+    res.json({sharedByMe, shares: nextShares});
+  });
+
+  // POST /api/posts/:postId/report - Submit a validated post report for moderation
+  router.post('/:postId/report', async (req, res) => {
+    const admin = getSupabaseAdmin();
+    if (!admin) {
+      res.status(503).json({error: 'Supabase is not configured.'});
+      return;
+    }
+    const user = await requireAuth(req, res);
+    if (!user) return;
+
+    const postId = String(req.params.postId ?? '').trim();
+    if (!UUID_REGEX.test(postId)) {
+      res.status(400).json({error: 'Invalid post ID.'});
+      return;
+    }
+
+    const reason = String(req.body?.reason ?? '').trim();
+    const details = String(req.body?.details ?? '').trim().slice(0, 1000);
+    if (!VALID_REPORT_REASONS.has(reason)) {
+      res.status(400).json({error: 'Please select a valid report reason.'});
+      return;
+    }
+
+    const {data: postRow} = await admin
+      .from('posts')
+      .select('id, author_id')
+      .eq('id', postId)
+      .maybeSingle();
+
+    if (!postRow) {
+      res.status(404).json({error: 'Post not found.'});
+      return;
+    }
+
+    postReports.unshift({
+      id: `rpt-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      postId,
+      reporterId: user.id,
+      reason,
+      details,
+      createdAt: new Date().toISOString(),
+    });
+    if (postReports.length > 500) {
+      postReports.length = 500;
+    }
+
+    // Notify owners/admins without exposing reporter identity on public feed
+    const {data: moderators} = await admin
+      .from('profiles')
+      .select('id, is_owner, is_manager, is_admin')
+      .or('is_owner.eq.true,is_manager.eq.true,is_admin.eq.true')
+      .limit(20);
+
+    const modIds = (moderators ?? [])
+      .map((m) => String(m.id))
+      .filter((id) => id && id !== user.id);
+
+    if (modIds.length > 0) {
+      const notifications = modIds.map((modId) => ({
+        user_id: modId,
+        actor_id: user.id,
+        title: `Post reported for ${reason}`,
+        target_tab: 'home',
+      }));
+      await admin
+        .from('notifications')
+        .insert(notifications)
+        .then(
+          () => {},
+          () => {}
+        );
+      broadcastLiveEvent('notifications');
+    }
+
+    res.status(201).json({ok: true});
   });
 
   // POST /api/posts/:postId/like - Toggle like & notify post author

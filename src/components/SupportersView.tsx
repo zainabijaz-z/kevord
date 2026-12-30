@@ -124,12 +124,12 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
     return (
       <article
         key={person.id}
-        className="flex flex-col justify-between overflow-hidden rounded-[18px] border border-[#E7E6EB] bg-white transition-colors duration-150 hover:border-[#C4B5FD]"
+        className="flex flex-col justify-between overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-white transition-colors duration-150 hover:border-[#CBD5E1]"
         style={{boxShadow: 'var(--shadow-card)'}}
       >
         <div>
           {/* Banner (Custom Image or Subtle Lavender Guilloché Accent) */}
-          <div className="relative h-[74px] overflow-hidden border-b border-[#DDD6FE] bg-[#EDE9FE]">
+          <div className="relative h-[74px] overflow-hidden border-b border-[#E2E8F0] bg-[#F1F5F9]">
             {getSafeImageUrl(person.bannerUrl) ? (
               <img
                 src={getSafeImageUrl(person.bannerUrl)!}
@@ -147,12 +147,12 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
               >
                 <path
                   d="M0 24 Q75 6 150 24 T300 24"
-                  stroke="#C4B5FD"
+                  stroke="#CBD5E1"
                   strokeWidth="1.2"
                 />
                 <path
                   d="M0 42 Q75 24 150 42 T300 42"
-                  stroke="#DDD6FE"
+                  stroke="#E2E8F0"
                   strokeWidth="1"
                 />
               </svg>
@@ -162,7 +162,7 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
           {/* Overlapping Avatar + Half-on-Banner Action Row */}
           <div className="relative z-10 -mt-7 flex items-center justify-between gap-2 px-5">
             <div className="relative inline-flex shrink-0">
-              <div className="flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#C4B5FD] font-display text-[17px] font-semibold text-[#4C1D95] shadow-sm">
+              <div className="flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#CBD5E1] font-display text-[17px] font-semibold text-[#0F172A] shadow-sm">
                 {getSafeImageUrl(person.avatarUrl) ? (
                   <img
                     src={getSafeImageUrl(person.avatarUrl)!}
@@ -188,7 +188,7 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
                   onClick={() => onAdminManageSupporters(person)}
                   aria-label={`Manage supporters for ${person.name}`}
                   title="Manage user's supporters"
-                  className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-[10px] border-[2.5px] border-white bg-white text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] cursor-pointer"
+                  className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-[10px] border-[2.5px] border-white bg-white text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
                 >
                   <UserCog size={14} />
                 </button>
@@ -199,7 +199,7 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onRespondSupporter(person.id, 'accept')}
-                    className="inline-flex h-[34px] shrink-0 items-center gap-1 rounded-[10px] border-[2.5px] border-white bg-[#6D28D9] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[#5B21B6] cursor-pointer whitespace-nowrap"
+                    className="inline-flex h-[34px] shrink-0 items-center gap-1 rounded-[10px] border-[2.5px] border-white bg-[#0F172A] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[#1E293B] cursor-pointer whitespace-nowrap"
                   >
                     <Check size={13} />
                     <span>Accept</span>
@@ -232,7 +232,7 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
                       onClick={() => onOpenVentChat(person)}
                       aria-label={`Message ${person.name} in Vent`}
                       title={`Message ${person.name} in Vent`}
-                      className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-[10px] border border-[#E7E6EB] bg-white text-[#4B5563] transition-colors hover:bg-[#F6F5FA] hover:text-[#1F2937] cursor-pointer"
+                      className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-[10px] border border-[#E2E8F0] bg-white text-[#4B5563] transition-colors hover:bg-[#F8FAFC] hover:text-[#1F2937] cursor-pointer"
                     >
                       <MessageCircle size={15} />
                     </button>
@@ -242,8 +242,8 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
                     onClick={() => onToggleSupporter(person.id)}
                     className={`inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-[10px] border-[2.5px] border-white px-3.5 text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       status === 'accepted'
-                        ? 'bg-[#EDE9FE] text-[#4C1D95] hover:bg-[#FEE2E2] hover:text-[#DC2626]'
-                        : 'bg-[#6D28D9] text-white hover:bg-[#5B21B6]'
+                        ? 'bg-[#F1F5F9] text-[#0F172A] hover:bg-[#FEE2E2] hover:text-[#DC2626]'
+                        : 'bg-[#0F172A] text-white hover:bg-[#1E293B]'
                     }`}
                   >
                     {status === 'accepted' ? (
@@ -270,7 +270,7 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenUserProfile(person.name)}
-                  className="block min-w-0 truncate text-left font-display text-[16px] font-semibold text-[#1F2937] transition-colors hover:text-[#6D28D9] cursor-pointer"
+                  className="block min-w-0 truncate text-left font-display text-[16px] font-semibold text-[#1F2937] transition-colors hover:text-[#0F172A] cursor-pointer"
                 >
                   {person.name}
                 </button>
@@ -347,7 +347,7 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
                 />
               </div>
               {status === 'pending_received' && (
-                <span className="shrink-0 rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[10px] font-semibold text-[#4C1D95]">
+                <span className="shrink-0 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-semibold text-[#0F172A]">
                   Requested you
                 </span>
               )}
@@ -367,7 +367,7 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
 
             <div className="mt-2.5 flex items-center gap-2 text-[12px] text-[#6B7280] whitespace-nowrap">
               <span className="inline-flex min-w-0 items-center gap-1 truncate">
-                <MapPin size={12} className="shrink-0 text-[#6D28D9]" />
+                <MapPin size={12} className="shrink-0 text-[#0F172A]" />
                 <span className="truncate">{person.location}</span>
               </span>
               <span aria-hidden="true">·</span>
@@ -379,7 +379,7 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
         </div>
 
         {/* Clean Skills Footer with Full-Width Divider */}
-        <div className="mt-3 border-t border-[#E7E6EB] px-5 pt-3 pb-4">
+        <div className="mt-3 border-t border-[#E2E8F0] px-5 pt-3 pb-4">
           {person.skills.length === 0 ? (
             <span className="text-[11px] text-[#6B7280]">
               No skills listed yet
@@ -389,7 +389,7 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
               {person.skills.map((skill) => (
                 <span
                   key={skill}
-                  className="rounded-[8px] border border-[#E7E6EB] bg-[#F6F5FA] px-2.5 py-1 text-[11px] font-medium text-[#4B5563] whitespace-nowrap"
+                  className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#4B5563] whitespace-nowrap"
                 >
                   {skill}
                 </span>
@@ -431,8 +431,8 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
               onClick={() => onFilterChange(tab)}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 active
-                  ? 'bg-[#6D28D9] text-white'
-                  : 'bg-[#EDE9FE] text-[#6D28D9] hover:bg-[#DDD6FE]'
+                  ? 'bg-[#0F172A] text-white'
+                  : 'bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
               }`}
             >
               <span>{tab}</span>
@@ -441,7 +441,7 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
                   className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${
                     active
                       ? 'bg-white/20 text-white'
-                      : 'bg-[#6D28D9] text-white'
+                      : 'bg-[#0F172A] text-white'
                   }`}
                 >
                   {formatNotificationCount(badgeCount, 999)}
@@ -454,7 +454,7 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
 
       {visibleSupporters.length === 0 ? (
         <div
-          className="rounded-[16px] border border-[#E7E6EB] bg-white p-8 text-center text-[13px] text-[#6B7280]"
+          className="rounded-[16px] border border-[#E2E8F0] bg-white p-8 text-center text-[13px] text-[#6B7280]"
           style={{boxShadow: 'var(--shadow-card)'}}
         >
           {emptyMessage}
@@ -470,7 +470,7 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
               <button
                 type="button"
                 onClick={() => setVisibleLimit((prev) => prev + 12)}
-                className="h-[38px] rounded-[10px] border border-[#6D28D9] bg-white px-5 text-[13px] font-semibold text-[#6D28D9] transition-colors hover:bg-[#EDE9FE] cursor-pointer"
+                className="h-[38px] rounded-[10px] border border-[#0F172A] bg-white px-5 text-[13px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
               >
                 Show more
               </button>

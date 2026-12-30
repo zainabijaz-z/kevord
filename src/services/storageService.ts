@@ -17,7 +17,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
 
 export async function uploadMediaFile(
   file: File,
-  folder: 'avatars' | 'banners' | 'posts' | 'communities' | 'courses' | 'cvs'
+  folder: 'avatars' | 'banners' | 'posts' | 'communities' | 'courses' | 'cvs' | 'opportunities'
 ): Promise<string> {
   const supabase = getSupabaseClient();
   if (supabase && isSupabaseConfigured) {

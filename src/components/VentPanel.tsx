@@ -125,24 +125,24 @@ export const VentPanel: React.FC<VentPanelProps> = ({
   return (
     <section
       aria-label="Vent direct messages"
-      className="flex h-[calc(100vh-100px)] min-h-[480px] w-full overflow-hidden rounded-[18px] border border-[#E7E6EB] bg-white min-[701px]:h-[calc(100vh-64px)]"
+      className="flex h-[calc(100vh-100px)] min-h-[480px] w-full overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-white min-[701px]:h-[calc(100vh-64px)]"
       style={{boxShadow: 'var(--shadow-card)'}}
     >
       {/* Left Pane: Search + Open Supporter Chats */}
       <div
-        className={`flex w-full shrink-0 flex-col border-r border-[#E7E6EB] bg-[#F8F7FC] md:w-[300px] lg:w-[324px] ${
+        className={`flex w-full shrink-0 flex-col border-r border-[#E2E8F0] bg-[#F8FAFC] md:w-[300px] lg:w-[324px] ${
           activePeer ? 'hidden md:flex' : 'flex'
         }`}
       >
-        <div className="shrink-0 space-y-2.5 border-b border-[#E7E6EB] bg-white px-3.5 py-3">
+        <div className="shrink-0 space-y-2.5 border-b border-[#E2E8F0] bg-white px-3.5 py-3">
           <div className="flex items-center justify-between gap-2 px-0.5">
             <div className="flex items-center gap-2">
-              <MessageCircle size={18} className="text-[#6D28D9]" />
-              <h1 className="font-display text-[15px] font-semibold text-[#4C1D95]">
+              <MessageCircle size={18} className="text-[#0F172A]" />
+              <h1 className="font-display text-[15px] font-semibold text-[#0F172A]">
                 Vent
               </h1>
               {openPeers.length > 0 && (
-                <span className="rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[10.5px] font-semibold text-[#6D28D9] tabular-nums">
+                <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10.5px] font-semibold text-[#0F172A] tabular-nums">
                   {openPeers.length}
                 </span>
               )}
@@ -160,14 +160,14 @@ export const VentPanel: React.FC<VentPanelProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name or @passport-no..."
               aria-label="Search supporters by name or passport number"
-              className="h-[36px] w-full rounded-[10px] border border-[#E7E6EB] bg-[#F8F7FC] pl-8 pr-8 text-[12.5px] text-[#1F2937] placeholder-[#9CA3AF] outline-none transition-colors focus:border-[#6D28D9] focus:bg-white"
+              className="h-[36px] w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] pl-8 pr-8 text-[12.5px] text-[#1F2937] placeholder-[#9CA3AF] outline-none transition-colors focus:border-[#0F172A] focus:bg-white"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute right-2 flex h-5 w-5 items-center justify-center rounded-full text-[#9CA3AF] hover:bg-[#EDE9FE] hover:text-[#4C1D95] cursor-pointer"
+                className="absolute right-2 flex h-5 w-5 items-center justify-center rounded-full text-[#9CA3AF] hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
               >
                 <X size={12} />
               </button>
@@ -178,7 +178,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
         <div className="flex-1 overflow-y-auto p-2.5">
           {visiblePeers.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center px-4 text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EDE9FE] text-[#6D28D9]">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#F1F5F9] text-[#0F172A]">
                 {normalizedQuery ? <Search size={20} /> : <MessageCircle size={22} />}
               </div>
               <p className="text-[13.5px] font-semibold text-[#1F2937]">
@@ -201,7 +201,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
                   <div
                     key={peer.id}
                     className={`group flex items-center gap-2 rounded-[12px] px-2.5 py-2.5 transition-colors ${
-                      isSelected ? 'bg-[#EDE9FE]' : 'hover:bg-white'
+                      isSelected ? 'bg-[#F1F5F9]' : 'hover:bg-white'
                     }`}
                   >
                     <button
@@ -212,7 +212,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
                       }}
                       className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer"
                     >
-                      <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#C4B5FD] text-[12.5px] font-semibold text-[#4C1D95]">
+                      <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#CBD5E1] text-[12.5px] font-semibold text-[#0F172A]">
                         <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
                           {peer.avatarUrl ? (
                             <img
@@ -229,7 +229,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
                           title={statusMeta.meaning}
                           aria-label={statusMeta.meaning}
                           className={`absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full border-2 ${
-                            isSelected ? 'border-[#EDE9FE]' : 'border-[#F8F7FC]'
+                            isSelected ? 'border-[#F1F5F9]' : 'border-[#F8FAFC]'
                           } ${statusMeta.dotClass}`}
                         />
                       </div>
@@ -237,13 +237,13 @@ export const VentPanel: React.FC<VentPanelProps> = ({
                         <div className="flex items-center justify-between gap-1.5">
                           <span
                             className={`truncate text-[13.5px] font-semibold leading-tight ${
-                              isSelected ? 'text-[#4C1D95]' : 'text-[#1F2937]'
+                              isSelected ? 'text-[#0F172A]' : 'text-[#1F2937]'
                             }`}
                           >
                             {peer.name}
                           </span>
                           {unread > 0 && (
-                            <span className="shrink-0 rounded-full bg-[#6D28D9] px-1.5 py-0.5 text-[10px] font-semibold text-white tabular-nums">
+                            <span className="shrink-0 rounded-full bg-[#0F172A] px-1.5 py-0.5 text-[10px] font-semibold text-white tabular-nums">
                               {unread}
                             </span>
                           )}
@@ -290,20 +290,20 @@ export const VentPanel: React.FC<VentPanelProps> = ({
       >
         {activePeer ? (
           <>
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E7E6EB] bg-white px-4 py-3">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-4 py-3">
               <div className="flex min-w-0 flex-1 items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => onSelectPeer(null)}
                   aria-label="Back to Vent chats"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#4B5563] hover:bg-[#EDE9FE] hover:text-[#4C1D95] md:hidden cursor-pointer"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#4B5563] hover:bg-[#F1F5F9] hover:text-[#0F172A] md:hidden cursor-pointer"
                 >
                   <ArrowLeft size={16} />
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenUserProfile?.(activePeer.name)}
-                  className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C4B5FD] text-[12px] font-semibold text-[#4C1D95] cursor-pointer"
+                  className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#CBD5E1] text-[12px] font-semibold text-[#0F172A] cursor-pointer"
                   title={`View ${activePeer.name}'s profile`}
                 >
                   <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
@@ -330,7 +330,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenUserProfile?.(activePeer.name)}
-                    className="block max-w-full truncate text-left text-[14px] font-semibold leading-tight text-[#1F2937] hover:text-[#6D28D9] cursor-pointer"
+                    className="block max-w-full truncate text-left text-[14px] font-semibold leading-tight text-[#1F2937] hover:text-[#0F172A] cursor-pointer"
                   >
                     {activePeer.name}
                   </button>
@@ -356,7 +356,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
             <div className="flex-1 space-y-3 overflow-y-auto bg-[#FAFAFC] px-4 py-4 sm:px-6">
               {activeMessages.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center px-4 text-center">
-                  <div className="mb-2.5 flex h-12 w-12 items-center justify-center rounded-full bg-[#EDE9FE] text-[#6D28D9]">
+                  <div className="mb-2.5 flex h-12 w-12 items-center justify-center rounded-full bg-[#F1F5F9] text-[#0F172A]">
                     <MessageCircle size={22} />
                   </div>
                   <p className="text-[14px] font-semibold text-[#1F2937]">
@@ -376,7 +376,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
                       className={`group flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
                     >
                       {isEditing ? (
-                        <div className="flex w-full max-w-[82%] flex-col gap-1.5 rounded-[14px] border border-[#C4B5FD] bg-white p-2.5 shadow-xs sm:max-w-[70%]">
+                        <div className="flex w-full max-w-[82%] flex-col gap-1.5 rounded-[14px] border border-[#CBD5E1] bg-white p-2.5 shadow-xs sm:max-w-[70%]">
                           <textarea
                             rows={2}
                             autoFocus
@@ -391,7 +391,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
                                 setEditingDraft('');
                               }
                             }}
-                            className="w-full resize-none rounded-[8px] border border-[#E7E6EB] bg-[#F8F7FC] px-2.5 py-1.5 text-[13px] text-[#1F2937] outline-none focus:border-[#6D28D9] focus:bg-white"
+                            className="w-full resize-none rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-[13px] text-[#1F2937] outline-none focus:border-[#0F172A] focus:bg-white"
                           />
                           <div className="flex items-center justify-end gap-1.5">
                             <button
@@ -400,7 +400,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
                                 setEditingMessageId(null);
                                 setEditingDraft('');
                               }}
-                              className="inline-flex h-7 items-center gap-1 rounded-[8px] border border-[#E7E6EB] bg-white px-2.5 text-[11.5px] font-medium text-[#4B5563] hover:bg-[#F6F5FA] cursor-pointer"
+                              className="inline-flex h-7 items-center gap-1 rounded-[8px] border border-[#E2E8F0] bg-white px-2.5 text-[11.5px] font-medium text-[#4B5563] hover:bg-[#F8FAFC] cursor-pointer"
                             >
                               <X size={12} />
                               <span>Cancel</span>
@@ -409,7 +409,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
                               type="button"
                               disabled={!editingDraft.trim()}
                               onClick={() => handleSaveEdit(msg.id)}
-                              className="inline-flex h-7 items-center gap-1 rounded-[8px] bg-[#6D28D9] px-2.5 text-[11.5px] font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-45 cursor-pointer"
+                              className="inline-flex h-7 items-center gap-1 rounded-[8px] bg-[#0F172A] px-2.5 text-[11.5px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-45 cursor-pointer"
                             >
                               <Check size={12} />
                               <span>Save</span>
@@ -425,10 +425,10 @@ export const VentPanel: React.FC<VentPanelProps> = ({
                           <div
                             className={`rounded-[15px] px-3.5 py-2.5 text-[13.5px] leading-snug break-words whitespace-pre-wrap ${
                               msg.deletedForEveryone
-                                ? 'border border-[#E7E6EB] bg-white italic text-[#6B7280]'
+                                ? 'border border-[#E2E8F0] bg-white italic text-[#6B7280]'
                                 : isMine
-                                  ? 'rounded-br-[4px] bg-[#6D28D9] text-white'
-                                  : 'rounded-bl-[4px] border border-[#E7E6EB] bg-white text-[#1F2937]'
+                                  ? 'rounded-br-[4px] bg-[#0F172A] text-white'
+                                  : 'rounded-bl-[4px] border border-[#E2E8F0] bg-white text-[#1F2937]'
                             }`}
                           >
                             {msg.deletedForEveryone ? 'The message got deleted' : msg.text}
@@ -444,7 +444,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
                                   }}
                                   aria-label="Edit message"
                                   title="Edit message"
-                                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#9CA3AF] hover:bg-[#EDE9FE] hover:text-[#4C1D95] cursor-pointer"
+                                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#9CA3AF] hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
                                 >
                                   <Pencil size={12.5} />
                                 </button>
@@ -475,7 +475,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
               <div ref={endRef} />
             </div>
 
-            <div className="shrink-0 border-t border-[#E7E6EB] bg-white p-3 sm:px-4">
+            <div className="shrink-0 border-t border-[#E2E8F0] bg-white p-3 sm:px-4">
               <div className="flex items-end gap-2.5">
                 <textarea
                   ref={inputRef}
@@ -492,7 +492,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
                     activePeer.passportId?.trim() ||
                     activePeer.name.trim().replace(/\s+/g, '').toLowerCase()
                   }`}
-                  className="max-h-28 min-h-[42px] flex-1 resize-none rounded-[12px] border border-[#E7E6EB] bg-[#F8F7FC] px-3.5 py-2.5 text-[13.5px] text-[#1F2937] placeholder-[#9CA3AF] outline-none transition-colors focus:border-[#6D28D9] focus:bg-white"
+                  className="max-h-28 min-h-[42px] flex-1 resize-none rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-[13.5px] text-[#1F2937] placeholder-[#9CA3AF] outline-none transition-colors focus:border-[#0F172A] focus:bg-white"
                 />
                 <button
                   type="button"
@@ -500,7 +500,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
                   onClick={handleSubmit}
                   aria-label="Send message"
                   title="Send message"
-                  className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-[#6D28D9] text-white transition-colors hover:bg-[#5B21B6] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+                  className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-[#0F172A] text-white transition-colors hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
                 >
                   <Send size={16} />
                 </button>
@@ -509,7 +509,7 @@ export const VentPanel: React.FC<VentPanelProps> = ({
           </>
         ) : (
           <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#EDE9FE] text-[#6D28D9]">
+            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#F1F5F9] text-[#0F172A]">
               <MessageCircle size={26} />
             </div>
             <h2 className="font-display text-[17px] font-semibold text-[#1F2937]">

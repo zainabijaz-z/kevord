@@ -46,14 +46,14 @@ export const CustomHtmlOverrideView: React.FC<CustomHtmlOverrideViewProps> = ({
           className="h-full w-full border-0"
         />
       ) : error ? (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#F6F5FA] p-6 text-center">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#F8FAFC] p-6 text-center">
           <p className="text-[14px] font-semibold text-[#1F2937]">
             This page is temporarily unavailable.
           </p>
           <p className="max-w-sm text-[12.5px] text-[#6B7280]">{error}</p>
         </div>
       ) : (
-        <div className="h-full w-full bg-[#F6F5FA]" aria-hidden="true" />
+        <div className="h-full w-full bg-[#F8FAFC]" aria-hidden="true" />
       )}
     </div>
   );
