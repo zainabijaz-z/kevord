@@ -1,12 +1,16 @@
 import React, {useState} from 'react';
 import {
+  Check,
   CheckCircle2,
   Eye,
   EyeOff,
   KeyRound,
   LogOut,
   Mail,
+  Moon,
+  Palette,
   ShieldCheck,
+  Sun,
   Trash2,
 } from 'lucide-react';
 import {
@@ -28,6 +32,11 @@ import {
   GMAIL_VALIDATION_MESSAGE,
   isValidGmailAddress,
 } from '../utils/emailValidation';
+import {
+  applyAppTheme,
+  getStoredTheme,
+  type AppTheme,
+} from '../utils/theme';
 
 type BooleanSettingKey =
   | 'emailDigest'
@@ -50,6 +59,8 @@ interface SettingsViewProps {
     password: string;
     totpCode?: string;
   }) => Promise<void> | void;
+  theme?: AppTheme;
+  onChangeTheme?: (theme: AppTheme) => void;
 }
 
 const SETTING_ROWS: {
@@ -98,7 +109,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onToggleTwoFactor,
   onLogout,
   onDeleteAccount,
+  theme,
+  onChangeTheme,
 }) => {
+  const [localTheme, setLocalTheme] = useState<AppTheme>(() =>
+    getStoredTheme()
+  );
+  const activeTheme: AppTheme = theme ?? localTheme;
+
+  const handleSelectTheme = (nextTheme: AppTheme) => {
+    setLocalTheme(nextTheme);
+    applyAppTheme(nextTheme);
+    onChangeTheme?.(nextTheme);
+  };
+
   const messageRetention: MessageRetentionPeriod =
     settings.messageRetention ?? DEFAULT_MESSAGE_RETENTION;
   const currentEmail = settings.accountEmail ?? 'maya.lin@gmail.com';
@@ -306,6 +330,150 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   return (
     <div className="w-full space-y-4">
+      {/* Appearance (Light: white + light purple, Dark: black + light purple) */}
+      <section
+        className="rounded-[16px] border border-[#E2E8F0] bg-white p-6"
+        style={{boxShadow: 'var(--shadow-card)'}}
+      >
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F5F3FF] text-[#7C3AED]">
+            <Palette size={17} />
+          </div>
+          <div>
+            <h2 className="font-display text-[15px] font-semibold text-[#0F172A]">
+              Appearance
+            </h2>
+            <p className="text-[12px] text-[#6B7280]">
+              Choose your preferred theme.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* Light Theme Card */}
+          <button
+            type="button"
+            onClick={() => handleSelectTheme('light')}
+            aria-pressed={activeTheme === 'light'}
+            className={`group flex flex-col overflow-hidden rounded-[14px] border-2 p-3 text-left transition-all cursor-pointer ${
+              activeTheme === 'light'
+                ? 'border-[#8B5CF6] bg-[#F5F3FF]'
+                : 'border-[#E2E8F0] bg-white hover:border-[#C4B5FD]'
+            }`}
+          >
+            {/* Preview swatch: White + Light Purple */}
+            <div
+              className="flex h-20 w-full flex-col justify-between rounded-[10px] border p-2.5"
+              style={{backgroundColor: '#FFFFFF', borderColor: '#E9E3F5'}}
+            >
+              <div className="flex items-center justify-between">
+                <span
+                  className="h-2.5 w-14 rounded-full"
+                  style={{backgroundColor: '#C4B5FD'}}
+                />
+                <span
+                  className="h-3.5 w-3.5 rounded-full"
+                  style={{backgroundColor: '#A78BFA'}}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <span
+                  className="block h-2 w-4/5 rounded-full"
+                  style={{backgroundColor: '#EDE9FE'}}
+                />
+                <span
+                  className="block h-2 w-1/2 rounded-full"
+                  style={{backgroundColor: '#DDD6FE'}}
+                />
+              </div>
+            </div>
+
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Sun size={15} style={{color: '#7C3AED'}} />
+                <div>
+                  <div className="text-[13.5px] font-semibold text-[#0F172A]">
+                    Light theme
+                  </div>
+                  <div className="text-[11.5px] text-[#64748B]">
+                    White & light purple
+                  </div>
+                </div>
+              </div>
+              {activeTheme === 'light' && (
+                <span
+                  className="flex h-5 w-5 items-center justify-center rounded-full"
+                  style={{backgroundColor: '#7C3AED', color: '#FFFFFF'}}
+                >
+                  <Check size={12} strokeWidth={3} />
+                </span>
+              )}
+            </div>
+          </button>
+
+          {/* Dark Theme Card */}
+          <button
+            type="button"
+            onClick={() => handleSelectTheme('dark')}
+            aria-pressed={activeTheme === 'dark'}
+            className={`group flex flex-col overflow-hidden rounded-[14px] border-2 p-3 text-left transition-all cursor-pointer ${
+              activeTheme === 'dark'
+                ? 'border-[#A78BFA] bg-[#F5F3FF]'
+                : 'border-[#E2E8F0] bg-white hover:border-[#C4B5FD]'
+            }`}
+          >
+            {/* Preview swatch: Black + Light Purple */}
+            <div
+              className="flex h-20 w-full flex-col justify-between rounded-[10px] border p-2.5"
+              style={{backgroundColor: '#09090B', borderColor: '#2C253D'}}
+            >
+              <div className="flex items-center justify-between">
+                <span
+                  className="h-2.5 w-14 rounded-full"
+                  style={{backgroundColor: '#A78BFA'}}
+                />
+                <span
+                  className="h-3.5 w-3.5 rounded-full"
+                  style={{backgroundColor: '#C4B5FD'}}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <span
+                  className="block h-2 w-4/5 rounded-full"
+                  style={{backgroundColor: '#2A1F47'}}
+                />
+                <span
+                  className="block h-2 w-1/2 rounded-full"
+                  style={{backgroundColor: '#3E3357'}}
+                />
+              </div>
+            </div>
+
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Moon size={15} style={{color: '#A78BFA'}} />
+                <div>
+                  <div className="text-[13.5px] font-semibold text-[#0F172A]">
+                    Dark theme
+                  </div>
+                  <div className="text-[11.5px] text-[#64748B]">
+                    Black & light purple
+                  </div>
+                </div>
+              </div>
+              {activeTheme === 'dark' && (
+                <span
+                  className="flex h-5 w-5 items-center justify-center rounded-full"
+                  style={{backgroundColor: '#A78BFA', color: '#09090B'}}
+                >
+                  <Check size={12} strokeWidth={3} />
+                </span>
+              )}
+            </div>
+          </button>
+        </div>
+      </section>
+
       {/* Account & Security */}
       <section
         className="rounded-[16px] border border-[#E2E8F0] bg-white p-6"

@@ -7,7 +7,6 @@ import {
   Home,
   IdCard,
   MessageCircle,
-  ShieldCheck,
   Store,
   Users,
   X,
@@ -89,14 +88,6 @@ const NAV_ENTRIES: NavEntry[] = [
   {id: 'collaboration', tab: 'collab_explore', label: 'Collaboration', icon: Handshake},
   {id: 'supporters', tab: 'supporters', label: 'Supporters', icon: Users},
   {id: 'billing', tab: 'billing', label: 'E-Passport', icon: IdCard},
-  {
-    id: 'official',
-    tab: 'official',
-    label: 'KEVORD Official',
-    icon: ShieldCheck,
-    bold: true,
-    accentIcon: true,
-  },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({

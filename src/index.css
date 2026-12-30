@@ -4,51 +4,93 @@
   --font-sans: "DM Sans", "Fluent Emoji Color", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans", "Fluent Emoji Color", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", ui-sans-serif, system-ui, sans-serif;
 
-  /* Navy + White Primary Brand Tokens */
-  --color-navy-950: #0A1628;
-  --color-navy-900: #0F172A;
-  --color-navy-800: #1E293B;
-  --color-navy-700: #1E3A8A;
-  --color-navy-600: #1D4ED8;
-  --color-navy-100: #E2E8F0;
-  --color-navy-50: #F1F5F9;
+  /* Light Purple + White / Black Primary Brand Tokens */
+  --color-navy-950: #09090B;
+  --color-navy-900: #1E1B2E;
+  --color-navy-800: #2E2647;
+  --color-navy-700: #6D28D9;
+  --color-navy-600: #7C3AED;
+  --color-navy-100: #EDE9FE;
+  --color-navy-50: #F5F3FF;
 
-  /* Legacy alias tokens updated to Navy so existing class refs stay cohesive */
-  --color-violet-primary: #0F172A;
-  --color-violet-deep: #0F172A;
-  --color-violet-accent: #1E3A8A;
-  --color-lavender: #CBD5E1;
-  --color-lavender-light: #E2E8F0;
-  --color-lavender-soft: #F1F5F9;
+  /* Light Purple Accent Tokens */
+  --color-violet-primary: #7C3AED;
+  --color-violet-deep: #5B21B6;
+  --color-violet-accent: #8B5CF6;
+  --color-lavender: #C4B5FD;
+  --color-lavender-light: #DDD6FE;
+  --color-lavender-soft: #F5F3FF;
 
-  --color-page-bg: #F8FAFC;
+  --color-page-bg: #FAF8FF;
   --color-surface: #FFFFFF;
-  --color-border-hairline: #E2E8F0;
+  --color-border-hairline: #E9E3F5;
 
-  --color-ink-body: #0F172A;
-  --color-ink-menu: #334155;
-  --color-ink-muted: #64748B;
-  --color-ink-placeholder: #94A3B8;
+  --color-ink-body: #181326;
+  --color-ink-menu: #3B3354;
+  --color-ink-muted: #6B6285;
+  --color-ink-placeholder: #9A90B5;
 
   --color-success-bg: #DCFCE7;
   --color-success-text: #166534;
 
-  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
-  --shadow-passport: 0 12px 28px rgba(15, 23, 42, 0.22);
-  --shadow-fab: 0 8px 20px rgba(15, 23, 42, 0.26);
+  --shadow-card: 0 1px 3px rgba(109, 40, 217, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-passport: 0 12px 28px rgba(46, 16, 101, 0.24);
+  --shadow-fab: 0 8px 20px rgba(109, 40, 217, 0.28);
+}
+
+/* Light Theme (Default): White + Light Purple */
+:root,
+html[data-theme="light"] {
+  --app-bg: #FAF8FF;
+  --app-surface: #FFFFFF;
+  --app-surface-subtle: #F5F3FF;
+  --app-surface-hover: #EDE9FE;
+  --app-border: #E9E3F5;
+  --app-border-strong: #D8CCF5;
+  --app-text: #181326;
+  --app-text-secondary: #3B3354;
+  --app-text-muted: #6B6285;
+  --app-accent: #7C3AED;
+  --app-accent-soft: #EDE9FE;
+  --app-accent-text: #6D28D9;
+  --scrollbar-track: #F5F3FF;
+  --scrollbar-thumb: #D8CCF5;
+  --scrollbar-thumb-hover: #A78BFA;
+}
+
+/* Dark Theme: Black + Light Purple */
+[data-theme="dark"] {
+  --app-bg: #09090B;
+  --app-surface: #121218;
+  --app-surface-subtle: #1A1724;
+  --app-surface-hover: #251F36;
+  --app-border: #2C253D;
+  --app-border-strong: #3E3357;
+  --app-text: #F5F3FF;
+  --app-text-secondary: #DDD6FE;
+  --app-text-muted: #A69CC2;
+  --app-accent: #A78BFA;
+  --app-accent-soft: #2A1F47;
+  --app-accent-text: #C4B5FD;
+  --scrollbar-track: #121218;
+  --scrollbar-thumb: #3E3357;
+  --scrollbar-thumb-hover: #A78BFA;
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(167, 139, 250, 0.08);
+  --shadow-passport: 0 16px 36px rgba(0, 0, 0, 0.65);
+  --shadow-fab: 0 8px 24px rgba(167, 139, 250, 0.3);
 }
 
 @layer base {
   html {
-    background-color: #FFFFFF;
-    color: #0F172A;
+    background-color: var(--app-bg);
+    color: var(--app-text);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scrollbar-gutter: stable;
   }
 
-  /* Unified narrow slate scrollbar */
+  /* Unified narrow purple-tinted scrollbar */
   *::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -61,25 +103,26 @@
   }
 
   *::-webkit-scrollbar-track {
-    background: #F1F5F9;
+    background: var(--scrollbar-track);
     border-radius: 9999px;
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: #CBD5E1;
+    background-color: var(--scrollbar-thumb);
     border-radius: 9999px;
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background-color: #64748B;
+    background-color: var(--scrollbar-thumb-hover);
   }
 
   body {
     margin: 0;
-    background-color: #FFFFFF;
-    color: #0F172A;
+    background-color: var(--app-bg);
+    color: var(--app-text);
     font-size: 14px;
     line-height: 1.5;
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -87,7 +130,7 @@
   }
 
   button, a, input, textarea, select {
-    outline-color: #1E3A8A;
+    outline-color: var(--app-accent);
   }
 
   button:focus-visible,
@@ -95,7 +138,7 @@
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: 2px solid #1E3A8A;
+    outline: 2px solid var(--app-accent);
     outline-offset: 2px;
   }
 
@@ -103,6 +146,200 @@
     image-rendering: high-quality;
     max-width: 100%;
   }
+}
+
+/* =====================================================================
+   Light Theme: subtle White + Light Purple polish over neutral slate utilities
+   ===================================================================== */
+html[data-theme="light"] .bg-\[\#F8FAFC\] {
+  background-color: #FAF8FF;
+}
+html[data-theme="light"] .bg-\[\#F1F5F9\] {
+  background-color: #F3EEFF;
+}
+html[data-theme="light"] .border-\[\#E2E8F0\],
+html[data-theme="light"] .divide-\[\#E2E8F0\] > :not(:first-child) {
+  border-color: #E9E3F5;
+}
+html[data-theme="light"] .border-\[\#CBD5E1\] {
+  border-color: #D8CCF5;
+}
+html[data-theme="light"] .hover\:bg-\[\#F1F5F9\]:hover {
+  background-color: #EDE9FE;
+}
+html[data-theme="light"] .hover\:bg-\[\#F8FAFC\]:hover {
+  background-color: #F5F3FF;
+}
+html[data-theme="light"] .bg-\[\#0F172A\] {
+  background-color: #7C3AED;
+}
+html[data-theme="light"] .hover\:bg-\[\#1E293B\]:hover {
+  background-color: #6D28D9;
+}
+html[data-theme="light"] .text-\[\#1E3A8A\] {
+  color: #6D28D9;
+}
+html[data-theme="light"] .bg-\[\#0A66C2\] {
+  background-color: #7C3AED;
+}
+html[data-theme="light"] .hover\:bg-\[\#004182\]:hover {
+  background-color: #6D28D9;
+}
+
+/* =====================================================================
+   Dark Theme: Black + Light Purple across surfaces, borders, text, inputs
+   ===================================================================== */
+[data-theme="dark"] .bg-white,
+[data-theme="dark"] .bg-white\/95,
+[data-theme="dark"] .bg-white\/90 {
+  background-color: #121218;
+}
+[data-theme="dark"] .hover\:bg-white:hover {
+  background-color: #1A1724;
+}
+[data-theme="dark"] .bg-\[\#F8FAFC\],
+[data-theme="dark"] .bg-\[\#FAF8FF\] {
+  background-color: #0E0D14;
+}
+[data-theme="dark"] .bg-\[\#F1F5F9\],
+[data-theme="dark"] .bg-\[\#F3F4F6\],
+[data-theme="dark"] .bg-\[\#F5F3FF\] {
+  background-color: #1D1829;
+}
+[data-theme="dark"] .hover\:bg-\[\#F1F5F9\]:hover,
+[data-theme="dark"] .hover\:bg-\[\#F3F4F6\]:hover,
+[data-theme="dark"] .hover\:bg-\[\#F8FAFC\]:hover {
+  background-color: #262038;
+}
+[data-theme="dark"] .bg-\[\#E2E8F0\],
+[data-theme="dark"] .bg-\[\#CBD5E1\] {
+  background-color: #2C253D;
+}
+[data-theme="dark"] .bg-\[\#EFF6FF\] {
+  background-color: #231A3D;
+}
+[data-theme="dark"] .hover\:bg-\[\#EFF6FF\]:hover {
+  background-color: #2D224D;
+}
+
+/* Light purple primary action buttons in dark mode */
+[data-theme="dark"] .bg-\[\#0F172A\],
+[data-theme="dark"] .bg-\[\#0A66C2\] {
+  background-color: #A78BFA;
+  color: #09090B;
+}
+[data-theme="dark"] .hover\:bg-\[\#1E293B\]:hover,
+[data-theme="dark"] .hover\:bg-\[\#004182\]:hover {
+  background-color: #C4B5FD;
+  color: #09090B;
+}
+[data-theme="dark"] .bg-\[\#0F172A\] .text-white,
+[data-theme="dark"] .bg-\[\#0A66C2\] .text-white {
+  color: #09090B;
+}
+[data-theme="dark"] .bg-\[\#0F172A\]\/40 {
+  background-color: rgba(0, 0, 0, 0.72);
+}
+
+/* Borders & Dividers */
+[data-theme="dark"] .border-\[\#E2E8F0\],
+[data-theme="dark"] .border-\[\#F1F5F9\],
+[data-theme="dark"] .border-\[\#E9E3F5\],
+[data-theme="dark"] .divide-\[\#E2E8F0\] > :not(:first-child),
+[data-theme="dark"] .divide-\[\#F1F5F9\] > :not(:first-child) {
+  border-color: #2C253D;
+}
+[data-theme="dark"] .border-\[\#CBD5E1\],
+[data-theme="dark"] .border-\[\#64748B\] {
+  border-color: #3E3357;
+}
+[data-theme="dark"] .border-\[\#F8FAFC\],
+[data-theme="dark"] .border-white {
+  border-color: #121218;
+}
+[data-theme="dark"] .hover\:border-\[\#CBD5E1\]:hover,
+[data-theme="dark"] .hover\:border-\[\#0F172A\]:hover {
+  border-color: #A78BFA;
+}
+[data-theme="dark"] .border-\[\#2563EB\] {
+  border-color: #A78BFA;
+}
+[data-theme="dark"] .ring-white {
+  --tw-ring-color: #121218;
+}
+
+/* Typography */
+[data-theme="dark"] .text-\[\#0F172A\],
+[data-theme="dark"] .text-\[\#1F2937\],
+[data-theme="dark"] .text-\[\#1E293B\] {
+  color: #F5F3FF;
+}
+[data-theme="dark"] .text-\[\#334155\],
+[data-theme="dark"] .text-\[\#374151\],
+[data-theme="dark"] .text-\[\#475569\] {
+  color: #D4CEE6;
+}
+[data-theme="dark"] .text-\[\#4B5563\],
+[data-theme="dark"] .text-\[\#64748B\],
+[data-theme="dark"] .text-\[\#6B7280\],
+[data-theme="dark"] .text-\[\#94A3B8\] {
+  color: #A69CC2;
+}
+[data-theme="dark"] .hover\:text-\[\#0F172A\]:hover {
+  color: #FFFFFF;
+}
+[data-theme="dark"] .text-\[\#1E3A8A\],
+[data-theme="dark"] .text-\[\#2563EB\],
+[data-theme="dark"] .text-\[\#0A66C2\],
+[data-theme="dark"] .text-\[\#7C3AED\] {
+  color: #C4B5FD;
+}
+[data-theme="dark"] .hover\:text-\[\#2563EB\]:hover,
+[data-theme="dark"] .hover\:text-\[\#0A66C2\]:hover {
+  color: #DDD6FE;
+}
+
+/* Preserve readable white text on dark red / golden / green semantic buttons */
+[data-theme="dark"] .bg-\[\#DC2626\],
+[data-theme="dark"] .bg-\[\#D97706\],
+[data-theme="dark"] .bg-\[\#059669\] {
+  color: #FFFFFF;
+}
+
+/* Verified Golden Passport card in dark mode */
+[data-theme="dark"] .bg-\[\#FFFBEB\] {
+  background-color: #1F1A12;
+}
+[data-theme="dark"] .text-\[\#92400E\] {
+  color: #FCD34D;
+}
+[data-theme="dark"] .text-\[\#B45309\] {
+  color: #FBBF24;
+}
+
+/* Inputs & placeholders */
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background-color: #0E0D14;
+  border-color: #3E3357;
+  color: #F5F3FF;
+}
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: #7D7399;
+}
+
+/* Danger panel dark adaptation */
+[data-theme="dark"] .bg-\[\#FEF2F2\] {
+  background-color: #261217;
+}
+[data-theme="dark"] .border-\[\#FECACA\] {
+  border-color: #5C2230;
+}
+[data-theme="dark"] .text-\[\#991B1B\],
+[data-theme="dark"] .text-\[\#B91C1C\] {
+  color: #FCA5A5;
 }
 
 @keyframes chatPopIn {

@@ -44,7 +44,7 @@ import {
 import {INITIAL_PROFILE} from '../data/mockData';
 import {uploadMediaFile} from '../services/storageService';
 import {ConfirmDialog} from './ConfirmDialog';
-import {ImageCropModal} from './ImageCropModal';
+import {ImageCropModal, type CropAspectPreset} from './ImageCropModal';
 import {ImageLightbox} from './ImageLightbox';
 import {
   REACTION_BY_ID,
@@ -127,6 +127,7 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
   const [tag, setTag] = useState<FeedPost['tag']>('Tip');
   const [body, setBody] = useState('');
   const [media, setMedia] = useState<FeedPost['media'] | undefined>(undefined);
+  const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [isScheduled, setIsScheduled] = useState(false);
@@ -135,6 +136,33 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
   );
   const [scheduleError, setScheduleError] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const POST_IMAGE_PRESETS: CropAspectPreset[] = [
+    {
+      id: 'square',
+      label: 'Square (1:1)',
+      dimensionsLabel: '1080 × 1080 px',
+      aspect: 1,
+      maxOutputWidth: 1080,
+      maxOutputHeight: 1080,
+    },
+    {
+      id: 'landscape',
+      label: 'Landscape (1.91:1)',
+      dimensionsLabel: '1200 × 627 px',
+      aspect: 1200 / 627,
+      maxOutputWidth: 1200,
+      maxOutputHeight: 627,
+    },
+    {
+      id: 'portrait',
+      label: 'Portrait (4:5)',
+      dimensionsLabel: '1080 × 1350 px',
+      aspect: 4 / 5,
+      maxOutputWidth: 1080,
+      maxOutputHeight: 1350,
+    },
+  ];
 
   useEffect(() => {
     if (!open) return;
@@ -151,12 +179,8 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
 
   if (!open) return null;
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  const commitPostMediaFile = async (file: File) => {
     const isVideo = file.type.startsWith('video/');
-
     setUploadingMedia(true);
     setUploadError('');
     try {
@@ -172,12 +196,26 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
       );
     } finally {
       setUploadingMedia(false);
+      setPendingCropFile(null);
     }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.type.startsWith('image/') && file.type !== 'image/gif') {
+      setUploadError('');
+      setPendingCropFile(file);
+      return;
+    }
+    await commitPostMediaFile(file);
   };
 
   const resetForm = () => {
     setBody('');
     setMedia(undefined);
+    setPendingCropFile(null);
     setUploadError('');
     setIsScheduled(false);
     setScheduleError('');
@@ -340,6 +378,10 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
               )}
             </div>
 
+            <p className="mt-1.5 text-[11px] text-[#64748B]">
+              Square (1:1): 1080 × 1080 px · Landscape (1.91:1): 1200 × 627 px · Portrait (4:5): 1080 × 1350 px
+            </p>
+
             {uploadError && (
               <p className="mt-2 text-[12px] font-medium text-[#DC2626]">
                 {uploadError}
@@ -453,6 +495,17 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
           </div>
         </form>
       </div>
+      <ImageCropModal
+        file={pendingCropFile}
+        shape="rect"
+        aspect={1}
+        aspectPresets={POST_IMAGE_PRESETS}
+        title="Adjust post image"
+        subtitle="Choose Square (1:1), Landscape (1.91:1), or Portrait (4:5)."
+        saving={uploadingMedia}
+        onCancel={() => setPendingCropFile(null)}
+        onConfirm={(croppedFile) => commitPostMediaFile(croppedFile)}
+      />
     </div>
   );
 };
@@ -1041,8 +1094,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                               {PROFILE_BADGE_OPTIONS.map((optionKey) => {
                                 const meta = PROFILE_BADGE_META[optionKey];
                                 const selected = badge === optionKey;
-                                const locked =
-                                  !passportOwned && optionKey !== 'none';
+                                const locked = false;
                                 return (
                                   <button
                                     key={optionKey}
@@ -1112,6 +1164,9 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                           )}
                         </div>
                       </div>
+                      <p className="w-full text-[11px] text-[#64748B]">
+                        Profile photo: 400 × 400 px or 800 × 800 px (1:1 square) · Banner: 1584 × 396 px (4:1)
+                      </p>
                     </div>
                   </div>
 
@@ -1897,11 +1952,18 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       <ImageCropModal
         file={cropState?.file ?? null}
         shape={cropState?.target === 'avatar' ? 'circle' : 'rect'}
-        aspect={cropState?.target === 'avatar' ? 1 : 4.8}
+        aspect={cropState?.target === 'avatar' ? 1 : 4}
+        maxOutputWidth={cropState?.target === 'avatar' ? 800 : 1584}
+        maxOutputHeight={cropState?.target === 'avatar' ? 800 : 396}
         title={
           cropState?.target === 'avatar'
             ? 'Adjust profile photo'
             : 'Adjust profile banner'
+        }
+        subtitle={
+          cropState?.target === 'avatar'
+            ? 'Recommended: 400 × 400 px or 800 × 800 px (aspect ratio 1:1 square).'
+            : 'Recommended dimensions: 1584 × 396 px (aspect ratio 4:1).'
         }
         saving={uploadingTarget !== null}
         onCancel={() => setCropState(null)}

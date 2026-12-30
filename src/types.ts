@@ -24,6 +24,7 @@ export type NavTab =
   | 'supporters'
   | 'notifications'
   | 'billing'
+  | 'my_passport'
   | 'owner_requests'
   | 'owner_updates'
   | 'settings';
@@ -141,6 +142,8 @@ export interface ExperienceItem {
   period: string;
   employmentType?: string;
   location?: string;
+  locationType?: string;
+  foundVia?: string;
   companyLogoUrl?: string;
   startMonth?: string;
   startYear?: string;
@@ -159,12 +162,28 @@ export interface SkillItem {
   verifiedAt?: string;
 }
 
+export interface CertificateMediaItem {
+  id: string;
+  title: string;
+  url: string;
+  type: 'image' | 'document' | 'link';
+}
+
 export interface CertificateItem {
   id: string;
   title: string;
   issuer: string;
   date: string;
   verified: boolean;
+  issuerLogoUrl?: string;
+  issueMonth?: string;
+  issueYear?: string;
+  expirationMonth?: string;
+  expirationYear?: string;
+  credentialId?: string;
+  credentialUrl?: string;
+  skills?: string[];
+  media?: CertificateMediaItem[];
 }
 
 export interface ProjectItem {
@@ -173,6 +192,7 @@ export interface ProjectItem {
   period: string;
   summary: string;
   stack: string[];
+  media?: CertificateMediaItem[];
 }
 
 export type ProfileBadge = 'none' | 'available' | 'hiring';
@@ -181,6 +201,12 @@ export interface EducationItem {
   id: string;
   institution: string;
   degree: string;
+  fieldOfStudy?: string;
+  schoolLogoUrl?: string;
+  startMonth?: string;
+  startYear?: string;
+  endMonth?: string;
+  endYear?: string;
   period: string;
 }
 
@@ -188,6 +214,7 @@ export interface PortfolioLinkItem {
   id: string;
   label: string;
   url: string;
+  logoUrl?: string;
 }
 
 export type StaffRole = 'owner' | 'admin' | 'support_admin' | 'editor' | null;
@@ -289,11 +316,15 @@ export interface EcosystemRecord {
 export interface UserProfile {
   id?: string;
   firstName: string;
+  lastName?: string;
+  additionalName?: string;
   fullName: string;
   initials: string;
   headline: string;
   passportRole: string;
   location: string;
+  country?: string;
+  city?: string;
   supportersCount?: number;
   connectionsLabel: string;
   badge?: ProfileBadge;

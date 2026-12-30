@@ -142,6 +142,12 @@ const LAUNCHER_APPS: {
   icon: React.ComponentType<{size?: number; strokeWidth?: number; className?: string}>;
 }[] = [
   {
+    id: 'official',
+    name: 'Official Kevord',
+    subtitle: 'Updates & announcements',
+    icon: ShieldCheck,
+  },
+  {
     id: 'events',
     name: 'Events',
     subtitle: 'Sessions & meetups',
@@ -443,7 +449,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-[60px] w-full items-center gap-2.5 border-b border-[#E2E8F0] bg-white/95 px-3 backdrop-blur-xs sm:px-5 lg:px-6">
+    <header className="sticky top-0 z-40 flex h-[60px] w-full items-center gap-2.5 border-b border-[#E2E8F0] bg-white/95 px-3 backdrop-blur-xs sm:px-5 lg:px-6">
       {/* Mobile menu trigger */}
       <button
         type="button"
@@ -1035,7 +1041,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             aria-expanded={profileOpen}
             className="flex h-9 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white pl-1 pr-2 transition-colors hover:bg-[#F8FAFC] cursor-pointer"
           >
-            <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0F172A] text-[11px] font-semibold text-white">
+            <span className="relative flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-[#0F172A] text-[11px] font-semibold text-white">
               {profile?.avatarUrl ? (
                 <img
                   src={profile.avatarUrl}
@@ -1087,7 +1093,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 role="menuitem"
                 onClick={() => {
                   setProfileOpen(false);
-                  onNavigate('billing');
+                  onNavigate('my_passport');
                 }}
                 className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
               >

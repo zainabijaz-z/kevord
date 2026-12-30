@@ -763,12 +763,12 @@ export const PostCard: React.FC<PostCardProps> = ({
             className="group relative -mx-[18px] mt-3 block w-[calc(100%+36px)] overflow-hidden bg-[#0F172A] text-left cursor-pointer"
           >
             {post.media.type === 'image' ? (
-              <div className="relative w-full overflow-hidden bg-[#0F172A]">
+              <div className="relative w-full overflow-hidden bg-[#F8FAFC]">
                 <img
                   src={post.media.url}
                   alt={post.media.name || 'Post attachment'}
                   onError={() => setMediaLoadFailed(true)}
-                  className="block max-h-[420px] min-h-[240px] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                  className="mx-auto block max-h-[680px] w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.01]"
                 />
               </div>
             ) : (
@@ -940,7 +940,7 @@ export const PostCard: React.FC<PostCardProps> = ({
 
                 return (
                   <div key={comment.id} className="flex items-start gap-2.5">
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E2E8F0] text-[11px] font-semibold text-[#0F172A]">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E2E8F0] text-[11px] font-semibold text-[#0F172A]">
                       {comment.authorInitials}
                     </div>
 
@@ -1171,7 +1171,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F1F5F9]/55 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#CBD5E1] text-[10px] font-semibold text-[#0F172A]">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#CBD5E1] text-[10.5px] font-semibold text-[#0F172A]">
                       {activeModalComment.authorInitials}
                     </div>
                     <span className="truncate text-[12px] font-semibold text-[#1F2937]">
@@ -1402,9 +1402,25 @@ export const PostCard: React.FC<PostCardProps> = ({
             {/* Modal Header */}
             <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4">
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full bg-[#CBD5E1] text-[13px] font-semibold text-[#0F172A]">
-                  {post.authorInitials}
-                </div>
+                {(() => {
+                  const safeModalAvatar = getSafeImageUrl(authorAvatarUrl);
+                  if (safeModalAvatar) {
+                    return (
+                      <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#CBD5E1]">
+                        <img
+                          src={safeModalAvatar}
+                          alt={post.authorName}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    );
+                  }
+                  return (
+                    <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-[#CBD5E1] text-[13px] font-semibold text-[#0F172A]">
+                      {post.authorInitials}
+                    </div>
+                  );
+                })()}
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <span className="truncate text-[14px] font-semibold leading-tight text-[#1F2937]">

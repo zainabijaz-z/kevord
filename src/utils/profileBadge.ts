@@ -10,14 +10,14 @@ export interface ProfileBadgeMeta {
 export const PROFILE_BADGE_META: Record<ProfileBadge, ProfileBadgeMeta> = {
   none: {
     key: 'none',
-    label: 'Default',
-    meaning: 'Online',
+    label: 'Online',
+    meaning: 'Online (Default)',
     dotClass: 'bg-[#22C55E]',
   },
   available: {
     key: 'available',
-    label: 'Available',
-    meaning: 'Available for work',
+    label: 'Open to work',
+    meaning: 'Open to work',
     dotClass: 'bg-[#3B82F6]',
   },
   hiring: {
@@ -93,9 +93,8 @@ export function isOnlineWithinGrace(lastSeenAt?: string | null): boolean {
 
 export function resolveProfileBadge(
   badge?: ProfileBadge,
-  hasPassport = true
+  _hasPassport = true
 ): ProfileBadge {
-  if (!hasPassport) return 'none';
   if (badge === 'hiring' || badge === 'available' || badge === 'none') {
     return badge;
   }

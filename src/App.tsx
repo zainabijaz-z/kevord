@@ -33,6 +33,7 @@ import {
   PassportVerifyModal,
 } from './components/Modals';
 import {CustomHtmlOverrideView} from './components/CustomHtmlOverrideView';
+import {ProfileIntroModal} from './components/ProfileIntroModal';
 import {
   OwnerAcceptPassportModal,
   PassportPaymentModal,
@@ -41,6 +42,7 @@ import {PostCard} from './components/PostCard';
 import {RightSidebar} from './components/RightSidebar';
 import {Sidebar} from './components/Sidebar';
 import {TopBar} from './components/TopBar';
+import {applyAppTheme, getStoredTheme, type AppTheme} from './utils/theme';
 
 const BillingView = lazy(() =>
   import('./components/BillingView').then((m) => ({default: m.BillingView}))
@@ -863,6 +865,11 @@ export default function App() {
   const [settings, setSettings] = useState<SettingsState>(
     isSupabaseConfigured ? DEFAULT_LIVE_SETTINGS : INITIAL_SETTINGS
   );
+  const [theme, setTheme] = useState<AppTheme>(() => getStoredTheme());
+
+  useEffect(() => {
+    applyAppTheme(theme);
+  }, [theme]);
 
   // Modal states
   const [newPostOpen, setNewPostOpen] = useState(false);
@@ -870,6 +877,7 @@ export default function App() {
     'post' | 'photo' | 'video' | 'article'
   >('post');
   const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [editIntroOpen, setEditIntroOpen] = useState(false);
   const [editProfileSection, setEditProfileSection] =
     useState<EditProfileSection>('basic');
   const [editProfileAutoAddExp, setEditProfileAutoAddExp] = useState(false);
@@ -1558,6 +1566,22 @@ export default function App() {
       return;
     }
 
+    const findLocalVerifiedMatch = (): UserProfile | null => {
+      const normalized = verifyPassportId.trim().toUpperCase();
+      if (
+        hasActivePassport(profile) &&
+        profile.passportId.trim().toUpperCase() === normalized
+      ) {
+        return profile;
+      }
+      const dirMatch = directoryProfiles.find(
+        (dp) =>
+          hasActivePassport(dp) &&
+          dp.passportId.trim().toUpperCase() === normalized
+      );
+      return dirMatch ?? null;
+    };
+
     let cancelled = false;
     setVerifyLookupLoading(true);
     fetchVerifiedPassportById(verifyPassportId)
@@ -1567,18 +1591,10 @@ export default function App() {
           setVerifiedPassportProfile(found);
           return;
         }
-        if (
-          !isSupabaseConfigured &&
-          hasActivePassport(profile) &&
-          profile.passportId.toUpperCase() === verifyPassportId
-        ) {
-          setVerifiedPassportProfile(profile);
-          return;
-        }
-        setVerifiedPassportProfile(null);
+        setVerifiedPassportProfile(findLocalVerifiedMatch());
       })
       .catch(() => {
-        if (!cancelled) setVerifiedPassportProfile(null);
+        if (!cancelled) setVerifiedPassportProfile(findLocalVerifiedMatch());
       })
       .finally(() => {
         if (!cancelled) setVerifyLookupLoading(false);
@@ -1587,7 +1603,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [verifyPassportId, profile]);
+  }, [verifyPassportId, profile, directoryProfiles]);
 
   // Load public live release state on boot and stay updated live via SSE + Supabase Realtime
   // (runs even when signed out so Go Live .html / Remove .html switches every visitor immediately)
@@ -6530,27 +6546,42 @@ export default function App() {
     : undefined;
 
   if (verifyPassportId) {
+    const verifyPosts = verifiedPassportProfile
+      ? posts.filter((p) => {
+          if (verifiedPassportProfile.id && p.authorId) {
+            return p.authorId === verifiedPassportProfile.id;
+          }
+          return (
+            p.authorName.trim().toLowerCase() ===
+            verifiedPassportProfile.fullName.trim().toLowerCase()
+          );
+        })
+      : [];
+
     return (
-      <div className="min-h-screen bg-[#F6F5FA] text-[#1F2937]">
-        <div className="mx-auto max-w-[960px] px-5 py-6 sm:px-8 sm:py-8">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#DDD6FE] bg-white px-5 py-3.5">
+      <div
+        data-theme="dark"
+        className="min-h-screen bg-[#09090B] text-[#F5F3FF]"
+      >
+        <div className="mx-auto max-w-[960px] px-4 py-6 sm:px-8 sm:py-8">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#2C253D] bg-[#121218] px-5 py-3.5 shadow-lg">
             <button
               type="button"
               onClick={closePassportVerificationView}
-              className="inline-flex h-[36px] items-center gap-2 rounded-[10px] border border-[#E7E6EB] bg-[#F8F7FC] px-3.5 text-[13px] font-semibold text-[#4C1D95] transition-colors hover:bg-[#EDE9FE] cursor-pointer"
+              className="inline-flex h-[36px] items-center gap-2 rounded-[10px] border border-[#3E3357] bg-[#1D1829] px-3.5 text-[13px] font-semibold text-[#DDD6FE] transition-colors hover:border-[#A78BFA] hover:bg-[#2A1F47] cursor-pointer"
             >
               <ArrowLeft size={15} />
               <span>{isLoggedOut ? 'Go to sign in' : 'Back to workspace'}</span>
             </button>
 
-            <div className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#4C1D95]">
-              <ShieldCheck size={16} className="text-[#166534]" />
-              <span>Kevord E-Passport Verification · {verifyPassportId}</span>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#3E3357] bg-[#1D1829] px-3.5 py-1.5 text-[12px] font-semibold text-[#C4B5FD]">
+              <ShieldCheck size={15} className="text-[#4ADE80]" />
+              <span>Verified Kevord E-Passport · {verifyPassportId}</span>
             </div>
           </div>
 
           {verifyLookupLoading ? (
-            <div className="rounded-[18px] border border-[#E7E6EB] bg-white p-10 text-center text-[13px] font-medium text-[#6B7280]">
+            <div className="rounded-[18px] border border-[#2C253D] bg-[#121218] p-12 text-center text-[13.5px] font-medium text-[#A69CC2]">
               Verifying E-Passport {verifyPassportId}...
             </div>
           ) : verifiedPassportProfile ? (
@@ -6559,18 +6590,20 @@ export default function App() {
               isOwnProfile={false}
               onEditProfile={() => {}}
               onVerifyPassport={() => setVerifyModalOpen(true)}
+              recentPosts={verifyPosts}
+              allPosts={posts}
             />
           ) : (
-            <div className="rounded-[18px] border border-[#E7E6EB] bg-white p-8 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#EDE9FE] text-[#6D28D9]">
+            <div className="rounded-[18px] border border-[#2C253D] bg-[#121218] p-10 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#3E3357] bg-[#2A1F47] text-[#C4B5FD]">
                 <ShieldAlert size={22} />
               </div>
-              <h1 className="mt-3 font-display text-[18px] font-semibold text-[#1F2937]">
+              <h1 className="mt-3 font-display text-[18px] font-semibold text-[#F5F3FF]">
                 Unverified or invalid E-Passport
               </h1>
-              <p className="mx-auto mt-1.5 max-w-md text-[13px] text-[#6B7280]">
+              <p className="mx-auto mt-1.5 max-w-md text-[13px] text-[#A69CC2]">
                 No active, verified Kevord E-Passport matched ID{' '}
-                <span className="font-semibold text-[#1F2937]">
+                <span className="font-semibold text-[#DDD6FE]">
                   {verifyPassportId}
                 </span>
                 .
@@ -6578,7 +6611,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={closePassportVerificationView}
-                className="mt-5 h-[38px] rounded-[10px] bg-[#6D28D9] px-5 text-[13px] font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+                className="mt-5 h-[38px] rounded-[10px] bg-[#A78BFA] px-5 text-[13px] font-semibold text-[#09090B] transition-colors hover:bg-[#C4B5FD] cursor-pointer"
               >
                 Return to Kevord
               </button>
@@ -7124,6 +7157,20 @@ export default function App() {
           {previewPostId && posts.some((p) => p.id === previewPostId) ? (
             (() => {
               const fullPost = posts.find((p) => p.id === previewPostId)!;
+              const isOwnFullPost =
+                (fullPost.authorId &&
+                  (fullPost.authorId === liveProfile.id ||
+                    fullPost.authorId === liveProfile.passportId)) ||
+                fullPost.authorName.trim().toLowerCase() ===
+                  liveProfile.fullName.trim().toLowerCase();
+              const fullPostAuthorAvatarUrl = isOwnFullPost
+                ? liveProfile.avatarUrl
+                : liveDirectoryProfiles.find((dp) =>
+                    fullPost.authorId && dp.id
+                      ? dp.id === fullPost.authorId
+                      : dp.fullName.trim().toLowerCase() ===
+                        fullPost.authorName.trim().toLowerCase()
+                  )?.avatarUrl;
               return (
                 <section className="mx-auto w-full max-w-[780px] space-y-4 pb-10">
                   <div className="flex items-center justify-between gap-3">
@@ -7133,7 +7180,7 @@ export default function App() {
                       className="inline-flex h-[36px] items-center gap-2 rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 text-[13px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
                     >
                       <ArrowLeft size={15} />
-                      <span>Back to {activeTab === 'search' ? 'search' : 'feed'}</span>
+                      <span>Back to {activeTab === 'search' ? 'search' : activeTab === 'profile' ? 'profile' : 'feed'}</span>
                     </button>
                     <span className="rounded-full bg-[#F1F5F9] px-3 py-1 text-[12px] font-semibold text-[#0F172A]">
                       {fullPost.tag}
@@ -7142,6 +7189,7 @@ export default function App() {
                   <PostCard
                     key={fullPost.id}
                     post={fullPost}
+                    authorAvatarUrl={fullPostAuthorAvatarUrl}
                     isFullPage
                     currentUserId={activeActorId}
                     currentUserName={profile.fullName}
@@ -7237,6 +7285,232 @@ export default function App() {
                 setEditProfileAutoAddExp(false);
                 setEditProfileOpen(true);
               }}
+              onEditIntro={() => setEditIntroOpen(true)}
+              onUpdateBanner={async (nextBannerUrl) => {
+                const payload = {bannerUrl: nextBannerUrl || undefined};
+                if (isSupabaseConfigured) {
+                  const saved = await updateMyProfile({
+                    bannerUrl: nextBannerUrl || (null as unknown as string),
+                  });
+                  setProfile(saved);
+                  saveCachedProfile(saved);
+                } else {
+                  setProfile((prev) => {
+                    const next = {...prev, ...payload};
+                    saveCachedProfile(next);
+                    return next;
+                  });
+                }
+                showToast(nextBannerUrl ? 'Banner updated' : 'Banner removed');
+              }}
+              onUpdateAbout={async (nextAbout) => {
+                if (isSupabaseConfigured) {
+                  const saved = await updateMyProfile({about: nextAbout});
+                  setProfile(saved);
+                  saveCachedProfile(saved);
+                } else {
+                  setProfile((prev) => {
+                    const next = {...prev, about: nextAbout};
+                    saveCachedProfile(next);
+                    return next;
+                  });
+                }
+                showToast('Introduction updated');
+              }}
+              onUpdateBadge={async (nextBadge) => {
+                const label =
+                  nextBadge === 'available'
+                    ? 'Open to work (Blue)'
+                    : nextBadge === 'hiring'
+                      ? 'Hiring (Golden)'
+                      : 'Online (Green)';
+                if (isSupabaseConfigured) {
+                  const saved = await updateMyProfile({badge: nextBadge});
+                  setProfile(saved);
+                  saveCachedProfile(saved);
+                } else {
+                  setProfile((prev) => {
+                    const next = {...prev, badge: nextBadge};
+                    saveCachedProfile(next);
+                    return next;
+                  });
+                }
+                showToast(`Status set to ${label}`);
+              }}
+              onSaveExperienceList={async (nextExperience, toastMessage) => {
+                const expSkillNames = nextExperience.flatMap((exp) =>
+                  (exp.skills ?? []).map((s) => s.trim()).filter(Boolean)
+                );
+                const mergeSkills = (currentSkills: UserProfile['skills']) => {
+                  const existing = new Set(
+                    currentSkills.map((s) => s.name.trim().toLowerCase())
+                  );
+                  const extras: UserProfile['skills'] = [];
+                  for (const name of expSkillNames) {
+                    const key = name.toLowerCase();
+                    if (!existing.has(key)) {
+                      existing.add(key);
+                      extras.push({name, score: 25});
+                    }
+                  }
+                  return extras.length > 0
+                    ? [...currentSkills, ...extras]
+                    : currentSkills;
+                };
+
+                const nextSkills = mergeSkills(liveProfile.skills ?? []);
+                if (isSupabaseConfigured) {
+                  const saved = await updateMyProfile({
+                    experience: nextExperience,
+                    skills: nextSkills,
+                  });
+                  setProfile(saved);
+                  saveCachedProfile(saved);
+                } else {
+                  setProfile((prev) => {
+                    const next = {
+                      ...prev,
+                      experience: nextExperience,
+                      skills: mergeSkills(prev.skills ?? []),
+                    };
+                    saveCachedProfile(next);
+                    return next;
+                  });
+                }
+                showToast(toastMessage);
+              }}
+              onSaveCertificateList={async (
+                nextCertificates,
+                addedSkillNames,
+                toastMessage
+              ) => {
+                const mergeSkills = (currentSkills: UserProfile['skills']) => {
+                  const existing = new Set(
+                    currentSkills.map((s) => s.name.trim().toLowerCase())
+                  );
+                  const extras: UserProfile['skills'] = [];
+                  for (const raw of addedSkillNames) {
+                    const name = raw.trim();
+                    const key = name.toLowerCase();
+                    if (name && !existing.has(key)) {
+                      existing.add(key);
+                      extras.push({name, score: 25});
+                    }
+                  }
+                  return extras.length > 0
+                    ? [...currentSkills, ...extras]
+                    : currentSkills;
+                };
+
+                const nextSkills = mergeSkills(liveProfile.skills ?? []);
+                if (isSupabaseConfigured) {
+                  const saved = await updateMyProfile({
+                    certificates: nextCertificates,
+                    skills: nextSkills,
+                  });
+                  setProfile(saved);
+                  saveCachedProfile(saved);
+                } else {
+                  setProfile((prev) => {
+                    const next = {
+                      ...prev,
+                      certificates: nextCertificates,
+                      skills: mergeSkills(prev.skills ?? []),
+                    };
+                    saveCachedProfile(next);
+                    return next;
+                  });
+                }
+                showToast(toastMessage);
+              }}
+              onSaveProjectList={async (
+                nextProjects,
+                addedSkillNames,
+                toastMessage
+              ) => {
+                const mergeSkills = (currentSkills: UserProfile['skills']) => {
+                  const existing = new Set(
+                    currentSkills.map((s) => s.name.trim().toLowerCase())
+                  );
+                  const extras: UserProfile['skills'] = [];
+                  for (const raw of addedSkillNames) {
+                    const name = raw.trim();
+                    const key = name.toLowerCase();
+                    if (name && !existing.has(key)) {
+                      existing.add(key);
+                      extras.push({name, score: 25});
+                    }
+                  }
+                  return extras.length > 0
+                    ? [...currentSkills, ...extras]
+                    : currentSkills;
+                };
+
+                const nextSkills = mergeSkills(liveProfile.skills ?? []);
+                if (isSupabaseConfigured) {
+                  const saved = await updateMyProfile({
+                    projects: nextProjects,
+                    skills: nextSkills,
+                  });
+                  setProfile(saved);
+                  saveCachedProfile(saved);
+                } else {
+                  setProfile((prev) => {
+                    const next = {
+                      ...prev,
+                      projects: nextProjects,
+                      skills: mergeSkills(prev.skills ?? []),
+                    };
+                    saveCachedProfile(next);
+                    return next;
+                  });
+                }
+                showToast(toastMessage);
+              }}
+              onSaveSkillsList={async (nextSkills, toastMessage) => {
+                if (isSupabaseConfigured) {
+                  const saved = await updateMyProfile({skills: nextSkills});
+                  setProfile(saved);
+                  saveCachedProfile(saved);
+                } else {
+                  setProfile((prev) => {
+                    const next = {...prev, skills: nextSkills};
+                    saveCachedProfile(next);
+                    return next;
+                  });
+                }
+                showToast(toastMessage);
+              }}
+              onSaveEducationList={async (nextEducation, toastMessage) => {
+                if (isSupabaseConfigured) {
+                  const saved = await updateMyProfile({education: nextEducation});
+                  setProfile(saved);
+                  saveCachedProfile(saved);
+                } else {
+                  setProfile((prev) => {
+                    const next = {...prev, education: nextEducation};
+                    saveCachedProfile(next);
+                    return next;
+                  });
+                }
+                showToast(toastMessage);
+              }}
+              onSavePortfolioList={async (nextLinks, toastMessage) => {
+                if (isSupabaseConfigured) {
+                  const saved = await updateMyProfile({
+                    portfolioLinks: nextLinks,
+                  });
+                  setProfile(saved);
+                  saveCachedProfile(saved);
+                } else {
+                  setProfile((prev) => {
+                    const next = {...prev, portfolioLinks: nextLinks};
+                    saveCachedProfile(next);
+                    return next;
+                  });
+                }
+                showToast(toastMessage);
+              }}
               onVerifyPassport={() => setVerifyModalOpen(true)}
               onDeleteUser={handleDeleteUserByAdmin}
               deletingUser={deletingUserByAdmin}
@@ -7246,11 +7520,15 @@ export default function App() {
                 void handleOpenAdminManageSupporters(target)
               }
               initialSection={profileInitialSection}
-              recentPosts={posts.filter(
-                (p) =>
-                  p.authorId === activeDisplayedProfile.id ||
-                  p.authorName === activeDisplayedProfile.fullName
-              )}
+              recentPosts={posts.filter((p) => {
+                if (activeDisplayedProfile.id && p.authorId) {
+                  return p.authorId === activeDisplayedProfile.id;
+                }
+                return (
+                  p.authorName.trim().toLowerCase() ===
+                  activeDisplayedProfile.fullName.trim().toLowerCase()
+                );
+              })}
               allPosts={posts}
               onAddExperience={() => {
                 setEditProfileSection('experience');
@@ -7505,6 +7783,32 @@ export default function App() {
               onOpenUpdates={
                 isOwnerUser ? () => navigateToTab('owner_updates') : undefined
               }
+            />
+          )}
+
+          {activeTab === 'my_passport' && (
+            <BillingView
+              billing={billing}
+              profile={liveProfile}
+              passportPrice={passportPrice}
+              purchasingPassport={purchasingPassport}
+              passportPlans={passportPlans}
+              passportRequests={passportRequests}
+              submittingPassportType={submittingPassportType}
+              pendingWorkItems={isSupabaseConfigured ? pendingWorkItems : undefined}
+              activeJobs={liveProfile.activeJobsSummary}
+              appliedJobs={jobs.filter((j) => j.applied)}
+              verifiedOnly
+              onOpenDeposit={() => setBillingModalMode('deposit')}
+              onOpenWithdraw={() => setBillingModalMode('withdraw')}
+              onSelectPayoutMethod={handleSelectPayoutMethod}
+              onPurchasePassport={handlePurchasePassport}
+              onRequestPassport={handleRequestPassport}
+              onOpenPassportPayment={(req) => setPaymentModalRequest(req)}
+              onOpenPassportQr={() => setBillingModalMode('passport_qr')}
+              onOpenPassportVerify={() => setVerifyModalOpen(true)}
+              onBrowseOpportunities={() => navigateToTab('jobs')}
+              onOpenPlans={() => navigateToTab('billing')}
             />
           )}
 
@@ -7771,6 +8075,7 @@ export default function App() {
                   'supporters',
                   'notifications',
                   'billing',
+                  'my_passport',
                   'owner_requests',
                   'owner_updates',
                   'settings',
@@ -7835,6 +8140,16 @@ export default function App() {
             <SettingsView
               profile={liveProfile}
               settings={settings}
+              theme={theme}
+              onChangeTheme={(nextTheme) => {
+                setTheme(nextTheme);
+                applyAppTheme(nextTheme);
+                showToast(
+                  nextTheme === 'dark'
+                    ? 'Dark theme enabled'
+                    : 'Light theme enabled'
+                );
+              }}
               onToggleSetting={(key) => {
                 const nextValue = !settings[key];
                 setSettings((prev) => ({...prev, [key]: nextValue}));
@@ -7988,6 +8303,33 @@ export default function App() {
         onGoToBilling={() => {
           setViewedProfileName(null);
           setActiveTab('billing');
+        }}
+      />
+
+      <ProfileIntroModal
+        open={editIntroOpen}
+        profile={liveProfile}
+        onClose={() => setEditIntroOpen(false)}
+        onSave={async (updates) => {
+          if (isSupabaseConfigured) {
+            const saved = await updateMyProfile(updates);
+            const merged: UserProfile = {
+              ...saved,
+              lastName: updates.lastName ?? saved.lastName,
+              additionalName: updates.additionalName ?? saved.additionalName,
+              country: updates.country ?? saved.country,
+              city: updates.city ?? saved.city,
+            };
+            setProfile(merged);
+            saveCachedProfile(merged);
+          } else {
+            setProfile((prev) => {
+              const next = {...prev, ...updates};
+              saveCachedProfile(next);
+              return next;
+            });
+          }
+          showToast('Intro updated');
         }}
       />
 

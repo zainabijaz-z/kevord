@@ -58,6 +58,8 @@ export function tabToPath(tab: NavTab): string {
       return '/notifications';
     case 'billing':
       return '/e-passport';
+    case 'my_passport':
+      return '/my-passport';
     case 'owner_requests':
       return '/requests';
     case 'owner_updates':
@@ -182,6 +184,9 @@ export function parseAppRoute(pathname: string, search = ''): ParsedAppRoute {
   }
   if (first === 'e-passport' || first === 'epassport' || first === 'billing') {
     return {tab: 'billing'};
+  }
+  if (first === 'my-passport' || first === 'my-epassport') {
+    return {tab: 'my_passport'};
   }
   if (first === 'requests' || first === 'owner-requests') {
     return {tab: 'owner_requests'};
@@ -314,6 +319,12 @@ export function getTabSeoMeta(tab: NavTab): PageSeoMeta {
         description:
           'Apply for a verified Silver or Golden E-Passport to unlock hiring, opportunities, and trusted badges on Kevord.',
         path: '/e-passport',
+      };
+    case 'my_passport':
+      return {
+        title: 'My E-Passport — Verified Credentials',
+        description: 'View your verified Silver or Golden Kevord E-Passport.',
+        path: '/my-passport',
       };
     case 'profile':
       return {

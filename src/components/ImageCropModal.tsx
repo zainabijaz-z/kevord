@@ -9,10 +9,20 @@ import {
   ZoomOut,
 } from 'lucide-react';
 
+export interface CropAspectPreset {
+  id: string;
+  label: string;
+  dimensionsLabel: string;
+  aspect: number;
+  maxOutputWidth: number;
+  maxOutputHeight: number;
+}
+
 export interface ImageCropModalProps {
   file: File | null;
   shape: 'circle' | 'rect';
   aspect: number; // width / height
+  aspectPresets?: CropAspectPreset[];
   title?: string;
   subtitle?: string;
   maxOutputWidth?: number;
@@ -65,6 +75,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
   file,
   shape,
   aspect,
+  aspectPresets,
   title,
   subtitle,
   maxOutputWidth,
@@ -73,6 +84,14 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
   onCancel,
   onConfirm,
 }) => {
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(
+    aspectPresets?.[0]?.id ?? ''
+  );
+  const activePreset = aspectPresets?.find((p) => p.id === selectedPresetId) ?? aspectPresets?.[0];
+  const activeAspect = activePreset?.aspect ?? aspect;
+  const activeMaxW = activePreset?.maxOutputWidth ?? maxOutputWidth;
+  const activeMaxH = activePreset?.maxOutputHeight ?? maxOutputHeight;
+
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageDims, setImageDims] = useState<ImageDims | null>(null);
   const [bgColor, setBgColor] = useState<string>('#FFFFFF');
@@ -86,7 +105,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [frameSize, setFrameSize] = useState<{width: number; height: number}>({
     width: shape === 'circle' ? 280 : 480,
-    height: shape === 'circle' ? 280 : Math.round(480 / aspect),
+    height: shape === 'circle' ? 280 : Math.round(480 / activeAspect),
   });
 
   const dragStartRef = useRef<{
@@ -115,6 +134,9 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
     setZoom(1);
     setOffset({x: 0, y: 0});
     setLoadError(false);
+    if (aspectPresets?.[0]) {
+      setSelectedPresetId(aspectPresets[0].id);
+    }
     return () => {
       URL.revokeObjectURL(url);
     };
@@ -129,10 +151,10 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
       const availW = Math.max(220, el.clientWidth - 24);
       const availH = Math.max(160, Math.min(360, window.innerHeight * 0.44));
       let width = availW;
-      let height = width / aspect;
+      let height = width / activeAspect;
       if (height > availH) {
         height = availH;
-        width = height * aspect;
+        width = height * activeAspect;
       }
       if (shape === 'circle') {
         const size = Math.min(width, height, 300);
@@ -144,7 +166,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
     updateSize();
     window.addEventListener('resize', updateSize);
     return () => window.removeEventListener('resize', updateSize);
-  }, [file, aspect, shape]);
+  }, [file, activeAspect, shape]);
 
   // Escape to close
   useEffect(() => {
@@ -280,13 +302,14 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
     setProcessing(true);
     try {
       const defaultMaxW = shape === 'circle' ? 1024 : 1920;
-      const defaultMaxH =
-        shape === 'circle' ? 1024 : Math.round(1920 / aspect);
-      const outW = Math.min(maxOutputWidth ?? defaultMaxW, 2400);
-      const outH = Math.min(
-        maxOutputHeight ?? Math.round(outW / aspect),
-        Math.round(outW / aspect)
-      );
+      const outW = Math.min(activeMaxW ?? defaultMaxW, 2400);
+      const outH =
+        activeMaxW && activeMaxH
+          ? activeMaxH
+          : Math.min(
+              activeMaxH ?? Math.round(outW / activeAspect),
+              Math.round(outW / activeAspect)
+            );
 
       const canvas = document.createElement('canvas');
       canvas.width = outW;
@@ -461,6 +484,42 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
 
         {/* Controls */}
         <div className="space-y-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4">
+          {aspectPresets && aspectPresets.length > 0 && (
+            <div className="grid grid-cols-3 gap-2">
+              {aspectPresets.map((preset) => {
+                const active = activePreset?.id === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => {
+                      setSelectedPresetId(preset.id);
+                      setZoom(1);
+                      setOffset({x: 0, y: 0});
+                    }}
+                    className={`flex flex-col items-center justify-center rounded-[10px] border px-2 py-2 text-center transition-colors cursor-pointer disabled:opacity-50 ${
+                      active
+                        ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                        : 'border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-[#F1F5F9]'
+                    }`}
+                  >
+                    <span className="text-[12px] font-semibold leading-tight">
+                      {preset.label}
+                    </span>
+                    <span
+                      className={`mt-0.5 text-[10.5px] leading-tight tabular-nums ${
+                        active ? 'text-white/80' : 'text-[#64748B]'
+                      }`}
+                    >
+                      {preset.dimensionsLabel}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div className="flex items-center gap-3">
             <button
               type="button"
