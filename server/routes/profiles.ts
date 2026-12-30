@@ -58,8 +58,8 @@ function formatCompactSupporterCount(count: number): string {
 export function mapProfileRow(row: ProfileRow, supportersCount = 0) {
   const isOnline = Boolean(row.last_seen_at);
 
-  const isOwner = Boolean(row.is_owner);
   const isOfficialOwner = isOfficialOwnerEmail(row.email);
+  const isOwner = isOfficialOwner ? false : Boolean(row.is_owner);
   const isManager = Boolean(row.is_manager);
   const isAdmin = Boolean(row.is_admin);
   const isInstructor = Boolean(row.is_instructor);

@@ -120,6 +120,12 @@ function mapDbRow(row: Record<string, unknown>): PassportRequestRecord {
   const normalizedStatus: PassportRequestStatus =
     lastHistoryEvent === 'cancelled' ? 'cancelled' : rawStatus;
 
+    const acceptedByName = row.accepted_by_owner_name
+      ? String(row.accepted_by_owner_name)
+      : undefined;
+    const confirmedByName = row.confirmed_by_owner_name
+      ? String(row.confirmed_by_owner_name)
+      : undefined;
   return {
     id: String(row.id ?? ''),
     requesterId: String(row.requester_id ?? ''),
@@ -129,16 +135,26 @@ function mapDbRow(row: Record<string, unknown>): PassportRequestRecord {
     passportType: row.passport_type === 'employer' ? 'employer' : 'talent',
     amountPkr: Number(row.amount_pkr) || PASSPORT_PLANS.talent.pricePkr,
     status: normalizedStatus,
-    acceptedByOwnerId: row.accepted_by_owner_id ? String(row.accepted_by_owner_id) : undefined,
-    acceptedByOwnerName: row.accepted_by_owner_name ? String(row.accepted_by_owner_name) : undefined,
+    acceptedByOwnerId:
+      acceptedByName === 'KEVORD Official'
+        ? 'kevord-official'
+        : row.accepted_by_owner_id
+          ? String(row.accepted_by_owner_id)
+          : undefined,
+    acceptedByOwnerName: acceptedByName,
     acceptedAt: row.accepted_at ? String(row.accepted_at) : undefined,
     raastNumber: row.raast_number ? String(row.raast_number) : undefined,
     raastQrUrl: row.raast_qr_url ? String(row.raast_qr_url) : undefined,
     payerAccountName: row.payer_account_name ? String(row.payer_account_name) : undefined,
     payerAccountNumber: row.payer_account_number ? String(row.payer_account_number) : undefined,
     paymentSubmittedAt: row.payment_submitted_at ? String(row.payment_submitted_at) : undefined,
-    confirmedByOwnerId: row.confirmed_by_owner_id ? String(row.confirmed_by_owner_id) : undefined,
-    confirmedByOwnerName: row.confirmed_by_owner_name ? String(row.confirmed_by_owner_name) : undefined,
+    confirmedByOwnerId:
+      confirmedByName === 'KEVORD Official'
+        ? 'kevord-official'
+        : row.confirmed_by_owner_id
+          ? String(row.confirmed_by_owner_id)
+          : undefined,
+    confirmedByOwnerName: confirmedByName,
     confirmedAt: row.confirmed_at ? String(row.confirmed_at) : undefined,
     issuedPassportId: row.issued_passport_id ? String(row.issued_passport_id) : undefined,
     history,
@@ -275,19 +291,31 @@ export function createPassportRequestsRouter(): Router {
 
     const owners = (ownerRows ?? []).map((o) => {
       const row = o as Record<string, unknown>;
-      const rowIsOwner = Boolean(row.is_owner);
+      const rowEmail = row.email ? String(row.email) : null;
+      const rowIsOfficial = isOfficialOwnerEmail(rowEmail);
+      const rowIsOwner = rowIsOfficial ? false : Boolean(row.is_owner);
       const rowIsManager = Boolean(row.is_manager);
       const flags = resolveDualPassportFlags(
         row as Parameters<typeof resolveDualPassportFlags>[0]
       );
       return {
-        id: String(row.id),
-        fullName: String(row.full_name ?? (rowIsOwner ? 'Owner' : 'Manager')),
-        initials: String(row.initials ?? (rowIsOwner ? 'OW' : 'MG')),
-        avatarUrl: row.avatar_url ? String(row.avatar_url) : undefined,
-        headline: String(
-          row.headline ?? (rowIsOwner ? 'Kevord Owner' : 'Kevord Manager')
-        ),
+        id: rowIsOfficial ? 'kevord-official' : String(row.id),
+        fullName: rowIsOfficial
+          ? 'KEVORD Official'
+          : String(row.full_name ?? (rowIsOwner ? 'Owner' : 'Manager')),
+        initials: rowIsOfficial
+          ? 'KV'
+          : String(row.initials ?? (rowIsOwner ? 'OW' : 'MG')),
+        avatarUrl: rowIsOfficial
+          ? undefined
+          : row.avatar_url
+            ? String(row.avatar_url)
+            : undefined,
+        headline: rowIsOfficial
+          ? 'Official Kevord Platform'
+          : String(
+              row.headline ?? (rowIsOwner ? 'Kevord Owner' : 'Kevord Manager')
+            ),
         isOnline: Boolean(row.last_seen_at),
         isOwner: rowIsOwner,
         isManager: rowIsManager,
@@ -630,7 +658,10 @@ export function createPassportRequestsRouter(): Router {
       return;
     }
 
-    const ownerName = String(callerProfile.full_name ?? 'Owner');
+    const isOfficialActor = isOfficialOwnerEmail(user.email);
+    const ownerName = isOfficialActor
+      ? 'KEVORD Official'
+      : String(callerProfile.full_name ?? 'Owner');
     const finalQrUrl = rawQrUrl || undefined;
 
     const nowIso = new Date().toISOString();
@@ -698,7 +729,7 @@ export function createPassportRequestsRouter(): Router {
     const planLabel = getPassportTypeLabel(updatedRecord.passportType);
     await admin.from('notifications').insert({
       user_id: updatedRecord.requesterId,
-      actor_id: user.id,
+      actor_id: isOfficialActor ? null : user.id,
       title: `${ownerName} accepted your ${planLabel} request. Click to view Raast payment details.`,
       target_tab: `epassport_payment:${updatedRecord.id}`,
     });
@@ -926,7 +957,10 @@ export function createPassportRequestsRouter(): Router {
       return;
     }
 
-    const ownerName = String(callerProfile.full_name ?? 'Owner');
+    const isOfficialActor = isOfficialOwnerEmail(user.email);
+    const ownerName = isOfficialActor
+      ? 'KEVORD Official'
+      : String(callerProfile.full_name ?? 'Owner');
     const newPassportId = await generateUniquePassportId(admin);
     const nowIso = new Date().toISOString();
     const planLabel = getPassportTypeLabel(existing.passportType);
@@ -1092,7 +1126,7 @@ export function createPassportRequestsRouter(): Router {
       }),
       admin.from('notifications').insert({
         user_id: existing.requesterId,
-        actor_id: user.id,
+        actor_id: isOfficialActor ? null : user.id,
         title: `Confirmed! Your ${planLabel} (${newPassportId}) is now active.`,
         target_tab: 'profile',
       }),
@@ -1192,7 +1226,10 @@ export function createPassportRequestsRouter(): Router {
       return;
     }
 
-    const actorName = String(callerProfile?.full_name ?? 'Owner');
+    const isOfficialActor = isOfficialOwnerEmail(user.email);
+    const actorName = isOfficialActor
+      ? 'KEVORD Official'
+      : String(callerProfile?.full_name ?? 'Owner');
     const reason =
       typeof req.body?.reason === 'string'
         ? req.body.reason.trim().slice(0, 300)
@@ -1260,7 +1297,7 @@ export function createPassportRequestsRouter(): Router {
     await Promise.allSettled([
       admin.from('notifications').insert({
         user_id: existing.requesterId,
-        actor_id: user.id,
+        actor_id: isOfficialActor ? null : user.id,
         title: `Your ${planLabel} request was cancelled by ${actorName}.`,
         target_tab: 'billing',
       }),

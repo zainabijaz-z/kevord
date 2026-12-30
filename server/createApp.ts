@@ -18,6 +18,7 @@ import {createOfficialRouter} from './routes/official.ts';
 import {createEcosystemRouter} from './routes/ecosystem.ts';
 import {createLiveEventsRouter} from './lib/liveEvents.ts';
 import {isSessionActive} from './lib/activeSessions.ts';
+import {isOfficialOwnerEmail} from './lib/ownerAccess.ts';
 import {resolveDualPassportFlags} from './lib/passportFlags.ts';
 import {
   getSupabaseAdmin,
@@ -235,7 +236,10 @@ export function createExpressApp(options?: {includeApiFallback?: boolean}): Expr
         null;
     }
 
-    const isPrivileged = Boolean(row?.is_owner || row?.is_manager);
+    const userWithEmail = user as {id: string; email?: string | null};
+    const isPrivileged = Boolean(
+      row?.is_owner || row?.is_manager || isOfficialOwnerEmail(userWithEmail.email)
+    );
     if (privilegedRoleCache.size >= 500) {
       const oldest = privilegedRoleCache.keys().next().value;
       if (oldest) privilegedRoleCache.delete(oldest);

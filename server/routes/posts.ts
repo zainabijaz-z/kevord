@@ -1,5 +1,6 @@
 import {Router, type Request, type Response} from 'express';
 import {broadcastLiveEvent} from '../lib/liveEvents.ts';
+import {isOfficialOwnerEmail} from '../lib/ownerAccess.ts';
 import {removeStorageFilesByUrls} from '../lib/storageCleanup.ts';
 import {
   addScheduledPost,
@@ -69,8 +70,15 @@ async function getCallerRole(
     .select('*')
     .eq('id', userId)
     .maybeSingle();
-  const row = data as {is_owner?: boolean; is_manager?: boolean; is_admin?: boolean} | null;
-  const isOwner = Boolean(row?.is_owner || row?.is_manager);
+  const row = data as {
+    email?: string | null;
+    is_owner?: boolean;
+    is_manager?: boolean;
+    is_admin?: boolean;
+  } | null;
+  const isOwner = Boolean(
+    row?.is_owner || row?.is_manager || isOfficialOwnerEmail(row?.email)
+  );
   const isAdmin = Boolean(row?.is_admin);
   return {isOwner, isAdmin, hasModAccess: isOwner || isAdmin};
 }
@@ -308,7 +316,7 @@ export function createPostsRouter(): Router {
             authorHandle: getProfileHandle(rAuthor),
             authorName: rAuthor?.full_name ?? 'Member',
             authorInitials: rAuthor?.initials ?? 'M',
-            authorIsOwner: Boolean((rAuthor as {is_owner?: boolean} | undefined)?.is_owner),
+            authorIsOwner: false,
             authorIsManager: Boolean((rAuthor as {is_manager?: boolean} | undefined)?.is_manager),
             authorIsAdmin: Boolean((rAuthor as {is_admin?: boolean} | undefined)?.is_admin),
             authorIsInstructor: Boolean((rAuthor as {is_instructor?: boolean} | undefined)?.is_instructor),
@@ -328,7 +336,7 @@ export function createPostsRouter(): Router {
           authorHandle: getProfileHandle(cAuthor),
           authorName: cAuthor?.full_name ?? 'Member',
           authorInitials: cAuthor?.initials ?? 'M',
-          authorIsOwner: Boolean((cAuthor as {is_owner?: boolean} | undefined)?.is_owner),
+          authorIsOwner: false,
           authorIsManager: Boolean((cAuthor as {is_manager?: boolean} | undefined)?.is_manager),
           authorIsAdmin: Boolean((cAuthor as {is_admin?: boolean} | undefined)?.is_admin),
           authorIsInstructor: Boolean((cAuthor as {is_instructor?: boolean} | undefined)?.is_instructor),
@@ -351,7 +359,7 @@ export function createPostsRouter(): Router {
         authorName: author?.full_name ?? 'Member',
         authorInitials: author?.initials ?? 'M',
         authorRole: cleanRoleLabel(author?.headline),
-        authorIsOwner: Boolean((author as {is_owner?: boolean} | undefined)?.is_owner),
+        authorIsOwner: false,
         authorIsManager: Boolean((author as {is_manager?: boolean} | undefined)?.is_manager),
         authorIsAdmin: Boolean((author as {is_admin?: boolean} | undefined)?.is_admin),
         authorIsInstructor: Boolean((author as {is_instructor?: boolean} | undefined)?.is_instructor),
@@ -497,7 +505,7 @@ export function createPostsRouter(): Router {
         authorName: author?.full_name ?? 'Member',
         authorInitials: author?.initials ?? 'M',
         authorRole: cleanRoleLabel(author?.headline),
-        authorIsOwner: Boolean((author as {is_owner?: boolean} | null)?.is_owner),
+        authorIsOwner: false,
         authorIsManager: Boolean((author as {is_manager?: boolean} | null)?.is_manager),
         authorIsAdmin: Boolean((author as {is_admin?: boolean} | null)?.is_admin),
         authorIsInstructor: Boolean((author as {is_instructor?: boolean} | null)?.is_instructor),
@@ -966,7 +974,7 @@ export function createPostsRouter(): Router {
         authorHandle: getProfileHandle(actor),
         authorName: actor?.full_name ?? 'Member',
         authorInitials: actor?.initials ?? 'M',
-        authorIsOwner: Boolean((actor as {is_owner?: boolean} | null)?.is_owner),
+        authorIsOwner: false,
         authorIsManager: Boolean((actor as {is_manager?: boolean} | null)?.is_manager),
         authorIsAdmin: Boolean((actor as {is_admin?: boolean} | null)?.is_admin),
         authorIsInstructor: Boolean((actor as {is_instructor?: boolean} | null)?.is_instructor),
@@ -1180,7 +1188,7 @@ export function createPostsRouter(): Router {
         authorHandle: getProfileHandle(actor),
         authorName: actor?.full_name ?? 'Member',
         authorInitials: actor?.initials ?? 'M',
-        authorIsOwner: Boolean((actor as {is_owner?: boolean} | null)?.is_owner),
+        authorIsOwner: false,
         authorIsManager: Boolean((actor as {is_manager?: boolean} | null)?.is_manager),
         authorIsAdmin: Boolean((actor as {is_admin?: boolean} | null)?.is_admin),
         authorIsInstructor: Boolean((actor as {is_instructor?: boolean} | null)?.is_instructor),

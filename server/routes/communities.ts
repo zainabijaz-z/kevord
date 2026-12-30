@@ -4,6 +4,7 @@ import os from 'os';
 import path from 'path';
 import {Router, type Request, type Response} from 'express';
 import {broadcastLiveEvent} from '../lib/liveEvents.ts';
+import {isOfficialOwnerEmail} from '../lib/ownerAccess.ts';
 import {formatRelativeTimePk} from '../lib/pakistanLocale.ts';
 import {removeStorageFilesByUrls} from '../lib/storageCleanup.ts';
 import {getSupabaseAdmin, verifyBearerUser} from '../lib/supabaseAdmin.ts';
@@ -147,8 +148,15 @@ async function getCallerRole(
     .select('*')
     .eq('id', userId)
     .maybeSingle();
-  const row = data as {is_owner?: boolean; is_manager?: boolean; is_admin?: boolean} | null;
-  const isOwner = Boolean(row?.is_owner || row?.is_manager);
+  const row = data as {
+    email?: string | null;
+    is_owner?: boolean;
+    is_manager?: boolean;
+    is_admin?: boolean;
+  } | null;
+  const isOwner = Boolean(
+    row?.is_owner || row?.is_manager || isOfficialOwnerEmail(row?.email)
+  );
   const isAdmin = Boolean(row?.is_admin);
   return {isOwner, isAdmin, hasModAccess: isOwner || isAdmin};
 }

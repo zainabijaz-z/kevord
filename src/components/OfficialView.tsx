@@ -174,7 +174,7 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
   );
   const [roleSearch, setRoleSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<
-    'all' | 'owners' | 'managers' | 'admins' | 'instructors' | 'golden' | 'silver'
+    'all' | 'managers' | 'admins' | 'instructors' | 'golden' | 'silver'
   >('all');
   const [posts, setPosts] = useState<OfficialPostRecord[]>([]);
   const [followersCount, setFollowersCount] = useState(0);
@@ -250,7 +250,6 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
       .filter((member) => {
         const silver = hasSilverPassport(member);
         const golden = hasGoldenPassport(member);
-        if (roleFilter === 'owners' && !member.isOwner) return false;
         if (roleFilter === 'managers' && !member.isManager) return false;
         if (roleFilter === 'admins' && !member.isAdmin) return false;
         if (roleFilter === 'instructors' && !member.isInstructor) return false;
@@ -588,6 +587,10 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
                 <h1 className="font-display text-[22px] font-bold tracking-tight text-[#0F172A]">
                   KEVORD Official
                 </h1>
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#67E8F9] bg-[#ECFEFF] px-2 py-0.5 text-[11px] font-semibold text-[#0E7490]">
+                  <Crown size={12} />
+                  Owner
+                </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[11px] font-semibold text-[#1E3A8A]">
                   <BadgeCheck size={13} />
                   Verified Official
@@ -824,7 +827,6 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
               {(
                 [
                   {id: 'all', label: 'All'},
-                  {id: 'owners', label: 'Owners'},
                   {id: 'managers', label: 'Managers'},
                   {id: 'admins', label: 'Admins'},
                   {id: 'instructors', label: 'Instructors'},
@@ -900,7 +902,7 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
                             {member.fullName}
                           </span>
                           <AccountBadges
-                            isOwner={Boolean(member.isOwner)}
+                            isOwner={false}
                             isManager={Boolean(member.isManager)}
                             isAdmin={Boolean(member.isAdmin)}
                             isInstructor={Boolean(member.isInstructor)}
@@ -934,32 +936,6 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
                     </button>
 
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        disabled={
-                          disableButtons ||
-                          !isActualOwner ||
-                          Boolean(member.id === profile.id && member.isOwner)
-                        }
-                        title={
-                          member.id === profile.id && member.isOwner
-                            ? 'Cannot remove your own Owner badge'
-                            : isActualOwner
-                              ? member.isOwner
-                                ? 'Remove Owner badge'
-                                : 'Grant Owner badge'
-                              : 'Only an Owner can change Owner badge'
-                        }
-                        onClick={() => toggleRole({isOwner: !member.isOwner})}
-                        className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-semibold transition-colors ${
-                          member.isOwner
-                            ? 'border-[#22D3EE] bg-[#ECFEFF] text-[#0E7490]'
-                            : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]'
-                        } disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer`}
-                      >
-                        <Crown size={12} />
-                        <span>Owner</span>
-                      </button>
 
                       <button
                         type="button"

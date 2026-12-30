@@ -1,5 +1,6 @@
 import {Router, type Request, type Response} from 'express';
 import {broadcastLiveEvent} from '../lib/liveEvents.ts';
+import {isOfficialOwnerEmail} from '../lib/ownerAccess.ts';
 import {formatPkDate} from '../lib/pakistanLocale.ts';
 import {
   buildJazzCashQrCode,
@@ -226,7 +227,12 @@ export function createBillingRouter(): Router {
           .select('is_owner, is_manager, is_admin')
           .eq('id', user.id)
           .maybeSingle();
-        includeEntries = Boolean(profile?.is_owner || profile?.is_manager || profile?.is_admin);
+        includeEntries = Boolean(
+          profile?.is_owner ||
+            profile?.is_manager ||
+            profile?.is_admin ||
+            isOfficialOwnerEmail(user.email)
+        );
       }
     } else {
       includeEntries = true;

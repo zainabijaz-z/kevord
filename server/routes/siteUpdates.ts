@@ -352,12 +352,19 @@ async function resolveOwnerViewer(
   }
 
   const canManage = await canOwnerManageUpdates(admin, String(profile.id), email);
+  const isOfficialOwner = isOfficialOwnerEmail(email);
 
   return {
     id: String(profile.id),
-    fullName: String(profile.full_name || email || 'Owner'),
+    fullName: isOfficialOwner
+      ? 'KEVORD Official'
+      : String(profile.full_name || email || 'Owner'),
     email,
-    avatarUrl: profile.avatar_url ? String(profile.avatar_url) : undefined,
+    avatarUrl: isOfficialOwner
+      ? undefined
+      : profile.avatar_url
+        ? String(profile.avatar_url)
+        : undefined,
     isPrimaryOwner: false,
     canManageUpdates: canManage,
   };

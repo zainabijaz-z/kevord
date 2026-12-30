@@ -32,14 +32,19 @@ export interface SupportTicketsResponse {
 }
 
 export async function fetchOfficialFeed(): Promise<OfficialFeedResponse> {
-  return apiRequest<OfficialFeedResponse>('/api/official/feed');
+  return apiRequest<OfficialFeedResponse>('/api/official/feed', {
+    cache: 'no-store',
+  });
 }
 
 export async function toggleOfficialFollow(): Promise<{
   isFollowing: boolean;
   followersCount: number;
 }> {
-  return apiRequest('/api/official/follow', {method: 'POST'});
+  return apiRequest('/api/official/follow', {
+    method: 'POST',
+    cache: 'no-store',
+  });
 }
 
 export async function createOfficialPost(input: {

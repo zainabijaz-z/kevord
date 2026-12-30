@@ -982,8 +982,8 @@ export default function App() {
   actorIdRef.current = profile.id || profile.passportId || '';
   retentionRef.current = settings.messageRetention ?? DEFAULT_MESSAGE_RETENTION;
   profileRolesRef.current = {
-    isOwner: Boolean(profile.isOwner || profile.isManager),
-    isAdmin: Boolean(profile.isOwner || profile.isManager || profile.isAdmin),
+    isOwner: Boolean(profile.isOwner || profile.isOfficialOwner || profile.isManager),
+    isAdmin: Boolean(profile.isOwner || profile.isOfficialOwner || profile.isManager || profile.isAdmin),
   };
 
   const hydrateLiveCommunities = useCallback(async () => {
@@ -2919,6 +2919,7 @@ export default function App() {
       if (
         !isOwner &&
         !profile.isOwner &&
+        !profile.isOfficialOwner &&
         !profile.isManager &&
         !(profile.isAdmin && !target.authorIsOwner)
       ) {
@@ -3020,7 +3021,7 @@ export default function App() {
     const isCourseCreator = Boolean(
       activeActorId && target.creatorId === activeActorId
     );
-    if (!isCourseCreator && !profile.isOwner && !profile.isManager && !profile.isAdmin) {
+    if (!isCourseCreator && !profile.isOwner && !profile.isOfficialOwner && !profile.isManager && !profile.isAdmin) {
       showToast('Only the course creator or an admin can edit this course');
       return;
     }
@@ -3094,7 +3095,7 @@ export default function App() {
     const isCourseCreator = Boolean(
       activeActorId && target.creatorId === activeActorId
     );
-    if (!profile.isOwner && !profile.isManager && !isCourseCreator) {
+    if (!profile.isOwner && !profile.isOfficialOwner && !profile.isManager && !isCourseCreator) {
       throw new Error('Only the course creator, an Owner, or a Manager can edit the Google Meet link.');
     }
     const validation = normalizeGoogleMeetLink(meetingLink);
@@ -3143,7 +3144,7 @@ export default function App() {
     const isCourseCreator = Boolean(
       activeActorId && target.creatorId === activeActorId
     );
-    if (!profile.isOwner && !profile.isManager && !isCourseCreator) {
+    if (!profile.isOwner && !profile.isOfficialOwner && !profile.isManager && !isCourseCreator) {
       throw new Error(
         'Only the course creator, an Owner, or a Manager can update the course banner.'
       );
@@ -3191,7 +3192,7 @@ export default function App() {
     const isCourseCreator = Boolean(
       target && activeActorId && target.creatorId === activeActorId
     );
-    if (!isCourseCreator && !profile.isOwner && !profile.isManager && !profile.isAdmin) {
+    if (!isCourseCreator && !profile.isOwner && !profile.isOfficialOwner && !profile.isManager && !profile.isAdmin) {
       showToast('Only the course creator, owners, managers, or admins can delete courses');
       return;
     }
@@ -3276,7 +3277,7 @@ export default function App() {
 
   const handleDeleteUserByAdmin = async (targetUserId: string) => {
     if (
-      (!profile.isOwner && !profile.isManager) ||
+      (!profile.isOwner && !profile.isOfficialOwner && !profile.isManager) ||
       !targetUserId ||
       targetUserId === profile.id
     ) {
@@ -3735,7 +3736,7 @@ export default function App() {
     creatorId: string,
     syncInstructor: boolean
   ) => {
-    if (!profile.isOwner && !profile.isManager && !profile.isAdmin) return;
+    if (!profile.isOwner && !profile.isOfficialOwner && !profile.isManager && !profile.isAdmin) return;
     if (isSupabaseConfigured) {
       try {
         const updated = await updateCourseOwner(
@@ -3791,6 +3792,7 @@ export default function App() {
     );
     if (
       !profile.isOwner &&
+      !profile.isOfficialOwner &&
       !profile.isManager &&
       !profile.isAdmin &&
       !(profile.isInstructor && isCourseCreator)
@@ -3860,6 +3862,7 @@ export default function App() {
     );
     if (
       !profile.isOwner &&
+      !profile.isOfficialOwner &&
       !profile.isManager &&
       !profile.isAdmin &&
       !(profile.isInstructor && isCourseCreator)
@@ -3902,7 +3905,7 @@ export default function App() {
   const handleOpenAdminManageSupporters = async (
     target: AdminDirectoryPerson
   ) => {
-    if ((!profile.isOwner && !profile.isManager && !profile.isAdmin) || !target.id) return;
+    if ((!profile.isOwner && !profile.isOfficialOwner && !profile.isManager && !profile.isAdmin) || !target.id) return;
     setAdminSupportersTarget(target);
     if (isSupabaseConfigured) {
       setLoadingAdminSupporters(true);
@@ -3944,7 +3947,7 @@ export default function App() {
     userId: string,
     targetUserId: string
   ) => {
-    if (!profile.isOwner && !profile.isManager && !profile.isAdmin) return;
+    if (!profile.isOwner && !profile.isOfficialOwner && !profile.isManager && !profile.isAdmin) return;
     const formatSupporterText = (count: number) =>
       `${formatCompactCount(count)} ${count === 1 ? 'supporter' : 'supporters'}`;
 
@@ -4010,7 +4013,7 @@ export default function App() {
     userId: string,
     targetUserId: string
   ) => {
-    if (!profile.isOwner && !profile.isManager && !profile.isAdmin) return;
+    if (!profile.isOwner && !profile.isOfficialOwner && !profile.isManager && !profile.isAdmin) return;
     const formatSupporterText = (count: number) =>
       `${formatCompactCount(count)} ${count === 1 ? 'supporter' : 'supporters'}`;
 
@@ -4335,7 +4338,7 @@ export default function App() {
     setCommunities((prev) =>
       prev.map((g) => {
         const isMember =
-          Boolean(profile.isOwner || profile.isManager || profile.isAdmin) ||
+          Boolean(profile.isOwner || profile.isOfficialOwner || profile.isManager || profile.isAdmin) ||
           g.ownerId === activeActorId ||
           g.members.some((m) => m.id === activeActorId);
         if (!isMember) return g;
@@ -4344,7 +4347,7 @@ export default function App() {
         return {...g, messages: stored};
       })
     );
-  }, [activeActorId, isLoggedOut, profile.isOwner, profile.isManager, profile.isAdmin]);
+  }, [activeActorId, isLoggedOut, profile.isOwner, profile.isOfficialOwner, profile.isManager, profile.isAdmin]);
 
   // Listen for ephemeral live community chat broadcasts & save them ONLY on this user's device for joined communities
   useEffect(() => {
@@ -4489,16 +4492,18 @@ export default function App() {
   const effectiveOwnerDirectory: OwnerDirectoryEntry[] = isSupabaseConfigured
     ? ownerDirectory
     : [
-        ...(profile.isOwner || profile.isManager
+        ...(profile.isOwner || profile.isOfficialOwner || profile.isManager
           ? [
               {
-                id: activeActorId,
-                fullName: profile.fullName,
-                initials: profile.initials,
-                avatarUrl: profile.avatarUrl,
-                headline: profile.headline || (profile.isOwner ? 'Owner' : 'Manager'),
+                id: profile.isOfficialOwner ? 'kevord-official' : activeActorId,
+                fullName: profile.isOfficialOwner ? 'KEVORD Official' : profile.fullName,
+                initials: profile.isOfficialOwner ? 'KV' : profile.initials,
+                avatarUrl: profile.isOfficialOwner ? undefined : profile.avatarUrl,
+                headline: profile.isOfficialOwner
+                  ? 'Official Kevord Platform'
+                  : profile.headline || (profile.isOwner ? 'Owner' : 'Manager'),
                 isOnline: isAutoOnline,
-                isOwner: Boolean(profile.isOwner),
+                isOwner: false,
                 isManager: Boolean(profile.isManager),
                 isInstructor: Boolean(profile.isInstructor),
                 isVerified: isPassportVerified,
@@ -4913,6 +4918,7 @@ export default function App() {
         !target ||
         (target.postedById !== activeActorId &&
           !profile.isOwner &&
+          !profile.isOfficialOwner &&
           !profile.isManager &&
           !profile.isAdmin)
       ) {
@@ -5556,6 +5562,7 @@ export default function App() {
           group.inviteOnly &&
           group.ownerId !== activeActorId &&
           !profile.isOwner &&
+          !profile.isOfficialOwner &&
           !profile.isManager &&
           !profile.isAdmin
         ) {
@@ -5643,7 +5650,7 @@ export default function App() {
     const targetGroup = communities.find((g) => g.id === groupId);
     if (!targetGroup) return;
     const isMember =
-      Boolean(profile.isOwner || profile.isManager || profile.isAdmin) ||
+      Boolean(profile.isOwner || profile.isOfficialOwner || profile.isManager || profile.isAdmin) ||
       targetGroup.ownerId === activeActorId ||
       targetGroup.members.some((m) => m.id === activeActorId);
     if (!isMember) return;
@@ -5888,6 +5895,7 @@ export default function App() {
           group.id !== groupId ||
           (group.ownerId !== activeActorId &&
             !profile.isOwner &&
+            !profile.isOfficialOwner &&
             !profile.isManager &&
             !profile.isAdmin)
         ) {
@@ -5934,6 +5942,7 @@ export default function App() {
           group.id !== groupId ||
           (group.ownerId !== activeActorId &&
             !profile.isOwner &&
+            !profile.isOfficialOwner &&
             !profile.isManager &&
             !profile.isAdmin) ||
           memberId === group.ownerId
@@ -5996,6 +6005,7 @@ export default function App() {
           group.id !== groupId ||
           (group.ownerId !== activeActorId &&
             !profile.isOwner &&
+            !profile.isOfficialOwner &&
             !profile.isManager &&
             !profile.isAdmin)
         ) {
@@ -6014,7 +6024,7 @@ export default function App() {
         let nextMembers = group.members;
         if (
           updates.ownerId &&
-          (profile.isOwner || profile.isManager) &&
+          (profile.isOwner || profile.isOfficialOwner || profile.isManager) &&
           updates.ownerId !== group.ownerId
         ) {
           nextOwnerId = updates.ownerId;
@@ -6086,7 +6096,7 @@ export default function App() {
           !(
             g.id === groupId &&
             (g.ownerId === activeActorId ||
-              Boolean(profile.isOwner || profile.isManager) ||
+              Boolean(profile.isOwner || profile.isOfficialOwner || profile.isManager) ||
               Boolean(profile.isAdmin))
           )
       )
@@ -6830,8 +6840,8 @@ export default function App() {
     );
   }
 
-  // Users without the Owner or Manager badge see ONLY the uploaded custom .html file full-screen
-  if (activeCustomHtml && !profile.isOwner && !profile.isManager && profile.id) {
+  // Users without Owner/Official Owner/Manager access see ONLY the uploaded custom .html file full-screen
+  if (activeCustomHtml && !profile.isOwner && !profile.isOfficialOwner && !profile.isManager && profile.id) {
     return <CustomHtmlOverrideView config={activeCustomHtml} />;
   }
 
@@ -7361,6 +7371,25 @@ export default function App() {
                 }
                 showToast(nextBannerUrl ? 'Banner updated' : 'Banner removed');
               }}
+              onUpdateAvatar={async (nextAvatarUrl) => {
+                const payload = {avatarUrl: nextAvatarUrl || undefined};
+                if (isSupabaseConfigured) {
+                  const saved = await updateMyProfile({
+                    avatarUrl: nextAvatarUrl || (null as unknown as string),
+                  });
+                  setProfile(saved);
+                  saveCachedProfile(saved);
+                } else {
+                  setProfile((prev) => {
+                    const next = {...prev, ...payload};
+                    saveCachedProfile(next);
+                    return next;
+                  });
+                }
+                showToast(
+                  nextAvatarUrl ? 'Profile photo updated' : 'Profile photo removed'
+                );
+              }}
               onUpdateAbout={async (nextAbout) => {
                 if (isSupabaseConfigured) {
                   const saved = await updateMyProfile({about: nextAbout});
@@ -7837,9 +7866,6 @@ export default function App() {
                       navigateToTab('owner_requests');
                     }
                   : undefined
-              }
-              onOpenUpdates={
-                isOwnerUser ? () => navigateToTab('owner_updates') : undefined
               }
             />
           )}

@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import {Router, type Request, type Response} from 'express';
+import {isOfficialOwnerEmail} from '../lib/ownerAccess.ts';
 import {resolveDualPassportFlags} from '../lib/passportFlags.ts';
 import {broadcastLiveEvent} from '../lib/liveEvents.ts';
 import {
@@ -511,7 +512,12 @@ export function createOpportunitiesRouter(): Router {
     }
 
     const callerFlags = callerProfile as {is_admin?: boolean; is_owner?: boolean; is_manager?: boolean; full_name?: string} | null;
-    const isAdminOrOwner = Boolean(callerFlags?.is_owner || callerFlags?.is_manager || callerFlags?.is_admin);
+    const isAdminOrOwner = Boolean(
+      callerFlags?.is_owner ||
+        callerFlags?.is_manager ||
+        callerFlags?.is_admin ||
+        isOfficialOwnerEmail(user.email)
+    );
     if (existing.posted_by_id !== user.id && !isAdminOrOwner) {
       res.status(403).json({error: 'Only the poster or an admin can edit this opportunity.'});
       return;
@@ -685,7 +691,11 @@ export function createOpportunitiesRouter(): Router {
     ]);
 
     const callerFlags = callerProfile as {is_admin?: boolean; is_owner?: boolean; is_manager?: boolean} | null;
-    const callerIsOwner = Boolean(callerFlags?.is_owner || callerFlags?.is_manager);
+    const callerIsOwner = Boolean(
+      callerFlags?.is_owner ||
+        callerFlags?.is_manager ||
+        isOfficialOwnerEmail(user.email)
+    );
     const isAdminUser = Boolean(callerIsOwner || callerFlags?.is_admin);
 
     if (!existing) {
@@ -794,7 +804,11 @@ export function createOpportunitiesRouter(): Router {
       has_silver_passport?: boolean | null;
       has_golden_passport?: boolean | null;
     } | null;
-    const isOwnerUser = Boolean(myFlags?.is_owner || myFlags?.is_manager);
+    const isOwnerUser = Boolean(
+      myFlags?.is_owner ||
+        myFlags?.is_manager ||
+        isOfficialOwnerEmail(user.email)
+    );
     const passportFlags = myFlags ? resolveDualPassportFlags(myFlags) : null;
 
     if (!opportunity) {

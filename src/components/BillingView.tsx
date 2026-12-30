@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Clock,
-  History,
   IdCard,
   QrCode,
   Send,
@@ -62,7 +61,6 @@ export const BillingView: React.FC<BillingViewProps> = ({
   onRequestPassport,
   onOpenPassportPayment,
   onOpenRequests,
-  onOpenUpdates,
   onOpenPlans,
 }) => {
   const hasSilver = hasSilverPassport(profile);
@@ -97,37 +95,25 @@ export const BillingView: React.FC<BillingViewProps> = ({
 
   return (
     <div className={`mx-auto space-y-5 ${displayedPlans.length > 1 ? 'max-w-[780px]' : 'max-w-[400px]'}`}>
-      {!verifiedOnly && isOwnerOrManager && (onOpenRequests || onOpenUpdates) && (
+      {!verifiedOnly && isOwnerOrManager && onOpenRequests && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-5 py-3.5">
           <div>
             <div className="font-display text-[14px] font-semibold text-[#0F172A]">
-              Owner Governance Tools
+              E-Passport Governance
             </div>
             <div className="text-[12px] text-[#64748B]">
-              Review incoming E-Passport applications or manage platform releases.
+              Review incoming E-Passport applications.
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {onOpenRequests && (
-              <button
-                type="button"
-                onClick={onOpenRequests}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[12.5px] font-medium text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer whitespace-nowrap"
-              >
-                <ClipboardCheck size={14} className="text-[#1E3A8A]" />
-                <span>Manage Requests</span>
-              </button>
-            )}
-            {onOpenUpdates && (
-              <button
-                type="button"
-                onClick={onOpenUpdates}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[12.5px] font-medium text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer whitespace-nowrap"
-              >
-                <History size={14} className="text-[#1E3A8A]" />
-                <span>Release Updates</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={onOpenRequests}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[12.5px] font-medium text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer whitespace-nowrap"
+            >
+              <ClipboardCheck size={14} className="text-[#1E3A8A]" />
+              <span>Manage Requests</span>
+            </button>
           </div>
         </div>
       )}

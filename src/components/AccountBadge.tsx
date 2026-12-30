@@ -46,6 +46,7 @@ interface AccountBadgesProps {
   showUnverified?: boolean;
   size?: 'xs' | 'sm' | 'md';
   surface?: 'light' | 'passport';
+  showOwnerBadge?: boolean;
   className?: string;
   editable?: AccountBadgeEditorConfig;
 }
@@ -183,6 +184,7 @@ export const AccountBadges: React.FC<AccountBadgesProps> = ({
   hasGoldenPassport,
   size = 'sm',
   surface = 'light',
+  showOwnerBadge = false,
   className = '',
   editable,
 }) => {
@@ -198,15 +200,17 @@ export const AccountBadges: React.FC<AccountBadgesProps> = ({
         (!showGolden && Boolean(isVerified));
   const {box, overlap, icon, ringWidth} = SIZE_CLASSES[size];
 
-  // Exact top-to-bottom priority stack: Owner -> Manager -> Admin -> Instructor -> Golden E-Passport -> Silver E-Passport -> Unknown (no passport)
+  const displayOwner = Boolean(showOwnerBadge && isOwner);
+
+  // Exact top-to-bottom priority stack: Owner (only when explicitly enabled on KEVORD Official) -> Manager -> Admin -> Instructor -> Golden E-Passport -> Silver E-Passport -> Unknown (no passport)
   const badgesTopDown: BadgeEntry[] = [];
-  if (isOwner) {
+  if (displayOwner) {
     badgesTopDown.push(BADGE_CONFIG.owner);
   }
   if (isManager) {
     badgesTopDown.push(BADGE_CONFIG.manager);
   }
-  if (isAdmin && !isOwner) {
+  if (isAdmin && !displayOwner) {
     badgesTopDown.push(BADGE_CONFIG.admin);
   }
   if (isInstructor) {
@@ -222,9 +226,13 @@ export const AccountBadges: React.FC<AccountBadgesProps> = ({
     badgesTopDown.push(BADGE_CONFIG.unknown);
   }
 
+  const visibleAssignableBadges = showOwnerBadge
+    ? ASSIGNABLE_BADGES
+    : ASSIGNABLE_BADGES.filter((b) => b.key !== 'owner');
+
   const canEditAny = Boolean(
     editable &&
-      (editable.canEditOwner ||
+      ((showOwnerBadge && editable.canEditOwner) ||
         editable.canEditManager ||
         editable.canEditAdmin ||
         editable.canEditInstructor ||
@@ -270,7 +278,7 @@ export const AccountBadges: React.FC<AccountBadgesProps> = ({
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const menuWidth = isEditing ? 186 : 164;
-      const itemCount = isEditing ? ASSIGNABLE_BADGES.length : badgesTopDown.length;
+      const itemCount = isEditing ? visibleAssignableBadges.length : badgesTopDown.length;
       const estimatedHeight = 40 + itemCount * 34;
       const spaceBelow = window.innerHeight - rect.bottom;
       const placeAbove =
@@ -280,7 +288,7 @@ export const AccountBadges: React.FC<AccountBadgesProps> = ({
       const top = placeAbove ? rect.top - 6 : rect.bottom + 6;
       setCoords({top, left, placeAbove});
     },
-    [badgesTopDown.length, editMode]
+    [badgesTopDown.length, editMode, visibleAssignableBadges.length]
   );
 
   const openMenu = useCallback(() => {
@@ -507,7 +515,7 @@ export const AccountBadges: React.FC<AccountBadgesProps> = ({
 
             {editMode && canEditAny ? (
               <div className="mt-0.5 space-y-1">
-                {ASSIGNABLE_BADGES.map((badge) => {
+                {visibleAssignableBadges.map((badge) => {
                   const Icon = badge.icon;
                   const active = isBadgeActive(badge.key);
                   const allowed = canToggleBadge(badge.key);

@@ -1,4 +1,5 @@
 import {Router} from 'express';
+import {isOfficialOwnerEmail} from '../lib/ownerAccess.ts';
 import {getSupabaseAdmin, verifyBearerUser} from '../lib/supabaseAdmin.ts';
 
 export const DEFAULT_BRAND_LOGO_URL = '/assets/branding/kevord-logo.png';
@@ -117,7 +118,12 @@ export function createBrandingRouter(): Router {
       .eq('id', user.id)
       .maybeSingle();
 
-    if (!profile?.is_owner && !profile?.is_manager && !profile?.is_admin) {
+    if (
+      !profile?.is_owner &&
+      !profile?.is_manager &&
+      !profile?.is_admin &&
+      !isOfficialOwnerEmail(user.email)
+    ) {
       res.status(403).json({error: 'Only owners or admins can update branding.'});
       return;
     }

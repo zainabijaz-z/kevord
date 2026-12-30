@@ -12,7 +12,7 @@ import {
   renderOAuthCallbackHtml,
   saveOAuthSession,
 } from '../lib/oauthHelpers.ts';
-import {canOwnerManageUpdates} from '../lib/ownerAccess.ts';
+import {canOwnerManageUpdates, isOfficialOwnerEmail} from '../lib/ownerAccess.ts';
 import {buildUnifiedDiff, type SiteFileChangeEntry, type SiteGitHubMeta} from '../lib/siteSnapshot.ts';
 import {getSupabaseAdmin, verifyBearerUser} from '../lib/supabaseAdmin.ts';
 
@@ -152,8 +152,9 @@ async function resolveOwnerCaller(
     .maybeSingle();
 
   const email = String(profile?.email || user.email || '').trim().toLowerCase();
+  const isOfficialOwner = isOfficialOwnerEmail(email);
 
-  if (!profile || (!profile.is_owner && !profile.is_manager)) {
+  if (!profile || (!profile.is_owner && !profile.is_manager && !isOfficialOwner)) {
     res.status(403).json({error: 'Only Owners or Managers can manage website updates and GitHub.'});
     return null;
   }
@@ -166,7 +167,9 @@ async function resolveOwnerCaller(
   }
   return {
     id: String(profile.id),
-    fullName: String(profile.full_name || email || 'Owner'),
+    fullName: isOfficialOwner
+      ? 'KEVORD Official'
+      : String(profile.full_name || email || 'Owner'),
   };
 }
 

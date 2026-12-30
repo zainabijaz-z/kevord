@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import {Router, type Request, type Response} from 'express';
+import {isOfficialOwnerEmail} from '../lib/ownerAccess.ts';
 import {generateTreasuryReference, recordTreasuryEntry} from '../lib/jazzcash.ts';
 import {resolveDualPassportFlags} from '../lib/passportFlags.ts';
 import {broadcastLiveEvent} from '../lib/liveEvents.ts';
@@ -270,6 +271,7 @@ async function getCallerRoles(
     .maybeSingle();
   const row = data as {
     id?: string;
+    email?: string | null;
     is_admin?: boolean;
     is_owner?: boolean;
     is_manager?: boolean;
@@ -282,7 +284,9 @@ async function getCallerRoles(
   } | null;
   const flags = row ? resolveDualPassportFlags(row) : null;
   return {
-    isOwner: Boolean(row?.is_owner || row?.is_manager),
+    isOwner: Boolean(
+      row?.is_owner || row?.is_manager || isOfficialOwnerEmail(row?.email)
+    ),
     isInstructor: Boolean(row?.is_instructor),
     isAdmin: Boolean(row?.is_admin),
     isVerified: Boolean(flags?.hasPassport),
@@ -543,7 +547,11 @@ export function createCoursesRouter(): Router {
       is_manager?: boolean;
       full_name?: string;
     } | null;
-    const callerHasOwnerAccess = Boolean(callerRow?.is_owner || callerRow?.is_manager);
+    const callerHasOwnerAccess = Boolean(
+      callerRow?.is_owner ||
+        callerRow?.is_manager ||
+        isOfficialOwnerEmail(user.email)
+    );
 
     const requestedCreatorId = String(req.body?.creatorId ?? '').trim();
     let creatorId = user.id;

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import {Router, type Request, type Response} from 'express';
 import {broadcastLiveEvent} from '../lib/liveEvents.ts';
+import {isOfficialOwnerEmail} from '../lib/ownerAccess.ts';
 import {getSupabaseAdmin, verifyBearerUser} from '../lib/supabaseAdmin.ts';
 
 export type StaffRole = 'owner' | 'admin' | 'support_admin' | 'editor' | null;
@@ -270,7 +271,7 @@ const memoryOfficialPosts: OfficialPostRecord[] = [
   },
 ];
 
-const memoryFollowers = new Set<string>(['sup-7', 'sup-8', 'sup-23']);
+const memoryFollowers = new Set<string>();
 const memoryTickets = new Map<string, SupportTicketRecord>();
 const memorySupportMessages = new Map<string, SupportMessageRecord[]>();
 const memoryStaffRoles = new Map<string, StaffRole>([
@@ -281,11 +282,13 @@ const memoryStaffRoles = new Map<string, StaffRole>([
 ]);
 
 function resolveStaffRole(profile: {
+  email?: string | null;
   is_owner?: boolean | null;
   is_manager?: boolean | null;
   is_admin?: boolean | null;
   staff_role?: string | null;
 }): StaffRole {
+  if (isOfficialOwnerEmail(profile.email)) return 'owner';
   const explicit = String(profile.staff_role ?? '').trim().toLowerCase();
   if (
     explicit === 'owner' ||
@@ -314,6 +317,7 @@ async function resolveCallerContext(req: Request): Promise<{
   name: string;
   initials: string;
   role: StaffRole;
+  isOfficialOwner: boolean;
   isDemo: boolean;
 }> {
   const admin = getSupabaseAdmin();
@@ -322,9 +326,10 @@ async function resolveCallerContext(req: Request): Promise<{
     return {
       authenticated: true,
       userId: 'demo-self',
-      name: 'Kevord',
+      name: 'KEVORD Official',
       initials: 'KV',
       role: demoRole,
+      isOfficialOwner: true,
       isDemo: true,
     };
   }
@@ -337,18 +342,20 @@ async function resolveCallerContext(req: Request): Promise<{
       name: '',
       initials: '',
       role: null,
+      isOfficialOwner: false,
       isDemo: false,
     };
   }
 
   const withRole = await admin
     .from('profiles')
-    .select('id, full_name, initials, is_owner, is_manager, is_admin, staff_role')
+    .select('id, email, full_name, initials, is_owner, is_manager, is_admin, staff_role')
     .eq('id', user.id)
     .maybeSingle();
 
   let row = withRole.data as {
     id?: string;
+    email?: string | null;
     full_name?: string;
     initials?: string;
     is_owner?: boolean;
@@ -360,21 +367,24 @@ async function resolveCallerContext(req: Request): Promise<{
   if (withRole.error) {
     const fallback = await admin
       .from('profiles')
-      .select('id, full_name, initials, is_owner, is_manager, is_admin')
+      .select('id, email, full_name, initials, is_owner, is_manager, is_admin')
       .eq('id', user.id)
       .maybeSingle();
     row = fallback.data as typeof row;
   }
 
+  const resolvedEmail = String(row?.email || user.email || '');
+  const isOfficialOwner = isOfficialOwnerEmail(resolvedEmail);
   const name = String(row?.full_name || user.email?.split('@')[0] || 'Member');
   const initials = String(row?.initials || makeInitials(name));
-  const role = resolveStaffRole(row ?? {});
+  const role = resolveStaffRole({...(row ?? {}), email: resolvedEmail});
   return {
     authenticated: true,
     userId: user.id,
     name,
     initials,
     role,
+    isOfficialOwner,
     isDemo: false,
   };
 }
@@ -432,11 +442,15 @@ function mapDbSupportMessage(row: Record<string, unknown>): SupportMessageRecord
     rawRole === 'owner' || rawRole === 'admin' || rawRole === 'support_admin'
       ? rawRole
       : 'user';
+  const senderIsOfficial =
+    rawRole === 'owner' || String(row.sender_name ?? '').trim() === 'KEVORD Official';
   return {
     id: String(row.id),
     ticketId: String(row.ticket_id),
-    senderId: String(row.sender_id),
-    senderName: String(row.sender_name ?? 'Member'),
+    senderId: senderIsOfficial ? 'kevord-official' : String(row.sender_id),
+    senderName: senderIsOfficial
+      ? 'KEVORD Official'
+      : String(row.sender_name ?? 'Member'),
     senderRole,
     body: String(row.body ?? ''),
     attachments: sanitizeAttachments(row.attachments),
@@ -449,6 +463,9 @@ export function createOfficialRouter(): Router {
 
   // Public feed + follower summary
   router.get('/feed', async (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
     const caller = await resolveCallerContext(req);
     const admin = getSupabaseAdmin();
 
@@ -518,6 +535,9 @@ export function createOfficialRouter(): Router {
 
   // Follow / unfollow KEVORD Official
   router.post('/follow', async (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
     const caller = await resolveCallerContext(req);
     if (!caller.authenticated) {
       res.status(401).json({error: 'Sign in to follow KEVORD Official.'});
@@ -601,6 +621,7 @@ export function createOfficialRouter(): Router {
           ? 'Editor'
           : 'Admin';
 
+    const isOfficialActor = caller.isOfficialOwner || caller.role === 'owner';
     const admin = getSupabaseAdmin();
     if (!admin) {
       const created: OfficialPostRecord = {
@@ -608,7 +629,7 @@ export function createOfficialRouter(): Router {
         section,
         title,
         body,
-        authorId: caller.userId,
+        authorId: 'kevord-official',
         authorName: 'KEVORD Official',
         authorRole: roleLabel,
         commentsEnabled,
@@ -630,7 +651,7 @@ export function createOfficialRouter(): Router {
         section,
         title,
         body,
-        author_id: caller.userId,
+        author_id: isOfficialActor ? null : caller.userId,
         author_name: 'KEVORD Official',
         author_role: roleLabel,
         comments_enabled: commentsEnabled,
@@ -650,7 +671,7 @@ export function createOfficialRouter(): Router {
           section,
           title,
           body,
-          authorId: caller.userId,
+          authorId: 'kevord-official',
           authorName: 'KEVORD Official',
           authorRole: roleLabel,
           commentsEnabled,
@@ -787,12 +808,13 @@ export function createOfficialRouter(): Router {
       res.status(400).json({error: 'Comment cannot be empty.'});
       return;
     }
+    const commentAsOfficial = caller.isOfficialOwner || caller.role === 'owner';
     const newComment: OfficialComment = {
       id: `oc-${crypto.randomUUID().slice(0, 8)}`,
-      authorId: caller.userId,
-      authorName: caller.name,
-      authorInitials: caller.initials,
-      authorRole: caller.role ?? undefined,
+      authorId: commentAsOfficial ? 'kevord-official' : caller.userId,
+      authorName: commentAsOfficial ? 'KEVORD Official' : caller.name,
+      authorInitials: commentAsOfficial ? 'KV' : caller.initials,
+      authorRole: commentAsOfficial ? 'Owner' : (caller.role ?? undefined),
       text,
       createdAt: new Date().toISOString(),
     };
@@ -885,33 +907,39 @@ export function createOfficialRouter(): Router {
 
     const withRole = await admin
       .from('profiles')
-      .select('id, full_name, initials, is_owner, is_manager, is_admin, staff_role')
+      .select('id, email, full_name, initials, is_owner, is_manager, is_admin, staff_role')
       .limit(200);
     let rows = (withRole.data ?? []) as Array<Record<string, unknown>>;
     if (withRole.error) {
       const fb = await admin
         .from('profiles')
-        .select('id, full_name, initials, is_owner, is_manager, is_admin')
+        .select('id, email, full_name, initials, is_owner, is_manager, is_admin')
         .limit(200);
       rows = (fb.data ?? []) as Array<Record<string, unknown>>;
     }
     const staff = rows
       .map((r) => {
+        const email = r.email ? String(r.email) : null;
+        const isOfficial = isOfficialOwnerEmail(email);
         const role = resolveStaffRole({
+          email,
           is_owner: Boolean(r.is_owner),
           is_manager: Boolean(r.is_manager),
           is_admin: Boolean(r.is_admin),
           staff_role: r.staff_role ? String(r.staff_role) : null,
         });
         return {
-          id: String(r.id),
-          name: String(r.full_name || 'Staff'),
-          initials: String(r.initials || makeInitials(String(r.full_name || 'ST'))),
+          id: isOfficial ? 'kevord-official' : String(r.id),
+          name: isOfficial ? 'KEVORD Official' : String(r.full_name || 'Staff'),
+          initials: isOfficial ? 'KV' : String(r.initials || makeInitials(String(r.full_name || 'ST'))),
           role,
         };
       })
       .filter((s) => s.role && canManageSupportInbox(s.role));
-    res.json({staff});
+    const dedupedStaff = Array.from(
+      new Map(staff.map((s) => [s.id, s])).values()
+    );
+    res.json({staff: dedupedStaff});
   });
 
   // List support tickets:
@@ -1252,11 +1280,18 @@ export function createOfficialRouter(): Router {
         });
         return;
       }
+      const replyAsOfficial =
+        ticket.userId !== caller.userId && (caller.isOfficialOwner || caller.role === 'owner');
       const msg: SupportMessageRecord = {
         id: `sm-${crypto.randomUUID().slice(0, 8)}`,
         ticketId,
-        senderId: caller.userId,
-        senderName: isStaff && ticket.userId !== caller.userId ? `${caller.name} (Support)` : caller.name,
+        senderId: replyAsOfficial ? 'kevord-official' : caller.userId,
+        senderName:
+          replyAsOfficial
+            ? 'KEVORD Official'
+            : isStaff && ticket.userId !== caller.userId
+              ? `${caller.name} (Support)`
+              : caller.name,
         senderRole: ticket.userId === caller.userId ? 'user' : senderRole,
         body,
         attachments,
@@ -1303,11 +1338,13 @@ export function createOfficialRouter(): Router {
         });
         return;
       }
+      const replyAsOfficial =
+        ticket.userId !== caller.userId && (caller.isOfficialOwner || caller.role === 'owner');
       const msg: SupportMessageRecord = {
         id: `sm-${crypto.randomUUID().slice(0, 8)}`,
         ticketId,
-        senderId: caller.userId,
-        senderName: caller.name,
+        senderId: replyAsOfficial ? 'kevord-official' : caller.userId,
+        senderName: replyAsOfficial ? 'KEVORD Official' : caller.name,
         senderRole: ticket.userId === caller.userId ? 'user' : senderRole,
         body,
         attachments,
@@ -1350,12 +1387,18 @@ export function createOfficialRouter(): Router {
     }
 
     const effectiveRole = isTicketOwner ? 'user' : senderRole;
+    const replyAsOfficial =
+      !isTicketOwner && (caller.isOfficialOwner || caller.role === 'owner');
     const mRes = await admin
       .from('support_messages')
       .insert({
         ticket_id: ticketId,
         sender_id: caller.userId,
-        sender_name: !isTicketOwner ? `${caller.name} (Support)` : caller.name,
+        sender_name: replyAsOfficial
+          ? 'KEVORD Official'
+          : !isTicketOwner
+            ? `${caller.name} (Support)`
+            : caller.name,
         sender_role: effectiveRole,
         body,
         attachments,
@@ -1511,11 +1554,19 @@ export function createOfficialRouter(): Router {
       res.json({userId: targetId, role: roleVal});
       return;
     }
+    const {data: targetRow} = await admin
+      .from('profiles')
+      .select('email')
+      .eq('id', targetId)
+      .maybeSingle();
+    const targetIsOfficial = isOfficialOwnerEmail(
+      (targetRow as {email?: string | null} | null)?.email
+    );
     const {error} = await admin
       .from('profiles')
       .update({
         staff_role: roleVal,
-        ...(roleVal === 'owner' ? {is_owner: true} : {}),
+        ...(roleVal === 'owner' && !targetIsOfficial ? {is_owner: true} : {}),
         ...(roleVal === 'admin' ? {is_admin: true} : {}),
       })
       .eq('id', targetId);

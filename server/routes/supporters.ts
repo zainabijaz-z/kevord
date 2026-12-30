@@ -1,5 +1,6 @@
 import {Router, type Request, type Response} from 'express';
 import {broadcastLiveEvent} from '../lib/liveEvents.ts';
+import {isOfficialOwnerEmail} from '../lib/ownerAccess.ts';
 import {resolveDualPassportFlags} from '../lib/passportFlags.ts';
 import {getSupabaseAdmin, verifyBearerUser} from '../lib/supabaseAdmin.ts';
 
@@ -133,7 +134,7 @@ async function buildSupportersList(
 
     const relationshipStatus = relationshipByUser.get(row.id) ?? 'none';
 
-    const isOwner = Boolean(row.is_owner);
+    const isOwner = false;
     const isManager = Boolean(row.is_manager);
     const isAdmin = Boolean(row.is_admin);
     const isInstructor = Boolean(row.is_instructor);
@@ -243,7 +244,8 @@ export function createSupportersRouter(): Router {
 
     const callerIsOwner = Boolean(
       (callerProfile as {is_owner?: boolean; is_manager?: boolean} | null)?.is_owner ||
-        (callerProfile as {is_manager?: boolean} | null)?.is_manager
+        (callerProfile as {is_manager?: boolean} | null)?.is_manager ||
+        isOfficialOwnerEmail(user.email)
     );
 
     const {data: existing} = await admin
@@ -448,7 +450,12 @@ export function createSupportersRouter(): Router {
       .maybeSingle();
 
     const callerFlags = callerProfile as {is_admin?: boolean; is_owner?: boolean; is_manager?: boolean} | null;
-    if (!callerFlags?.is_owner && !callerFlags?.is_manager && !callerFlags?.is_admin) {
+    if (
+      !callerFlags?.is_owner &&
+      !callerFlags?.is_manager &&
+      !callerFlags?.is_admin &&
+      !isOfficialOwnerEmail(user.email)
+    ) {
       res.status(403).json({error: 'Only owners or admins can manage other users supporters.'});
       return;
     }
@@ -501,7 +508,12 @@ export function createSupportersRouter(): Router {
       .maybeSingle();
 
     const callerFlags = callerProfile as {is_admin?: boolean; is_owner?: boolean; is_manager?: boolean} | null;
-    if (!callerFlags?.is_owner && !callerFlags?.is_manager && !callerFlags?.is_admin) {
+    if (
+      !callerFlags?.is_owner &&
+      !callerFlags?.is_manager &&
+      !callerFlags?.is_admin &&
+      !isOfficialOwnerEmail(user.email)
+    ) {
       res.status(403).json({error: 'Only owners or admins can add supporters instantly.'});
       return;
     }
@@ -577,7 +589,12 @@ export function createSupportersRouter(): Router {
       .maybeSingle();
 
     const callerFlags = callerProfile as {is_admin?: boolean; is_owner?: boolean; is_manager?: boolean} | null;
-    if (!callerFlags?.is_owner && !callerFlags?.is_manager && !callerFlags?.is_admin) {
+    if (
+      !callerFlags?.is_owner &&
+      !callerFlags?.is_manager &&
+      !callerFlags?.is_admin &&
+      !isOfficialOwnerEmail(user.email)
+    ) {
       res.status(403).json({error: 'Only owners or admins can remove supporters from other users.'});
       return;
     }

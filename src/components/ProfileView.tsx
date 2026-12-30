@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BadgeCheck,
   Calendar,
+  Camera,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -82,6 +83,7 @@ import {
 } from './ProfileSectionModals';
 import {ImageCropModal} from './ImageCropModal';
 import {ImageLightbox} from './ImageLightbox';
+import {ProfilePhotoModal} from './ProfilePhotoModal';
 import {uploadMediaFile} from '../services/storageService';
 
 interface ProfileViewProps {
@@ -99,6 +101,7 @@ interface ProfileViewProps {
   onEditProfile: () => void;
   onEditIntro?: () => void;
   onUpdateBanner?: (bannerUrl: string) => Promise<void> | void;
+  onUpdateAvatar?: (avatarUrl: string) => Promise<void> | void;
   onUpdateAbout?: (about: string) => Promise<void> | void;
   onUpdateBadge?: (badge: ProfileBadge) => Promise<void> | void;
   onSaveExperienceList?: (
@@ -184,6 +187,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onEditProfile,
   onEditIntro,
   onUpdateBanner,
+  onUpdateAvatar,
   onUpdateAbout,
   onUpdateBadge,
   onSaveExperienceList,
@@ -217,6 +221,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [aboutDraft, setAboutDraft] = useState('');
   const [savingAbout, setSavingAbout] = useState(false);
   const [aboutError, setAboutError] = useState('');
+  const [aboutExpanded, setAboutExpanded] = useState(false);
+  const [aboutOverflowing, setAboutOverflowing] = useState(false);
+  const aboutTextRef = useRef<HTMLParagraphElement>(null);
   const [expModalOpen, setExpModalOpen] = useState(false);
   const [editingExpItem, setEditingExpItem] = useState<ExperienceItem | null>(
     null
@@ -246,6 +253,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   >(null);
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
   const [savingStatusBadge, setSavingStatusBadge] = useState(false);
+  const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const statusMenuRef = useRef<HTMLDivElement>(null);
   const [expandedSectionPage, setExpandedSectionPage] = useState<
     'experience' | 'certificates' | 'projects' | 'skills' | 'education' | null
@@ -284,7 +292,34 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     setExpandedSectionPage(null);
     setActivePortfolioLogoMenuId(null);
     setStatusMenuOpen(false);
+    setPhotoModalOpen(false);
+    setAboutExpanded(false);
   }, [profile.id]);
+
+  useEffect(() => {
+    const el = aboutTextRef.current;
+    if (!el || !profile.about) {
+      setAboutOverflowing(false);
+      return;
+    }
+    const checkOverflow = () => {
+      if (!aboutTextRef.current || aboutExpanded) return;
+      setAboutOverflowing(
+        aboutTextRef.current.scrollHeight > aboutTextRef.current.clientHeight + 2
+      );
+    };
+    checkOverflow();
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(checkOverflow)
+        : null;
+    ro?.observe(el);
+    window.addEventListener('resize', checkOverflow);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', checkOverflow);
+    };
+  }, [profile.about, aboutExpanded]);
 
   useEffect(() => {
     if (!statusMenuOpen) return;
@@ -1038,6 +1073,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         onClose={() => setLightboxImage(null)}
       />
 
+      <ProfilePhotoModal
+        open={photoModalOpen && isOwnProfile}
+        profile={profile}
+        onClose={() => setPhotoModalOpen(false)}
+        onUpdateAvatar={onUpdateAvatar}
+        onUpdateBadge={onUpdateBadge}
+      />
+
       <ImageCropModal
         file={bannerCropFile}
         shape="rect"
@@ -1722,7 +1765,41 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* Seam Row: Half-Overlapping Avatar with Carved Status Circle (left) + Icon Badges (right) */}
         <div className="relative z-10 -mt-[66px] sm:-mt-[76px] flex flex-wrap items-end justify-between gap-3 px-6">
           <div className="relative inline-flex shrink-0">
-            {profile.avatarUrl ? (
+            {isOwnProfile ? (
+              <button
+                type="button"
+                onClick={() => setPhotoModalOpen(true)}
+                title={
+                  profile.avatarUrl
+                    ? 'Manage profile photo and status'
+                    : 'Add profile photo'
+                }
+                aria-label={
+                  profile.avatarUrl
+                    ? 'Manage profile photo and status'
+                    : 'Add profile photo'
+                }
+                className="group relative flex h-[132px] w-[132px] sm:h-[152px] sm:w-[152px] items-center justify-center overflow-hidden rounded-full border-4 border-white bg-[#CBD5E1] shadow-sm font-display text-[38px] sm:text-[44px] font-semibold text-[#0F172A] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F172A]/25"
+              >
+                {profile.avatarUrl ? (
+                  <img
+                    src={profile.avatarUrl}
+                    alt={profile.fullName}
+                    className="h-full w-full rounded-full object-cover transition-transform group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <>
+                    <span className="transition-opacity group-hover:opacity-35">
+                      {profile.initials}
+                    </span>
+                    <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-[#0F172A]/0 text-white opacity-0 transition-all group-hover:bg-[#0F172A]/55 group-hover:opacity-100">
+                      <Camera size={22} />
+                      <span className="text-[11px] font-semibold">Add photo</span>
+                    </span>
+                  </>
+                )}
+              </button>
+            ) : profile.avatarUrl ? (
               <button
                 type="button"
                 onClick={() =>
@@ -2003,9 +2080,25 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </button>
               )}
             </div>
-            <p className="mt-2.5 whitespace-pre-line text-[14px] leading-[1.55] text-[#1F2937]">
-              {profile.about || 'No introduction added yet.'}
-            </p>
+            <div className="mt-2.5">
+              <p
+                ref={aboutTextRef}
+                className={`whitespace-pre-line text-[14px] leading-[1.55] text-[#1F2937] ${
+                  !aboutExpanded && profile.about ? 'line-clamp-2' : ''
+                }`}
+              >
+                {profile.about || 'No introduction added yet.'}
+              </p>
+              {profile.about && (aboutOverflowing || aboutExpanded) && (
+                <button
+                  type="button"
+                  onClick={() => setAboutExpanded((prev) => !prev)}
+                  className="mt-1.5 text-[13px] font-semibold text-[#64748B] transition-colors hover:text-[#0F172A] cursor-pointer"
+                >
+                  {aboutExpanded ? 'Show less' : 'Read more'}
+                </button>
+              )}
+            </div>
           </section>
 
           {/* 2. Experience */}
