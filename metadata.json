@@ -1,0 +1,6 @@
+{
+  "name": "Kevord",
+  "description": "A clean light-mode learning, jobs, and community dashboard platform with verified skill passports and source export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

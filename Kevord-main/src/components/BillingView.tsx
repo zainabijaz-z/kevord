@@ -1,0 +1,250 @@
+import React, {useMemo} from 'react';
+import {
+  CheckCircle2,
+  Clock,
+  IdCard,
+  QrCode,
+  Send,
+  ShieldCheck,
+} from 'lucide-react';
+import type {
+  BillingState,
+  JobItem,
+  PassportPlanInfo,
+  PassportRequestRecord,
+  PassportType,
+  PendingWorkItem,
+  UserProfile,
+} from '../types';
+import {DEFAULT_PASSPORT_PLANS} from '../services/passportRequestService';
+import {hasGoldenPassport, hasSilverPassport} from '../utils/profileBadge';
+
+interface BillingViewProps {
+  billing: BillingState;
+  profile: UserProfile;
+  passportPrice: number;
+  purchasingPassport?: boolean;
+  passportPlans?: Record<PassportType, PassportPlanInfo>;
+  passportRequests?: PassportRequestRecord[];
+  submittingPassportType?: PassportType | null;
+  pendingWorkItems?: PendingWorkItem[];
+  activeJobs: UserProfile['activeJobsSummary'];
+  appliedJobs: JobItem[];
+  onOpenDeposit: () => void;
+  onOpenWithdraw: () => void;
+  onSelectPayoutMethod?: (method: string) => void;
+  onPurchasePassport: () => Promise<void> | void;
+  onRequestPassport?: (passportType: PassportType) => Promise<void> | void;
+  onOpenPassportPayment?: (request: PassportRequestRecord) => void;
+  onOpenPassportQr?: () => void;
+  onOpenPassportVerify?: () => void;
+  onBrowseOpportunities?: () => void;
+}
+
+function formatPkr(amount: number): string {
+  const safe = Number.isFinite(amount) ? Math.round(amount) : 0;
+  return `PKR ${safe.toLocaleString()}`;
+}
+
+export const BillingView: React.FC<BillingViewProps> = ({
+  profile,
+  passportPrice,
+  passportPlans = DEFAULT_PASSPORT_PLANS,
+  passportRequests = [],
+  submittingPassportType = null,
+  onRequestPassport,
+  onOpenPassportPayment,
+}) => {
+  const hasSilver = hasSilverPassport(profile);
+  const hasGolden = hasGoldenPassport(profile);
+  const currentUserId = profile.id || profile.passportId;
+
+  const myRequests = useMemo(
+    () =>
+      passportRequests.filter(
+        (r) => r.requesterId === currentUserId || !profile.isOwner
+      ),
+    [passportRequests, currentUserId, profile.isOwner]
+  );
+
+  // Left card: Silver E-Passport, Right card: Golden E-Passport
+  const planList: PassportPlanInfo[] = [
+    passportPlans.talent ?? {
+      ...DEFAULT_PASSPORT_PLANS.talent,
+      pricePkr: passportPrice || DEFAULT_PASSPORT_PLANS.talent.pricePkr,
+    },
+    passportPlans.employer ?? DEFAULT_PASSPORT_PLANS.employer,
+  ];
+
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {planList.map((plan) => {
+        const isGoldenPlan = plan.type === 'employer';
+        const isCurrentlyOwned = isGoldenPlan ? hasGolden : hasSilver;
+        const activeReqForPlan = myRequests.find(
+          (r) =>
+            r.passportType === plan.type &&
+            (r.status === 'requested' ||
+              r.status === 'pending' ||
+              r.status === 'payment_submitted')
+        );
+        const isSubmitting = submittingPassportType === plan.type;
+
+        const perks = isGoldenPlan
+          ? [
+              'Golden E-Passport badge on your profile',
+              'Post jobs and hire talent',
+            ]
+          : [
+              'Silver E-Passport badge on your profile',
+              'Apply & get hired for opportunities',
+              'Full community, course & profile access',
+            ];
+
+        return (
+          <article
+            key={plan.type}
+            className={`flex h-[480px] flex-col justify-between rounded-[18px] border p-6 transition-colors md:h-[calc(100vh-64px)] md:min-h-[480px] ${
+              isGoldenPlan
+                ? isCurrentlyOwned
+                  ? 'border-[#F59E0B] bg-[#FFFBEB]'
+                  : 'border-[#FCD34D] bg-[#FFFDF5]'
+                : isCurrentlyOwned
+                  ? 'border-[#64748B] bg-[#F8FAFC]'
+                  : 'border-[#CBD5E1] bg-white'
+            }`}
+            style={{boxShadow: 'var(--shadow-card)'}}
+          >
+            <div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border ${
+                      isGoldenPlan
+                        ? 'border-[#FCD34D] bg-[#FEF3C7] text-[#B45309]'
+                        : 'border-[#CBD5E1] bg-[#F1F5F9] text-[#475569]'
+                    }`}
+                  >
+                    <IdCard size={21} strokeWidth={1.9} />
+                  </div>
+                  <div>
+                    <h2
+                      className={`font-display text-[17px] font-semibold leading-tight ${
+                        isGoldenPlan ? 'text-[#92400E]' : 'text-[#1E293B]'
+                      }`}
+                    >
+                      {plan.label}
+                    </h2>
+                    <p
+                      className={`mt-0.5 text-[18px] font-semibold tabular-nums ${
+                        isGoldenPlan ? 'text-[#B45309]' : 'text-[#334155]'
+                      }`}
+                    >
+                      {formatPkr(plan.pricePkr)}
+                    </p>
+                  </div>
+                </div>
+
+                {isCurrentlyOwned && (
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-[11.5px] font-semibold ${
+                      isGoldenPlan
+                        ? 'bg-[#D97706] text-white'
+                        : 'bg-[#475569] text-white'
+                    }`}
+                  >
+                    <ShieldCheck size={12} />
+                    <span>Active</span>
+                  </span>
+                )}
+              </div>
+
+              <p className="mt-4 text-[13px] leading-relaxed text-[#4B5563]">
+                {plan.description}
+              </p>
+
+              <ul className="mt-5 space-y-2.5">
+                {perks.map((perk) => (
+                  <li
+                    key={perk}
+                    className="flex items-center gap-2 text-[13px] text-[#374151]"
+                  >
+                    <CheckCircle2
+                      size={15}
+                      className={`shrink-0 ${
+                        isGoldenPlan ? 'text-[#D97706]' : 'text-[#64748B]'
+                      }`}
+                    />
+                    <span>{perk}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-6 border-t border-[#E7E6EB] pt-4">
+              {isCurrentlyOwned ? (
+                <div className="flex items-center justify-between gap-2 text-[12.5px]">
+                  <span className="font-semibold text-[#1F2937]">
+                    Passport ID
+                  </span>
+                  <span
+                    className={`font-mono font-semibold ${
+                      isGoldenPlan ? 'text-[#92400E]' : 'text-[#334155]'
+                    }`}
+                  >
+                    {profile.passportId || 'ACTIVE'}
+                  </span>
+                </div>
+              ) : activeReqForPlan?.status === 'pending' ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenPassportPayment?.(activeReqForPlan)}
+                  className="flex h-[42px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#D97706] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#B45309] cursor-pointer"
+                >
+                  <QrCode size={15} />
+                  <span>Pending · Pay via Raast</span>
+                </button>
+              ) : activeReqForPlan?.status === 'requested' ? (
+                <button
+                  type="button"
+                  disabled
+                  className="flex h-[42px] w-full items-center justify-center gap-2 rounded-[10px] border border-[#DDD6FE] bg-[#EDE9FE] px-4 text-[13px] font-semibold text-[#4C1D95] cursor-not-allowed"
+                >
+                  <Clock size={15} />
+                  <span>Requested · Awaiting Owner</span>
+                </button>
+              ) : activeReqForPlan?.status === 'payment_submitted' ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenPassportPayment?.(activeReqForPlan)}
+                  className="flex h-[42px] w-full items-center justify-center gap-2 rounded-[10px] border border-[#BFDBFE] bg-[#DBEAFE] px-4 text-[13px] font-semibold text-[#1E40AF] cursor-pointer"
+                >
+                  <ShieldCheck size={15} />
+                  <span>Payment sent · Awaiting Confirm</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={Boolean(isSubmitting)}
+                  onClick={() => void onRequestPassport?.(plan.type)}
+                  className={`flex h-[42px] w-full items-center justify-center gap-2 rounded-[10px] px-4 text-[13px] font-semibold text-white transition-colors whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer ${
+                    isGoldenPlan
+                      ? 'bg-[#D97706] hover:bg-[#B45309]'
+                      : 'bg-[#475569] hover:bg-[#334155]'
+                  }`}
+                >
+                  <Send size={14} />
+                  <span>
+                    {isSubmitting
+                      ? 'Submitting request...'
+                      : `Request ${plan.shortLabel}`}
+                  </span>
+                </button>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+};
