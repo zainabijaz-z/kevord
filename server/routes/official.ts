@@ -322,8 +322,8 @@ async function resolveCallerContext(req: Request): Promise<{
     return {
       authenticated: true,
       userId: 'demo-self',
-      name: 'Maya Lin',
-      initials: 'ML',
+      name: 'Kevord',
+      initials: 'KV',
       role: demoRole,
       isDemo: true,
     };
@@ -877,9 +877,7 @@ export function createOfficialRouter(): Router {
     if (!admin) {
       res.json({
         staff: [
-          {id: 'demo-self', name: 'Maya Lin', initials: 'ML', role: 'owner'},
-          {id: 'sup-7', name: 'Nadia Brooks', initials: 'NB', role: 'admin'},
-          {id: 'sup-8', name: 'Daniel Park', initials: 'DP', role: 'support_admin'},
+          {id: 'kevord-official', name: 'Kevord', initials: 'KV', role: 'owner'},
         ],
       });
       return;

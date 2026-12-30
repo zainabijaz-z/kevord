@@ -352,7 +352,8 @@ import {
   findProfileByRouteKey,
 } from './utils/userDirectory';
 
-const STORAGE_KEY = 'axion_dashboard_state_v3';
+const LEGACY_STORAGE_KEY = 'axion_dashboard_state_v3';
+const STORAGE_KEY = 'kevord_dashboard_state_v4';
 const TWO_FACTOR_SESSION_KEY = 'axion_2fa_verified_uid';
 const CACHED_PROFILE_KEY = 'kevord_cached_profile_v1';
 const CACHED_SITE_LIVE_KEY = 'kevord_site_live_state_v1';
@@ -1046,25 +1047,34 @@ export default function App() {
     }
   }, []);
 
-  const hydratePassportRequests = useCallback(async () => {
-    if (!isSupabaseConfigured) return;
-    setLoadingPassportRequests(true);
-    try {
-      const overview = await fetchPassportRequests();
-      if (overview) {
-        setPassportRequests(overview.requests);
-        setOwnerDirectory(overview.owners);
-        setPassportPlans(overview.plans);
-        if (overview.savedRaastNumber) {
-          setSavedRaastNumber(overview.savedRaastNumber);
+  const hydratePassportRequests = useCallback(
+    async (options?: {notifyOnError?: boolean}) => {
+      if (!isSupabaseConfigured) return;
+      setLoadingPassportRequests(true);
+      try {
+        const overview = await fetchPassportRequests();
+        if (overview) {
+          setPassportRequests(overview.requests);
+          setOwnerDirectory(overview.owners);
+          setPassportPlans(overview.plans);
+          if (overview.savedRaastNumber) {
+            setSavedRaastNumber(overview.savedRaastNumber);
+          }
         }
+      } catch (err) {
+        if (options?.notifyOnError) {
+          showToast(
+            err instanceof Error
+              ? err.message
+              : 'Unable to load E-Passport requests. Check connection or permissions.'
+          );
+        }
+      } finally {
+        setLoadingPassportRequests(false);
       }
-    } catch {
-      // Keep current passport requests state if transient fetch fails
-    } finally {
-      setLoadingPassportRequests(false);
-    }
-  }, []);
+    },
+    []
+  );
 
   const hydrateLiveBilling = useCallback(async () => {
     if (!isSupabaseConfigured) return;
@@ -2162,10 +2172,14 @@ export default function App() {
   useEffect(() => {
     if (isSupabaseConfigured) return;
     try {
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (parsed.profile) setProfile(parsed.profile);
+      if (Array.isArray(parsed.passportRequests)) {
+        setPassportRequests(parsed.passportRequests);
+      }
       if (Array.isArray(parsed.posts)) {
         const seedPostsById = new Map(INITIAL_POSTS.map((p) => [p.id, p]));
         setPosts(
@@ -2271,12 +2285,23 @@ export default function App() {
           billing,
           supporters,
           settings,
+          passportRequests,
         })
       );
     } catch {
       // Ignore quota errors
     }
-  }, [profile, posts, communities, courses, jobs, billing, supporters, settings]);
+  }, [
+    profile,
+    posts,
+    communities,
+    courses,
+    jobs,
+    billing,
+    supporters,
+    settings,
+    passportRequests,
+  ]);
 
   const showToast = (message: string, tone: 'default' | 'success' = 'default') => {
     setToastTone(tone);
@@ -3304,14 +3329,23 @@ export default function App() {
     }
     if (
       (typeof badges.isManager === 'boolean' ||
+        typeof badges.isAdmin === 'boolean' ||
         typeof badges.isInstructor === 'boolean') &&
       !profile.isOwner &&
-      !profile.isManager
+      !profile.isManager &&
+      !profile.isAdmin
     ) {
-      showToast('Only Owners or Managers can manage Manager or Instructor badges');
+      showToast('Only Owners, Managers, or Admins can manage Manager, Admin, or Instructor badges');
       return;
     }
-    if (targetUserId === profile.id && !profile.isOwner && !profile.isManager) return;
+    if (
+      targetUserId === profile.id &&
+      !profile.isOwner &&
+      !profile.isManager &&
+      !profile.isAdmin
+    ) {
+      return;
+    }
     setUpdatingUserBadges(true);
     try {
       if (isSupabaseConfigured) {
@@ -4139,9 +4173,9 @@ export default function App() {
   };
 
   const isManagerUser = Boolean(profile.isManager);
-  const isOwnerUser = Boolean(profile.isOwner || profile.isManager);
-  const canManageRequests = isOwnerUser || isManagerUser;
-  const isAdminUser = Boolean(profile.isOwner || profile.isManager || profile.isAdmin);
+  const isOwnerUser = Boolean(profile.isOwner || profile.isManager || profile.isAdmin);
+  const canManageRequests = isOwnerUser;
+  const isAdminUser = isOwnerUser;
   const isInstructorUser = Boolean(profile.isInstructor);
   const isPassportVerified = hasActivePassport(profile);
   const hasTalentPass = hasTalentPassport(profile);
@@ -4157,6 +4191,17 @@ export default function App() {
   const pendingPassportRequestsCount = passportRequests.filter(
     (r) => r.status === 'requested' || r.status === 'payment_submitted'
   ).length;
+
+  // Keep E-Passport requests live-synced while viewing Requests tab even without Realtime RLS
+  useEffect(() => {
+    if (!isSupabaseConfigured || !canManageRequests || activeTab !== 'owner_requests') {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      void hydratePassportRequests();
+    }, 15_000);
+    return () => window.clearInterval(timer);
+  }, [activeTab, canManageRequests, hydratePassportRequests]);
   const handleMarkCommunityRead = useCallback(
     (groupId: string) => {
       if (!activeActorId || !groupId) return;
@@ -6906,6 +6951,9 @@ export default function App() {
           if (tab === 'profile') {
             setProfileInitialSection('overview');
           }
+          if (tab === 'owner_requests' && canManageRequests) {
+            void hydratePassportRequests({notifyOnError: true});
+          }
           navigateToTab(tab);
           scrollToTop();
         }}
@@ -7816,8 +7864,15 @@ export default function App() {
             <OfficialView
               profile={liveProfile}
               initialTab={officialInitialTab}
+              directoryProfiles={liveDirectoryProfiles}
+              pendingPassportRequestsCount={pendingPassportRequestsCount}
+              updatingBadges={updatingUserBadges}
+              onAdminUpdateBadges={handleAdminUpdateBadges}
+              onOpenUserProfile={handleOpenUserProfile}
               onNavigate={(tab) => {
-                if (tab === 'owner_requests') void hydratePassportRequests();
+                if (tab === 'owner_requests') {
+                  void hydratePassportRequests({notifyOnError: true});
+                }
                 navigateToTab(tab);
               }}
               onNotify={showToast}
@@ -8098,6 +8153,7 @@ export default function App() {
               onAcceptClick={(req) => setAcceptingPassportRequest(req)}
               onConfirmClick={handleOwnerConfirmPassportRequest}
               onCancelClick={handleOwnerCancelPassportRequest}
+              onRefresh={() => hydratePassportRequests({notifyOnError: true})}
             />
           )}
 

@@ -18,6 +18,7 @@ import {createOfficialRouter} from './routes/official.ts';
 import {createEcosystemRouter} from './routes/ecosystem.ts';
 import {createLiveEventsRouter} from './lib/liveEvents.ts';
 import {isSessionActive} from './lib/activeSessions.ts';
+import {resolveDualPassportFlags} from './lib/passportFlags.ts';
 import {
   getSupabaseAdmin,
   getSupabaseConfigStatus,
@@ -307,7 +308,8 @@ export function createExpressApp(options?: {includeApiFallback?: boolean}): Expr
       res.status(500).json({error: 'Failed to look up passport.'});
       return;
     }
-    if (!data || !data.has_passport || !data.is_verified) {
+    const passportFlags = data ? resolveDualPassportFlags(data) : null;
+    if (!data || !passportFlags?.hasPassport) {
       res.status(404).json({error: 'Verified e-Passport not found.'});
       return;
     }

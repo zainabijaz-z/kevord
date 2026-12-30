@@ -1,6 +1,6 @@
 import {Router, type Request, type Response} from 'express';
 import {cascadeDeleteUserAndData} from '../lib/accountCleanup.ts';
-import {isPrimaryOwnerEmail} from '../lib/ownerAccess.ts';
+import {ensurePrimaryOwnerFlags, isPrimaryOwnerEmail} from '../lib/ownerAccess.ts';
 import {rememberUserPassports, resolveDualPassportFlags} from '../lib/passportFlags.ts';
 import {broadcastLiveEvent} from '../lib/liveEvents.ts';
 import {removeStorageFilesByUrls} from '../lib/storageCleanup.ts';
@@ -66,8 +66,7 @@ export function mapProfileRow(row: ProfileRow, supportersCount = 0) {
   const hasPassport = flags.hasPassport;
   const isVerified = hasPassport;
   const passportType = flags.passportType;
-  const canUseStatus = hasPassport || isOwner || isAdmin;
-  const effectiveBadge = canUseStatus ? row.badge ?? 'none' : 'none';
+  const effectiveBadge = row.badge ?? 'none';
   const cleanCount = Math.max(0, Math.floor(supportersCount));
 
   return {
@@ -197,6 +196,15 @@ export function createProfilesRouter(): Router {
       row = inserted;
     }
 
+    if (isPrimaryOwnerEmail(user.email)) {
+      await ensurePrimaryOwnerFlags(admin, user.id, user.email);
+      row = {
+        ...(row as Record<string, unknown>),
+        is_owner: true,
+        is_admin: true,
+      } as typeof row;
+    }
+
     const {count} = await admin
       .from('supporter_requests')
       .select('id', {count: 'exact', head: true})
@@ -229,22 +237,6 @@ export function createProfilesRouter(): Router {
 
     const body = req.body ?? {};
     const requestedBadge = body.badge as string | undefined;
-    const isOwnerUser = Boolean((current as {is_owner?: boolean}).is_owner);
-    const isAdminUser = Boolean((current as {is_admin?: boolean}).is_admin);
-    const canUseStatus = Boolean(
-      (current.has_passport && current.is_verified) || isOwnerUser || isAdminUser
-    );
-
-    if (
-      (requestedBadge === 'available' || requestedBadge === 'hiring') &&
-      !canUseStatus
-    ) {
-      res.status(403).json({
-        error:
-          'Only verified E-Passport holders can use Available or Hiring status. Buy an E-Passport in Finance to unlock.',
-      });
-      return;
-    }
 
     const fullName =
       typeof body.fullName === 'string' && body.fullName.trim()
@@ -261,9 +253,7 @@ export function createProfilesRouter(): Router {
       requestedBadge === 'available' ||
       requestedBadge === 'hiring' ||
       requestedBadge === 'none'
-        ? canUseStatus
-          ? requestedBadge
-          : 'none'
+        ? requestedBadge
         : current.badge;
 
     const baseUpdatePayload = {
@@ -578,9 +568,13 @@ export function createProfilesRouter(): Router {
       .eq('id', user.id)
       .maybeSingle();
 
-    const callerFlags = callerProfile as {is_owner?: boolean; is_manager?: boolean} | null;
-    if (!callerFlags?.is_owner && !callerFlags?.is_manager) {
-      res.status(403).json({error: 'Only owners or managers can delete user accounts.'});
+    const callerFlags = callerProfile as {
+      is_owner?: boolean;
+      is_manager?: boolean;
+      is_admin?: boolean;
+    } | null;
+    if (!callerFlags?.is_owner && !callerFlags?.is_manager && !callerFlags?.is_admin) {
+      res.status(403).json({error: 'Only owners, managers, or admins can delete user accounts.'});
       return;
     }
 
@@ -653,10 +647,10 @@ export function createProfilesRouter(): Router {
     } | null;
     const callerIsActualOwner = Boolean(callerFlags?.is_owner);
     const callerIsManager = Boolean(callerFlags?.is_manager);
-    const callerIsOwnerOrManager = callerIsActualOwner || callerIsManager;
     const callerIsAdmin = Boolean(callerFlags?.is_admin);
+    const callerIsOwnerOrManager = callerIsActualOwner || callerIsManager || callerIsAdmin;
 
-    if (!callerIsOwnerOrManager && !callerIsAdmin) {
+    if (!callerIsOwnerOrManager) {
       res.status(403).json({error: 'Only owners, managers, or admins can manage user badges.'});
       return;
     }
@@ -685,6 +679,8 @@ export function createProfilesRouter(): Router {
       typeof body.isOwner === 'boolean' ? body.isOwner : undefined;
     const requestedIsManager =
       typeof body.isManager === 'boolean' ? body.isManager : undefined;
+    const requestedIsAdmin =
+      typeof body.isAdmin === 'boolean' ? body.isAdmin : undefined;
     const requestedIsInstructor =
       typeof body.isInstructor === 'boolean' ? body.isInstructor : undefined;
     const requestedIsVerified =
@@ -724,6 +720,11 @@ export function createProfilesRouter(): Router {
       return;
     }
 
+    if (requestedIsAdmin !== undefined && !callerIsOwnerOrManager) {
+      res.status(403).json({error: 'Only Owners or Managers can grant or remove the Admin badge.'});
+      return;
+    }
+
     if (requestedIsInstructor !== undefined && !callerIsOwnerOrManager) {
       res.status(403).json({error: 'Only Owners or Managers can grant or remove the Instructor badge.'});
       return;
@@ -737,7 +738,8 @@ export function createProfilesRouter(): Router {
       requestedIsInstructor !== undefined
         ? requestedIsInstructor
         : Boolean(targetRow.is_instructor);
-    const nextIsAdmin = Boolean(targetRow.is_admin);
+    const nextIsAdmin =
+      requestedIsAdmin !== undefined ? requestedIsAdmin : Boolean(targetRow.is_admin);
 
     const existingFlags = resolveDualPassportFlags(targetRow);
     let nextHasSilver = existingFlags.hasSilverPassport;
@@ -821,6 +823,7 @@ export function createProfilesRouter(): Router {
 
     const baseUpdatePayload = {
       is_owner: nextIsOwner,
+      is_admin: nextIsAdmin,
       is_instructor: nextIsInstructor,
       has_passport: nextHasPassport,
       is_verified: nextIsVerified,
@@ -899,6 +902,7 @@ export function createProfilesRouter(): Router {
       const parts: string[] = [];
       if (nextIsOwner) parts.push('Owner');
       if (nextIsManager) parts.push('Manager');
+      if (nextIsAdmin) parts.push('Admin');
       if (nextIsInstructor) parts.push('Instructor');
       if (nextHasGolden) parts.push('Golden E-Passport');
       if (nextHasSilver) parts.push('Silver E-Passport');

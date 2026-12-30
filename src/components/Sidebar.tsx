@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
   GraduationCap,
   Handshake,
   Home,
@@ -93,15 +94,31 @@ const NAV_ENTRIES: NavEntry[] = [
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   onSelectTab,
+  profile,
   mobileOpen,
   onCloseMobile,
   collapsed,
   onToggleCollapse,
   pendingSupportersCount = 0,
+  pendingPassportRequestsCount = 0,
   communityMessagesCount = 0,
   ventUnreadCount = 0,
   pendingInvitationsCount = 0,
 }) => {
+  const canSeeRequests = Boolean(
+    profile.isOwner || profile.isManager || profile.isAdmin
+  );
+  const navEntries: NavEntry[] = canSeeRequests
+    ? [
+        ...NAV_ENTRIES,
+        {
+          id: 'owner_requests',
+          tab: 'owner_requests',
+          label: 'Requests',
+          icon: ClipboardCheck,
+        },
+      ]
+    : NAV_ENTRIES;
   const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
   const [touchExpandedGroup, setTouchExpandedGroup] = useState<string | null>(null);
   const [collapsedFlyout, setCollapsedFlyout] = useState<string | null>(null);
@@ -137,6 +154,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     if (tab === 'vent') return ventUnreadCount;
     if (tab === 'community') return communityMessagesCount;
     if (tab === 'supporters') return pendingSupportersCount;
+    if (tab === 'owner_requests') return pendingPassportRequestsCount;
     if (tab === 'collab_invitations') return pendingInvitationsCount;
     return 0;
   };
@@ -215,7 +233,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         aria-label="Primary navigation"
         className="mt-3 flex-1 space-y-0.5 overflow-y-auto pb-4 pr-0.5"
       >
-        {NAV_ENTRIES.map((entry) => {
+        {navEntries.map((entry) => {
           const Icon = entry.icon;
           const hasChildren = Boolean(entry.children?.length);
           const isDirectActive =

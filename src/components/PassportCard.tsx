@@ -73,6 +73,7 @@ export const PassportCard: React.FC<PassportCardProps> = ({
       ? {
           canEditOwner: true,
           canEditManager: true,
+          canEditAdmin: true,
           canEditInstructor: true,
           canEditVerified: true,
           disableOwnerRemoval: false,
@@ -86,6 +87,11 @@ export const PassportCard: React.FC<PassportCardProps> = ({
             if (badge === 'manager') {
               return onAdminUpdateBadges(profile.id!, {
                 isManager: !profile.isManager,
+              });
+            }
+            if (badge === 'admin') {
+              return onAdminUpdateBadges(profile.id!, {
+                isAdmin: !profile.isAdmin,
               });
             }
             if (badge === 'instructor') {

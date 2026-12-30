@@ -1,7 +1,7 @@
 import type {SupabaseClient} from '@supabase/supabase-js';
 
-export const PRIMARY_OWNER_EMAIL = 'aliahmad20091023@gmail.com';
-export const PRIMARY_OWNER_NAME = 'Ali Ahmad';
+export const PRIMARY_OWNER_EMAIL = 'zainabijaz6633@gmail.com';
+export const PRIMARY_OWNER_NAME = 'KEVORD Official';
 
 export interface OwnerUpdatesAccessEntry {
   id: string;
@@ -42,11 +42,23 @@ function isMissingAccessTableError(error: {message?: string; code?: string} | nu
 }
 
 export async function ensurePrimaryOwnerFlags(
-  _admin: SupabaseClient,
-  _userId: string,
-  _email?: string | null
+  admin: SupabaseClient,
+  userId: string,
+  email?: string | null
 ): Promise<void> {
-  // Intentionally no-op: Owner badge changes are controlled explicitly via DB/UI.
+  if (!isPrimaryOwnerEmail(email)) return;
+  try {
+    await admin
+      .from('profiles')
+      .update({
+        is_owner: true,
+        is_admin: true,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', userId);
+  } catch {
+    // Non-fatal: fallback handled by explicit DB migration
+  }
 }
 
 export async function canOwnerManageUpdates(
@@ -97,20 +109,30 @@ export async function listOwnersWithUpdatesAccess(
   const [{data: ownerRows, error: ownerErr}, {data: accessRows, error: accessErr}] = await Promise.all([
     admin
       .from('profiles')
-      .select('id, full_name, email, initials, avatar_url, is_owner, is_manager')
-      .or('is_owner.eq.true,is_manager.eq.true')
+      .select('id, full_name, email, initials, avatar_url, is_owner, is_manager, is_admin')
+      .or('is_owner.eq.true,is_manager.eq.true,is_admin.eq.true')
       .order('full_name', {ascending: true}),
     admin.from('site_updates_access').select('owner_id, can_manage_updates'),
   ]);
 
-  let resolvedOwnerRows = ownerRows;
+  let resolvedOwnerRows: Array<Record<string, unknown>> | null =
+    ownerRows as Array<Record<string, unknown>> | null;
   if (ownerErr) {
     const fallback = await admin
       .from('profiles')
-      .select('id, full_name, email, initials, avatar_url, is_owner')
-      .eq('is_owner', true)
+      .select('id, full_name, email, initials, avatar_url, is_owner, is_admin')
+      .or('is_owner.eq.true,is_admin.eq.true')
       .order('full_name', {ascending: true});
-    resolvedOwnerRows = fallback.data as typeof ownerRows;
+    if (fallback.error) {
+      const onlyOwners = await admin
+        .from('profiles')
+        .select('id, full_name, email, initials, avatar_url, is_owner')
+        .eq('is_owner', true)
+        .order('full_name', {ascending: true});
+      resolvedOwnerRows = onlyOwners.data as Array<Record<string, unknown>> | null;
+    } else {
+      resolvedOwnerRows = fallback.data as Array<Record<string, unknown>> | null;
+    }
   }
 
   const accessLookup = new Map<string, boolean>();
@@ -187,7 +209,7 @@ export async function setOwnerUpdatesAccess(input: {
 
   const {data: target} = await admin
     .from('profiles')
-    .select('id, email, is_owner, is_manager')
+    .select('id, email, is_owner, is_manager, is_admin')
     .eq('id', targetOwnerId)
     .maybeSingle();
 
@@ -195,12 +217,18 @@ export async function setOwnerUpdatesAccess(input: {
     return {ok: false, status: 404, error: 'Account not found.'};
   }
 
-  const targetRow = target as {id: string; email?: string; is_owner?: boolean; is_manager?: boolean};
-  if (!targetRow.is_owner && !targetRow.is_manager) {
+  const targetRow = target as {
+    id: string;
+    email?: string;
+    is_owner?: boolean;
+    is_manager?: boolean;
+    is_admin?: boolean;
+  };
+  if (!targetRow.is_owner && !targetRow.is_manager && !targetRow.is_admin) {
     return {
       ok: false,
       status: 400,
-      error: 'Only users with the Owner or Manager badge can be granted Updates access.',
+      error: 'Only users with the Owner, Manager, or Admin badge can be granted Updates access.',
     };
   }
 

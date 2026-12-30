@@ -333,14 +333,14 @@ async function resolveOwnerViewer(
   }
   const {data: profile} = await admin
     .from('profiles')
-    .select('id, email, full_name, avatar_url, is_owner, is_manager')
+    .select('id, email, full_name, avatar_url, is_owner, is_manager, is_admin')
     .eq('id', user.id)
     .maybeSingle();
 
   const email = String(profile?.email || user.email || '').trim().toLowerCase();
 
-  if (!profile || (!profile.is_owner && !profile.is_manager)) {
-    res.status(403).json({error: 'Only Owners or Managers can access website Updates.'});
+  if (!profile || (!profile.is_owner && !profile.is_manager && !profile.is_admin)) {
+    res.status(403).json({error: 'Only Owners, Managers, or Admins can access website Updates.'});
     return null;
   }
 
@@ -1534,11 +1534,11 @@ export function createSiteUpdatesRouter(): Router {
           }
           const {data: profile} = await admin
             .from('profiles')
-            .select('is_owner, is_manager')
+            .select('is_owner, is_manager, is_admin')
             .eq('id', user.id)
             .maybeSingle();
-          if (!profile?.is_owner && !profile?.is_manager) {
-            res.status(403).json({error: 'Only Owners or Managers can preview staged or archived HTML pages.'});
+          if (!profile?.is_owner && !profile?.is_manager && !profile?.is_admin) {
+            res.status(403).json({error: 'Only Owners, Managers, or Admins can preview staged or archived HTML pages.'});
             return;
           }
         }

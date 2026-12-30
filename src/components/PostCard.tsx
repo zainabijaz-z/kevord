@@ -81,12 +81,7 @@ interface PostCardProps {
   isFullPage?: boolean;
 }
 
-const KNOWN_AUTHOR_IDS: Record<string, string> = {
-  'Maya Lin': 'AX-40912',
-  'Nadia Brooks': 'AX-28419',
-  'Daniel Park': 'AX-31048',
-  'Chloe Bennett': 'AX-50274',
-};
+const KNOWN_AUTHOR_IDS: Record<string, string> = {};
 
 function resolveAuthorId(name: string, explicitId?: string): string {
   if (explicitId) return explicitId;

@@ -211,7 +211,7 @@ export function createPassportRequestsRouter(): Router {
       admin
         .from('profiles')
         .select('*')
-        .or('is_owner.eq.true,is_manager.eq.true')
+        .or('is_owner.eq.true,is_manager.eq.true,is_admin.eq.true')
         .order('full_name', {ascending: true}),
     ]);
 
@@ -220,16 +220,26 @@ export function createPassportRequestsRouter(): Router {
       const fallbackOwners = await admin
         .from('profiles')
         .select('*')
-        .eq('is_owner', true)
+        .or('is_owner.eq.true,is_admin.eq.true')
         .order('full_name', {ascending: true});
-      ownerRows = fallbackOwners.data;
+      if (fallbackOwners.error) {
+        const onlyOwners = await admin
+          .from('profiles')
+          .select('*')
+          .eq('is_owner', true)
+          .order('full_name', {ascending: true});
+        ownerRows = onlyOwners.data;
+      } else {
+        ownerRows = fallbackOwners.data;
+      }
     }
 
     const callerIsOwner = Boolean((callerProfile as {is_owner?: boolean} | null)?.is_owner);
     const callerIsManager = Boolean(
       (callerProfile as {is_manager?: boolean} | null)?.is_manager
     );
-    const callerCanManageRequests = callerIsOwner || callerIsManager;
+    const callerIsAdmin = Boolean((callerProfile as {is_admin?: boolean} | null)?.is_admin);
+    const callerCanManageRequests = callerIsOwner || callerIsManager || callerIsAdmin;
     const savedRaast =
       String((callerProfile as {raast_number?: string} | null)?.raast_number ?? '').trim() ||
       memoryRaastByOwner.get(user.id) ||
@@ -278,6 +288,7 @@ export function createPassportRequestsRouter(): Router {
         isOnline: Boolean(row.last_seen_at),
         isOwner: rowIsOwner,
         isManager: rowIsManager,
+        isAdmin: Boolean(row.is_admin),
         isInstructor: Boolean(row.is_instructor),
         isVerified: flags.hasSilverPassport || flags.hasGoldenPassport,
         passportType: flags.passportType,
@@ -330,7 +341,8 @@ export function createPassportRequestsRouter(): Router {
 
     const callerCanManageRequests = Boolean(
       (callerProfile as {is_owner?: boolean} | null)?.is_owner ||
-        (callerProfile as {is_manager?: boolean} | null)?.is_manager
+        (callerProfile as {is_manager?: boolean} | null)?.is_manager ||
+        (callerProfile as {is_admin?: boolean} | null)?.is_admin
     );
     let record: PassportRequestRecord | null = null;
 
@@ -493,16 +505,22 @@ export function createPassportRequestsRouter(): Router {
       createdRecord = mapDbRow(inserted as Record<string, unknown>);
     }
 
-    // Notify all Owner and Manager badge holders
+    // Notify all Owner, Manager, and Admin badge holders
     let reviewersRes = await admin
       .from('profiles')
       .select('id')
-      .or('is_owner.eq.true,is_manager.eq.true');
+      .or('is_owner.eq.true,is_manager.eq.true,is_admin.eq.true');
     if (reviewersRes.error) {
       reviewersRes = await admin
         .from('profiles')
         .select('id')
-        .eq('is_owner', true);
+        .or('is_owner.eq.true,is_admin.eq.true');
+      if (reviewersRes.error) {
+        reviewersRes = await admin
+          .from('profiles')
+          .select('id')
+          .eq('is_owner', true);
+      }
     }
     const owners = reviewersRes.data;
 
@@ -549,11 +567,12 @@ export function createPassportRequestsRouter(): Router {
 
     const callerCanAccept = Boolean(
       (callerProfile as {is_owner?: boolean} | null)?.is_owner ||
-        (callerProfile as {is_manager?: boolean} | null)?.is_manager
+        (callerProfile as {is_manager?: boolean} | null)?.is_manager ||
+        (callerProfile as {is_admin?: boolean} | null)?.is_admin
     );
     if (!callerCanAccept) {
       res.status(403).json({
-        error: 'Only Owners or Managers can accept E-Passport requests.',
+        error: 'Only Owners, Managers, or Admins can accept E-Passport requests.',
       });
       return;
     }
@@ -804,12 +823,18 @@ export function createPassportRequestsRouter(): Router {
     let reviewersRes = await admin
       .from('profiles')
       .select('id')
-      .or('is_owner.eq.true,is_manager.eq.true');
+      .or('is_owner.eq.true,is_manager.eq.true,is_admin.eq.true');
     if (reviewersRes.error) {
       reviewersRes = await admin
         .from('profiles')
         .select('id')
-        .eq('is_owner', true);
+        .or('is_owner.eq.true,is_admin.eq.true');
+      if (reviewersRes.error) {
+        reviewersRes = await admin
+          .from('profiles')
+          .select('id')
+          .eq('is_owner', true);
+      }
     }
     const owners = reviewersRes.data;
 
@@ -856,11 +881,12 @@ export function createPassportRequestsRouter(): Router {
 
     const callerCanConfirm = Boolean(
       (callerProfile as {is_owner?: boolean} | null)?.is_owner ||
-        (callerProfile as {is_manager?: boolean} | null)?.is_manager
+        (callerProfile as {is_manager?: boolean} | null)?.is_manager ||
+        (callerProfile as {is_admin?: boolean} | null)?.is_admin
     );
     if (!callerCanConfirm) {
       res.status(403).json({
-        error: 'Only Owners or Managers can confirm E-Passport payments.',
+        error: 'Only Owners, Managers, or Admins can confirm E-Passport payments.',
       });
       return;
     }
@@ -1116,11 +1142,12 @@ export function createPassportRequestsRouter(): Router {
 
     const callerCanCancel = Boolean(
       (callerProfile as {is_owner?: boolean} | null)?.is_owner ||
-        (callerProfile as {is_manager?: boolean} | null)?.is_manager
+        (callerProfile as {is_manager?: boolean} | null)?.is_manager ||
+        (callerProfile as {is_admin?: boolean} | null)?.is_admin
     );
     if (!callerCanCancel) {
       res.status(403).json({
-        error: 'Only Owners or Managers can cancel E-Passport requests.',
+        error: 'Only Owners, Managers, or Admins can cancel E-Passport requests.',
       });
       return;
     }

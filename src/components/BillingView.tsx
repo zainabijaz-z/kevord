@@ -70,11 +70,8 @@ export const BillingView: React.FC<BillingViewProps> = ({
   const currentUserId = profile.id || profile.passportId;
 
   const myRequests = useMemo(
-    () =>
-      passportRequests.filter(
-        (r) => r.requesterId === currentUserId || !profile.isOwner
-      ),
-    [passportRequests, currentUserId, profile.isOwner]
+    () => passportRequests.filter((r) => r.requesterId === currentUserId),
+    [passportRequests, currentUserId]
   );
 
   // Left card: Silver E-Passport, Right card: Golden E-Passport
@@ -94,7 +91,9 @@ export const BillingView: React.FC<BillingViewProps> = ({
       )
     : planList;
 
-  const isOwnerOrManager = Boolean(profile.isOwner || profile.isManager);
+  const isOwnerOrManager = Boolean(
+    profile.isOwner || profile.isManager || profile.isAdmin
+  );
 
   return (
     <div className="space-y-4">

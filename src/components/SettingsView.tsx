@@ -125,7 +125,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   const messageRetention: MessageRetentionPeriod =
     settings.messageRetention ?? DEFAULT_MESSAGE_RETENTION;
-  const currentEmail = settings.accountEmail ?? 'maya.lin@gmail.com';
+  const currentEmail = settings.accountEmail ?? 'official@kevord.com';
   const twoFactorEnabled = Boolean(settings.twoFactorEnabled);
 
   const [emailFormOpen, setEmailFormOpen] = useState(false);

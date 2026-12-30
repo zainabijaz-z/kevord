@@ -1,11 +1,22 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
-import {Check, Crown, GraduationCap, HelpCircle, IdCard, MoreHorizontal, Plus, UserCog} from 'lucide-react';
+import {
+  Check,
+  Crown,
+  GraduationCap,
+  HelpCircle,
+  IdCard,
+  MoreHorizontal,
+  Plus,
+  ShieldCheck,
+  UserCog,
+} from 'lucide-react';
 import type {UserPassportType} from '../types';
 
 export type AssignableBadgeKey =
   | 'owner'
   | 'manager'
+  | 'admin'
   | 'instructor'
   | 'verified'
   | 'talent'
@@ -14,6 +25,7 @@ export type AssignableBadgeKey =
 export interface AccountBadgeEditorConfig {
   canEditOwner?: boolean;
   canEditManager?: boolean;
+  canEditAdmin?: boolean;
   canEditInstructor?: boolean;
   canEditVerified?: boolean;
   disableOwnerRemoval?: boolean;
@@ -39,7 +51,7 @@ interface AccountBadgesProps {
 }
 
 interface BadgeEntry {
-  key: 'owner' | 'manager' | 'instructor' | 'talent' | 'employer' | 'unknown';
+  key: 'owner' | 'manager' | 'admin' | 'instructor' | 'talent' | 'employer' | 'unknown';
   label: string;
   zIndexClass: string;
   icon: React.ComponentType<{size?: number; strokeWidth?: number; className?: string}>;
@@ -69,6 +81,16 @@ const BADGE_CONFIG: Record<BadgeEntry['key'], BadgeEntry> = {
     circleClassPassport: 'border-[#6EE7B7] bg-[#ECFDF5] text-[#059669]',
     dropdownBadgeClass: 'border-[#6EE7B7] bg-[#ECFDF5] text-[#059669]',
     selectedRowClass: 'border-[#34D399] bg-[#ECFDF5] text-[#047857]',
+  },
+  admin: {
+    key: 'admin',
+    label: 'Admin',
+    zIndexClass: 'z-[3]',
+    icon: ShieldCheck,
+    circleClassLight: 'border-[#C4B5FD] bg-[#F5F3FF] text-[#6D28D9]',
+    circleClassPassport: 'border-[#C4B5FD] bg-[#F5F3FF] text-[#6D28D9]',
+    dropdownBadgeClass: 'border-[#C4B5FD] bg-[#F5F3FF] text-[#6D28D9]',
+    selectedRowClass: 'border-[#A78BFA] bg-[#F5F3FF] text-[#5B21B6]',
   },
   instructor: {
     key: 'instructor',
@@ -123,6 +145,7 @@ const STACK_Z_INDEX_CLASSES = ['z-[4]', 'z-[3]', 'z-[2]', 'z-[1]'] as const;
 const ASSIGNABLE_BADGES: Array<BadgeEntry & {key: AssignableBadgeKey}> = [
   BADGE_CONFIG.owner as BadgeEntry & {key: 'owner'},
   BADGE_CONFIG.manager as BadgeEntry & {key: 'manager'},
+  BADGE_CONFIG.admin as BadgeEntry & {key: 'admin'},
   BADGE_CONFIG.instructor as BadgeEntry & {key: 'instructor'},
   BADGE_CONFIG.employer as BadgeEntry & {key: 'employer'},
   BADGE_CONFIG.talent as BadgeEntry & {key: 'talent'},
@@ -152,6 +175,7 @@ const SIZE_CLASSES = {
 export const AccountBadges: React.FC<AccountBadgesProps> = ({
   isOwner = false,
   isManager = false,
+  isAdmin = false,
   isInstructor = false,
   isVerified = false,
   passportType,
@@ -174,13 +198,16 @@ export const AccountBadges: React.FC<AccountBadgesProps> = ({
         (!showGolden && Boolean(isVerified));
   const {box, overlap, icon, ringWidth} = SIZE_CLASSES[size];
 
-  // Exact top-to-bottom priority stack: Owner -> Manager -> Instructor -> Golden E-Passport -> Silver E-Passport -> Unknown (no passport)
+  // Exact top-to-bottom priority stack: Owner -> Manager -> Admin -> Instructor -> Golden E-Passport -> Silver E-Passport -> Unknown (no passport)
   const badgesTopDown: BadgeEntry[] = [];
   if (isOwner) {
     badgesTopDown.push(BADGE_CONFIG.owner);
   }
   if (isManager) {
     badgesTopDown.push(BADGE_CONFIG.manager);
+  }
+  if (isAdmin && !isOwner) {
+    badgesTopDown.push(BADGE_CONFIG.admin);
   }
   if (isInstructor) {
     badgesTopDown.push(BADGE_CONFIG.instructor);
@@ -199,6 +226,7 @@ export const AccountBadges: React.FC<AccountBadgesProps> = ({
     editable &&
       (editable.canEditOwner ||
         editable.canEditManager ||
+        editable.canEditAdmin ||
         editable.canEditInstructor ||
         editable.canEditVerified)
   );
@@ -323,6 +351,7 @@ export const AccountBadges: React.FC<AccountBadgesProps> = ({
   const isBadgeActive = (key: AssignableBadgeKey) => {
     if (key === 'owner') return Boolean(isOwner);
     if (key === 'manager') return Boolean(isManager);
+    if (key === 'admin') return Boolean(isAdmin);
     if (key === 'instructor') return Boolean(isInstructor);
     if (key === 'employer') return Boolean(showGolden);
     if (key === 'talent' || key === 'verified') {
@@ -342,6 +371,9 @@ export const AccountBadges: React.FC<AccountBadgesProps> = ({
       if (!editable.canEditManager) return false;
       if (isManager && editable.disableManagerRemoval) return false;
       return true;
+    }
+    if (key === 'admin') {
+      return Boolean(editable.canEditAdmin);
     }
     if (key === 'instructor') {
       return Boolean(editable.canEditInstructor);

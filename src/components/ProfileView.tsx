@@ -981,6 +981,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       ? {
           canEditOwner: hasActualOwnerBadge,
           canEditManager: currentUserIsOwner,
+          canEditAdmin: currentUserIsOwner,
           canEditInstructor: currentUserIsOwner,
           canEditVerified:
             hasActualOwnerBadge ||
@@ -999,6 +1000,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             if (badge === 'manager') {
               return onAdminUpdateBadges(profile.id!, {
                 isManager: !profile.isManager,
+              });
+            }
+            if (badge === 'admin') {
+              return onAdminUpdateBadges(profile.id!, {
+                isAdmin: !profile.isAdmin,
               });
             }
             if (badge === 'instructor') {

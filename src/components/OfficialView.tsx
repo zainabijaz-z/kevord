@@ -4,7 +4,11 @@ import {
   BadgeCheck,
   CalendarDays,
   CheckCircle2,
+  ClipboardCheck,
+  Crown,
+  GraduationCap,
   Heart,
+  IdCard,
   Inbox,
   Loader2,
   MapPin,
@@ -12,9 +16,12 @@ import {
   Paperclip,
   Pin,
   Plus,
+  Search,
   Send,
   ShieldCheck,
   Trash2,
+  UserCog,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -46,10 +53,29 @@ import type {
 } from '../types';
 import {ConfirmDialog} from './ConfirmDialog';
 import {BrandMark} from './BrandLogo';
+import {AccountBadges} from './AccountBadge';
+import {hasGoldenPassport, hasSilverPassport} from '../utils/profileBadge';
 
 interface OfficialViewProps {
   profile: UserProfile;
   initialTab?: OfficialTab | null;
+  directoryProfiles?: UserProfile[];
+  pendingPassportRequestsCount?: number;
+  updatingBadges?: boolean;
+  onAdminUpdateBadges?: (
+    userId: string,
+    badges: {
+      isOwner?: boolean;
+      isManager?: boolean;
+      isAdmin?: boolean;
+      isInstructor?: boolean;
+      isVerified?: boolean;
+      passportType?: 'talent' | 'employer' | 'both' | null;
+      hasSilverPassport?: boolean;
+      hasGoldenPassport?: boolean;
+    }
+  ) => Promise<void> | void;
+  onOpenUserProfile?: (name: string) => void;
   onNavigate?: (tab: NavTab) => void;
   onNotify?: (message: string) => void;
 }
@@ -131,9 +157,25 @@ function formatRoleLabel(role: StaffRole | string | undefined): string {
 export const OfficialView: React.FC<OfficialViewProps> = ({
   profile,
   initialTab = null,
+  directoryProfiles = [],
+  pendingPassportRequestsCount = 0,
+  updatingBadges = false,
+  onAdminUpdateBadges,
+  onOpenUserProfile,
+  onNavigate,
   onNotify,
 }) => {
-  const [activeTab, setActiveTab] = useState<OfficialTab | null>(initialTab);
+  const canManageRoles = Boolean(
+    profile.isOwner || profile.isManager || profile.isAdmin
+  );
+  const isActualOwner = Boolean(profile.isOwner);
+  const [activeTab, setActiveTab] = useState<OfficialTab | null>(
+    initialTab ?? (canManageRoles ? 'roles' : null)
+  );
+  const [roleSearch, setRoleSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState<
+    'all' | 'owners' | 'managers' | 'admins' | 'instructors' | 'golden' | 'silver'
+  >('all');
   const [posts, setPosts] = useState<OfficialPostRecord[]>([]);
   const [followersCount, setFollowersCount] = useState(0);
   const [isFollowing, setIsFollowing] = useState(false);
@@ -191,8 +233,50 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
   const currentUserId = profile.id || 'demo-self';
 
   useEffect(() => {
-    setActiveTab(initialTab ?? null);
-  }, [initialTab]);
+    setActiveTab(initialTab ?? (canManageRoles ? 'roles' : null));
+  }, [initialTab, canManageRoles]);
+
+  const managedMembers = useMemo(() => {
+    const map = new Map<string, UserProfile>();
+    if (profile.id) map.set(profile.id, profile);
+    for (const p of directoryProfiles) {
+      if (p.id && !map.has(p.id)) {
+        map.set(p.id, p);
+      }
+    }
+    const list = Array.from(map.values());
+    const q = roleSearch.trim().toLowerCase();
+    return list
+      .filter((member) => {
+        const silver = hasSilverPassport(member);
+        const golden = hasGoldenPassport(member);
+        if (roleFilter === 'owners' && !member.isOwner) return false;
+        if (roleFilter === 'managers' && !member.isManager) return false;
+        if (roleFilter === 'admins' && !member.isAdmin) return false;
+        if (roleFilter === 'instructors' && !member.isInstructor) return false;
+        if (roleFilter === 'golden' && !golden) return false;
+        if (roleFilter === 'silver' && !silver) return false;
+        if (!q) return true;
+        return [
+          member.fullName,
+          member.headline,
+          member.passportRole,
+          member.passportId,
+          member.location,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase()
+          .includes(q);
+      })
+      .sort((a, b) => {
+        const rank = (u: UserProfile) =>
+          u.isOwner ? 0 : u.isManager ? 1 : u.isAdmin ? 2 : u.isInstructor ? 3 : 4;
+        const diff = rank(a) - rank(b);
+        if (diff !== 0) return diff;
+        return a.fullName.localeCompare(b.fullName);
+      });
+  }, [directoryProfiles, profile, roleFilter, roleSearch]);
 
   const loadFeed = useCallback(async () => {
     setLoadingFeed(true);
@@ -272,7 +356,7 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
   }, [selectedTicketId, loadTicketDetail]);
 
   const visiblePosts = useMemo(() => {
-    if (!activeTab || activeTab === 'support') return [];
+    if (!activeTab || activeTab === 'support' || activeTab === 'roles') return [];
     const filtered =
       activeTab === 'updates'
         ? posts.filter(
@@ -538,6 +622,22 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
               <span>{isFollowing ? 'Following' : 'Follow'}</span>
             </button>
 
+            {canManageRoles && onNavigate && (
+              <button
+                type="button"
+                onClick={() => onNavigate('owner_requests')}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-[13px] font-medium text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer whitespace-nowrap"
+              >
+                <ClipboardCheck size={15} />
+                <span>Requests</span>
+                {pendingPassportRequestsCount > 0 && (
+                  <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white tabular-nums">
+                    {pendingPassportRequestsCount}
+                  </span>
+                )}
+              </button>
+            )}
+
             {canPublish && (
               <button
                 type="button"
@@ -560,6 +660,20 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
 
         {/* Section Buttons */}
         <div className="mt-5 flex flex-wrap gap-1.5 overflow-x-auto border-t border-[#F1F5F9] pt-3">
+          {canManageRoles && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('roles')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                activeTab === 'roles'
+                  ? 'bg-[#0F172A] text-white'
+                  : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+              }`}
+            >
+              <Users size={14} />
+              <span>Team & Roles</span>
+            </button>
+          )}
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -678,8 +792,232 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
         </form>
       )}
 
-      {/* Official Section Content (hidden until user selects one of the 4 buttons) */}
-      {activeTab && activeTab !== 'support' && (
+      {/* Official Team & Roles Management (Owner / Manager / Admin) */}
+      {activeTab === 'roles' && canManageRoles && (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 space-y-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="font-display text-[16px] font-semibold text-[#0F172A]">
+                  Assign Member Roles & Badges
+                </h2>
+                <p className="text-[12.5px] text-[#64748B]">
+                  KEVORD Official acts as Owner. Grant or remove Admin, Manager, Instructor, and E-Passport badges directly.
+                </p>
+              </div>
+              <div className="relative w-full sm:w-[260px]">
+                <Search
+                  size={15}
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#64748B]"
+                />
+                <input
+                  type="text"
+                  value={roleSearch}
+                  onChange={(e) => setRoleSearch(e.target.value)}
+                  placeholder="Search members..."
+                  className="h-9 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] pr-3 pl-9 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F172A] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 border-t border-[#F1F5F9] pt-3">
+              {(
+                [
+                  {id: 'all', label: 'All'},
+                  {id: 'owners', label: 'Owners'},
+                  {id: 'managers', label: 'Managers'},
+                  {id: 'admins', label: 'Admins'},
+                  {id: 'instructors', label: 'Instructors'},
+                  {id: 'golden', label: 'Golden E-Passport'},
+                  {id: 'silver', label: 'Silver E-Passport'},
+                ] as const
+              ).map((pill) => (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => setRoleFilter(pill.id)}
+                  className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
+                    roleFilter === pill.id
+                      ? 'bg-[#0F172A] text-white'
+                      : 'bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A]'
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {managedMembers.length === 0 ? (
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white py-12 text-center">
+              <p className="font-display text-[15px] font-semibold text-[#0F172A]">
+                No matching members found
+              </p>
+              <p className="mt-1 text-[13px] text-[#64748B]">
+                Members appear here automatically as soon as they sign up.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {managedMembers.map((member) => {
+                const memberId = member.id;
+                const silver = hasSilverPassport(member);
+                const golden = hasGoldenPassport(member);
+                const targetLockedOwner = Boolean(member.isOwner && !isActualOwner);
+                const disableButtons = updatingBadges || !memberId || !onAdminUpdateBadges;
+
+                const toggleRole = (
+                  patch: Parameters<NonNullable<typeof onAdminUpdateBadges>>[1]
+                ) => {
+                  if (!memberId || !onAdminUpdateBadges) return;
+                  void onAdminUpdateBadges(memberId, patch);
+                };
+
+                return (
+                  <div
+                    key={memberId ?? member.fullName}
+                    className="flex flex-col gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 lg:flex-row lg:items-center lg:justify-between"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onOpenUserProfile?.(member.fullName)}
+                      className="flex min-w-0 items-center gap-3 text-left cursor-pointer"
+                    >
+                      {member.avatarUrl ? (
+                        <img
+                          src={member.avatarUrl}
+                          alt={member.fullName}
+                          className="h-10 w-10 shrink-0 rounded-full border border-[#E2E8F0] object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F1F5F9] text-[13px] font-semibold text-[#0F172A]">
+                          {member.initials}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="truncate text-[14px] font-semibold text-[#0F172A] hover:underline">
+                            {member.fullName}
+                          </span>
+                          <AccountBadges
+                            isOwner={Boolean(member.isOwner)}
+                            isManager={Boolean(member.isManager)}
+                            isAdmin={Boolean(member.isAdmin)}
+                            isInstructor={Boolean(member.isInstructor)}
+                            isVerified={silver || golden}
+                            hasSilverPassport={silver}
+                            hasGoldenPassport={golden}
+                            size="xs"
+                          />
+                        </div>
+                        <p className="truncate text-[12px] text-[#64748B]">
+                          {member.headline || member.passportRole || member.location || 'Member'}
+                        </p>
+                      </div>
+                    </button>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={disableButtons || !isActualOwner}
+                        title={
+                          isActualOwner
+                            ? member.isOwner
+                              ? 'Remove Owner badge'
+                              : 'Grant Owner badge'
+                            : 'Only an Owner can change Owner badge'
+                        }
+                        onClick={() => toggleRole({isOwner: !member.isOwner})}
+                        className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                          member.isOwner
+                            ? 'border-[#22D3EE] bg-[#ECFEFF] text-[#0E7490]'
+                            : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]'
+                        } disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer`}
+                      >
+                        <Crown size={12} />
+                        <span>Owner</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={disableButtons || targetLockedOwner}
+                        onClick={() => toggleRole({isManager: !member.isManager})}
+                        className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                          member.isManager
+                            ? 'border-[#34D399] bg-[#ECFDF5] text-[#047857]'
+                            : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]'
+                        } disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer`}
+                      >
+                        <UserCog size={12} />
+                        <span>Manager</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={disableButtons || targetLockedOwner}
+                        onClick={() => toggleRole({isAdmin: !member.isAdmin})}
+                        className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                          member.isAdmin
+                            ? 'border-[#A78BFA] bg-[#F5F3FF] text-[#5B21B6]'
+                            : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]'
+                        } disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer`}
+                      >
+                        <ShieldCheck size={12} />
+                        <span>Admin</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={disableButtons || targetLockedOwner}
+                        onClick={() => toggleRole({isInstructor: !member.isInstructor})}
+                        className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                          member.isInstructor
+                            ? 'border-[#A78BFA] bg-[#F1F5F9] text-[#0F172A]'
+                            : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]'
+                        } disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer`}
+                      >
+                        <GraduationCap size={12} />
+                        <span>Instructor</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={disableButtons || targetLockedOwner}
+                        onClick={() => toggleRole({hasGoldenPassport: !golden})}
+                        className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                          golden
+                            ? 'border-[#F59E0B] bg-[#FEF3C7] text-[#92400E]'
+                            : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]'
+                        } disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer`}
+                      >
+                        <IdCard size={12} />
+                        <span>Golden</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={disableButtons || targetLockedOwner}
+                        onClick={() => toggleRole({hasSilverPassport: !silver})}
+                        className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                          silver
+                            ? 'border-[#94A3B8] bg-[#F1F5F9] text-[#334155]'
+                            : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]'
+                        } disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer`}
+                      >
+                        <IdCard size={12} />
+                        <span>Silver</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Official Section Content (hidden until user selects one of the section buttons) */}
+      {activeTab && activeTab !== 'support' && activeTab !== 'roles' && (
         <div className="space-y-4">
           {loadingFeed ? (
             <div className="flex items-center justify-center rounded-2xl border border-[#E2E8F0] bg-white py-14 text-[13px] text-[#64748B]">

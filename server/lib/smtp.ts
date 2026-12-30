@@ -41,7 +41,7 @@ function parseSecure(raw: string | undefined, port: number): boolean {
   return port === 465;
 }
 
-export const DEFAULT_SMTP_HOST = 'in-v3.mailjet.com';
+export const DEFAULT_SMTP_HOST = 'smtp-relay.brevo.com';
 export const DEFAULT_SMTP_PORT = 587;
 export const DEFAULT_SENDER_NAME = 'Kevord';
 export const SIGNUP_CODE_EXPIRY_MINUTES = 5;

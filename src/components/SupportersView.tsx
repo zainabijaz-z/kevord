@@ -322,6 +322,7 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
                       ? ({
                           canEditOwner: Boolean(isActualOwner),
                           canEditManager: isOwner,
+                          canEditAdmin: isOwner,
                           canEditInstructor: isOwner,
                           canEditVerified:
                             Boolean(isActualOwner) ||
@@ -353,6 +354,11 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
                             if (badge === 'manager') {
                               return onAdminUpdateBadges(person.id, {
                                 isManager: !person.isManager,
+                              });
+                            }
+                            if (badge === 'admin') {
+                              return onAdminUpdateBadges(person.id, {
+                                isAdmin: !person.isAdmin,
                               });
                             }
                             if (badge === 'instructor') {

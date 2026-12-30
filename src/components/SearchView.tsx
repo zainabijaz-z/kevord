@@ -744,6 +744,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
                                   ? ({
                                       canEditOwner: Boolean(currentUserIsActualOwner),
                                       canEditManager: currentUserIsOwner,
+                                      canEditAdmin: currentUserIsOwner,
                                       canEditInstructor: currentUserIsOwner,
                                       canEditVerified:
                                         Boolean(currentUserIsActualOwner) ||
@@ -776,6 +777,11 @@ export const SearchView: React.FC<SearchViewProps> = ({
                                         if (badge === 'manager') {
                                           return onAdminUpdateBadges(person.id, {
                                             isManager: !person.isManager,
+                                          });
+                                        }
+                                        if (badge === 'admin') {
+                                          return onAdminUpdateBadges(person.id, {
+                                            isAdmin: !person.isAdmin,
                                           });
                                         }
                                         if (badge === 'instructor') {

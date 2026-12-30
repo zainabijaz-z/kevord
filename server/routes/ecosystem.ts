@@ -114,7 +114,7 @@ const memoryRecords: EcosystemRecord[] = [
     status: 'active',
     title: 'OpenPass Credential Toolkit',
     payload: {
-      leadName: 'Maya Lin',
+      leadName: 'Kevord',
       category: 'Open Source',
       stage: 'Active Sprint',
       membersCount: 4,
@@ -161,7 +161,7 @@ const memoryRecords: EcosystemRecord[] = [
     payload: {
       projectId: 'cp-1',
       projectTitle: 'OpenPass Credential Toolkit',
-      assigneeName: 'Maya Lin',
+      assigneeName: 'Kevord',
       priority: 'High',
       dueLabel: 'Jan 4, 2027',
     },

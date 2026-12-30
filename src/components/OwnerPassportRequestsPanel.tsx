@@ -10,6 +10,7 @@ import {
   History,
   IdCard,
   QrCode,
+  RefreshCw,
   Search,
   Send,
   ShieldCheck,
@@ -37,6 +38,7 @@ interface OwnerPassportRequestsPanelProps {
   onAcceptClick: (request: PassportRequestRecord) => void;
   onConfirmClick: (request: PassportRequestRecord) => Promise<void> | void;
   onCancelClick: (request: PassportRequestRecord) => Promise<void> | void;
+  onRefresh?: () => Promise<void> | void;
   onExpandView?: () => void;
 }
 
@@ -111,6 +113,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
   onAcceptClick,
   onConfirmClick,
   onCancelClick,
+  onRefresh,
 }) => {
   const [filter, setFilter] = useState<RequestFilter>('all');
   const [typeFilter, setTypeFilter] = useState<PassportTypeFilter>('all');
@@ -583,6 +586,7 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
                                 <AccountBadges
                                   isOwner={Boolean(person.isOwner)}
                                   isManager={Boolean(person.isManager)}
+                                  isAdmin={Boolean(person.isAdmin)}
                                   isInstructor={Boolean(person.isInstructor)}
                                   isVerified={Boolean(
                                     person.isVerified ||
@@ -611,6 +615,20 @@ export const OwnerPassportRequestsPanel: React.FC<OwnerPassportRequestsPanelProp
             </div>
           )}
         </div>
+
+        {/* Refresh Button */}
+        {onRefresh && (
+          <button
+            type="button"
+            onClick={() => void onRefresh()}
+            disabled={loading}
+            title="Refresh requests"
+            aria-label="Refresh E-Passport requests"
+            className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[12px] border border-[#E2E8F0] bg-white text-[#4B5563] transition-colors hover:text-[#0F172A] disabled:opacity-60 cursor-pointer"
+          >
+            <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+          </button>
+        )}
 
         {/* E-Passport Request Notification Bell Button */}
         <div className="relative shrink-0" ref={alertsRef}>

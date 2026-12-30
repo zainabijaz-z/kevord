@@ -225,7 +225,7 @@ export type OfficialSection =
   | 'events'
   | 'guidelines'
   | 'rules';
-export type OfficialTab = OfficialSection | 'support';
+export type OfficialTab = OfficialSection | 'support' | 'roles';
 export type SupportStatus = 'new' | 'in_progress' | 'resolved' | 'archived';
 
 export interface SupportAttachment {
@@ -650,6 +650,7 @@ export interface OwnerDirectoryEntry {
   isOnline: boolean;
   isOwner?: boolean;
   isManager?: boolean;
+  isAdmin?: boolean;
   isInstructor?: boolean;
   isVerified?: boolean;
   passportType?: UserPassportType;
