@@ -575,6 +575,20 @@ html[data-theme="light"] .hover\:bg-\[\#004182\]:not([data-theme="dark"], [data-
   color: #FCA5A5;
 }
 
+/* Feed post Read more link (purple in dark mode, crisp slate/purple in light mode) */
+.post-readmore-btn {
+  color: #64748B;
+}
+.post-readmore-btn:hover {
+  color: #6D28D9;
+}
+[data-theme="dark"] .post-readmore-btn {
+  color: #A78BFA;
+}
+[data-theme="dark"] .post-readmore-btn:hover {
+  color: #C4B5FD;
+}
+
 @keyframes chatPopIn {
   0% {
     opacity: 0;

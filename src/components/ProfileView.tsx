@@ -2093,7 +2093,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setAboutExpanded((prev) => !prev)}
-                  className="mt-1.5 text-[13px] font-semibold text-[#64748B] transition-colors hover:text-[#0F172A] cursor-pointer"
+                  className="post-readmore-btn mt-1.5 text-[13px] font-semibold transition-colors cursor-pointer"
                 >
                   {aboutExpanded ? 'Show less' : 'Read more'}
                 </button>

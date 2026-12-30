@@ -688,26 +688,28 @@ export const PostCard: React.FC<PostCardProps> = ({
         </div>
       </div>
 
-      {/* Post Body (full text on dedicated post page; clean 2-line preview with "... more" in feed) */}
+      {/* Post Body (full text on dedicated post page; clean 3-line preview with "Read more" in feed) */}
       {post.body && (
-        <div className="relative mt-3">
+        <div className="mt-3">
           <p
             ref={isFullPage ? undefined : bodyTextRef}
             className={`whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[#0F172A] ${
               isFullPage
                 ? 'text-[15px] leading-[1.65]'
-                : 'line-clamp-2 text-[14.5px] font-semibold leading-[1.45]'
+                : 'line-clamp-3 text-[14.5px] font-medium leading-[1.5]'
             }`}
           >
-            {post.body}
+            {isFullPage
+              ? post.body
+              : post.body.replace(/\r?\n\s*\r?\n+/g, '\n').trim()}
           </p>
           {!isFullPage && isBodyTruncated && (
             <button
               type="button"
               onClick={() => (onOpenPost ? onOpenPost(post.id) : setPostModalOpen(true))}
-              className="absolute right-0 bottom-0 bg-gradient-to-l from-white via-white from-70% to-transparent pl-8 text-[14px] font-normal leading-[1.45] text-[#64748B] transition-colors hover:text-[#0F172A] cursor-pointer"
+              className="post-readmore-btn mt-1 inline-flex items-center text-[13px] font-semibold transition-colors cursor-pointer"
             >
-              … more
+              Read more
             </button>
           )}
         </div>
@@ -755,15 +757,15 @@ export const PostCard: React.FC<PostCardProps> = ({
             type="button"
             onClick={() => (onOpenPost ? onOpenPost(post.id) : setPostModalOpen(true))}
             aria-label={`Open full post with ${post.media.type}`}
-            className="group relative -mx-[18px] mt-3 block w-[calc(100%+36px)] overflow-hidden bg-[#0F172A] text-left cursor-pointer"
+            className="group relative -mx-[18px] mt-3 block w-[calc(100%+36px)] overflow-hidden bg-[#F8FAFC] text-left cursor-pointer"
           >
             {post.media.type === 'image' ? (
-              <div className="relative w-full overflow-hidden bg-[#F8FAFC]">
+              <div className="relative flex w-full items-center justify-center overflow-hidden bg-[#F8FAFC]">
                 <img
                   src={post.media.url}
                   alt={post.media.name || 'Post attachment'}
                   onError={() => setMediaLoadFailed(true)}
-                  className="mx-auto block max-h-[680px] w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.01]"
+                  className="mx-auto block max-h-[340px] sm:max-h-[380px] w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.01]"
                 />
               </div>
             ) : (
