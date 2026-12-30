@@ -299,22 +299,254 @@ html[data-theme="light"] .hover\:bg-\[\#004182\]:hover {
   color: #DDD6FE;
 }
 
-/* Preserve readable white text on dark red / golden / green semantic buttons */
+/* Preserve readable white text on dark red / green semantic buttons */
 [data-theme="dark"] .bg-\[\#DC2626\],
-[data-theme="dark"] .bg-\[\#D97706\],
 [data-theme="dark"] .bg-\[\#059669\] {
   color: #FFFFFF;
 }
+[data-theme="dark"] .bg-\[\#D97706\] {
+  background-color: #EAB308;
+  color: #141007;
+}
+[data-theme="dark"] .hover\:bg-\[\#B45309\]:hover {
+  background-color: #FACC15;
+  color: #141007;
+}
 
-/* Verified Golden Passport card in dark mode */
-[data-theme="dark"] .bg-\[\#FFFBEB\] {
-  background-color: #1F1A12;
+/* Golden / Amber surfaces, borders & typography in dark mode (high contrast) */
+[data-theme="dark"] .bg-\[\#FFFBEB\],
+[data-theme="dark"] .bg-\[\#FFFDF5\] {
+  background-color: #1A150B;
+}
+[data-theme="dark"] .hover\:bg-\[\#FFFBEB\]:hover {
+  background-color: #241D0F;
+}
+[data-theme="dark"] .bg-\[\#FEF3C7\] {
+  background-color: #2D220C;
+}
+[data-theme="dark"] .border-\[\#FCD34D\] {
+  border-color: rgba(245, 190, 66, 0.55);
+}
+[data-theme="dark"] .border-\[\#FDE68A\] {
+  border-color: rgba(245, 190, 66, 0.35);
+}
+[data-theme="dark"] .border-\[\#F59E0B\] {
+  border-color: rgba(251, 191, 36, 0.72);
 }
 [data-theme="dark"] .text-\[\#92400E\] {
-  color: #FCD34D;
+  color: #FDE68A;
 }
 [data-theme="dark"] .text-\[\#B45309\] {
+  color: #FCD34D;
+}
+[data-theme="dark"] .text-\[\#D97706\] {
   color: #FBBF24;
+}
+[data-theme="dark"] .bg-\[\#DBEAFE\] {
+  background-color: #172554;
+}
+[data-theme="dark"] .border-\[\#BFDBFE\] {
+  border-color: #1E40AF;
+}
+[data-theme="dark"] .text-\[\#1E40AF\] {
+  color: #93C5FD;
+}
+
+/* E-Passport Credential Card Themes (Light & Dark) */
+.epassport-card {
+  border-radius: 16px;
+  border-width: 1px;
+  border-style: solid;
+  overflow: hidden;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
+}
+.epassport-card--silver {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #1E293B;
+}
+.epassport-card--silver-owned {
+  border-color: #64748B;
+}
+.epassport-card--golden {
+  background: #FFFDF7;
+  border-color: #E6C875;
+  color: #1F1A10;
+}
+.epassport-card--golden-owned {
+  border-color: #C8961E;
+}
+.epassport-head--silver {
+  background: linear-gradient(135deg, #F8FAFC 0%, #EEF2F6 100%);
+  border-bottom: 1px solid #E2E8F0;
+}
+.epassport-head--golden {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FDEFC4 100%);
+  border-bottom: 1px solid #ECD28B;
+}
+.epassport-title--silver {
+  color: #0F172A;
+}
+.epassport-title--golden {
+  color: #78350F;
+}
+.epassport-price--silver {
+  color: #334155;
+}
+.epassport-price--golden {
+  color: #92400E;
+}
+.epassport-muted {
+  color: #475569;
+}
+.epassport-perk {
+  color: #334155;
+}
+.epassport-check--silver {
+  color: #475569;
+}
+.epassport-check--golden {
+  color: #B45309;
+}
+.epassport-emblem--silver {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  color: #334155;
+}
+.epassport-emblem--golden {
+  background: #FFFDF5;
+  border: 1px solid #E6C875;
+  color: #92400E;
+}
+.epassport-divider--silver {
+  border-top: 1px solid #E2E8F0;
+}
+.epassport-divider--golden {
+  border-top: 1px solid #ECD28B;
+}
+.epassport-status--silver {
+  color: #334155;
+}
+.epassport-status--golden {
+  color: #92400E;
+}
+.epassport-cta--silver {
+  background: #334155;
+  color: #FFFFFF;
+}
+.epassport-cta--silver:hover:not(:disabled) {
+  background: #1E293B;
+}
+.epassport-cta--golden {
+  background: #B45309;
+  color: #FFFFFF;
+}
+.epassport-cta--golden:hover:not(:disabled) {
+  background: #92400E;
+}
+.epassport-line--silver {
+  stroke: #94A3B8;
+}
+.epassport-line--golden {
+  stroke: #C8961E;
+}
+
+/* Dark Theme: Crisp Silver & High-Contrast Luxury Gold */
+[data-theme="dark"] .epassport-card--silver {
+  background: #13151C;
+  border-color: #2D3548;
+  color: #F1F5F9;
+}
+[data-theme="dark"] .epassport-card--silver-owned {
+  border-color: #94A3B8;
+}
+[data-theme="dark"] .epassport-card--golden {
+  background: #15120B;
+  border-color: #6B5320;
+  color: #FEF3C7;
+}
+[data-theme="dark"] .epassport-card--golden-owned {
+  border-color: #D4A63B;
+}
+[data-theme="dark"] .epassport-head--silver {
+  background: linear-gradient(135deg, #1B1F2B 0%, #141721 100%);
+  border-bottom: 1px solid #2D3548;
+}
+[data-theme="dark"] .epassport-head--golden {
+  background: linear-gradient(135deg, #2B2210 0%, #19140B 100%);
+  border-bottom: 1px solid #4A3916;
+}
+[data-theme="dark"] .epassport-title--silver {
+  color: #F8FAFC;
+}
+[data-theme="dark"] .epassport-title--golden {
+  color: #FDE68A;
+}
+[data-theme="dark"] .epassport-price--silver {
+  color: #CBD5E1;
+}
+[data-theme="dark"] .epassport-price--golden {
+  color: #FBBF24;
+}
+[data-theme="dark"] .epassport-muted {
+  color: #CBD5E1;
+}
+[data-theme="dark"] .epassport-card--golden .epassport-muted {
+  color: #E7D9B8;
+}
+[data-theme="dark"] .epassport-perk {
+  color: #E2E8F0;
+}
+[data-theme="dark"] .epassport-card--golden .epassport-perk {
+  color: #F5EEDB;
+}
+[data-theme="dark"] .epassport-check--silver {
+  color: #94A3B8;
+}
+[data-theme="dark"] .epassport-check--golden {
+  color: #FBBF24;
+}
+[data-theme="dark"] .epassport-emblem--silver {
+  background: #232938;
+  border: 1px solid #475569;
+  color: #E2E8F0;
+}
+[data-theme="dark"] .epassport-emblem--golden {
+  background: #33270F;
+  border: 1px solid #9A7426;
+  color: #FDE68A;
+}
+[data-theme="dark"] .epassport-divider--silver {
+  border-top: 1px solid #262C3C;
+}
+[data-theme="dark"] .epassport-divider--golden {
+  border-top: 1px solid #3B2E14;
+}
+[data-theme="dark"] .epassport-status--silver {
+  color: #CBD5E1;
+}
+[data-theme="dark"] .epassport-status--golden {
+  color: #FDE68A;
+}
+[data-theme="dark"] .epassport-cta--silver {
+  background: #E2E8F0;
+  color: #0F172A;
+}
+[data-theme="dark"] .epassport-cta--silver:hover:not(:disabled) {
+  background: #FFFFFF;
+}
+[data-theme="dark"] .epassport-cta--golden {
+  background: #E5B542;
+  color: #141007;
+}
+[data-theme="dark"] .epassport-cta--golden:hover:not(:disabled) {
+  background: #F4C95D;
+}
+[data-theme="dark"] .epassport-line--silver {
+  stroke: #94A3B8;
+}
+[data-theme="dark"] .epassport-line--golden {
+  stroke: #D4A63B;
 }
 
 /* Inputs & placeholders */
