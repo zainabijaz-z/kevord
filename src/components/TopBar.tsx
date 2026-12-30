@@ -109,19 +109,14 @@ const FILTER_SCOPES: SearchScope[] = [
   'Posts',
 ];
 
-const POST_FILTERS: PostFilter[] = ['Latest', 'Top this week', 'Following'];
-const JOB_FILTERS: JobFilter[] = ['All', 'Remote', 'Fixed price', 'Hourly'];
+const JOB_FILTERS: JobFilter[] = ['All', 'My jobs'];
 const COURSE_CATEGORIES: CourseCategory[] = [
   'All',
   'Enrolled',
-  'Frontend',
-  'Cloud',
-  'Security',
-  'Systems',
+  'My courses',
 ];
 const SUPPORTER_FILTERS: SupporterFilter[] = [
   'All',
-  'Recommended',
   'My supporters',
   'Pending',
   'Sent',
@@ -129,8 +124,6 @@ const SUPPORTER_FILTERS: SupporterFilter[] = [
 const COMMUNITY_FILTERS: CommunityFilter[] = [
   'All',
   'My communities',
-  'Discover',
-  'Locked',
 ];
 const UPDATES_FILTERS: UpdatesFilter[] = [
   'All',
@@ -149,12 +142,6 @@ const LAUNCHER_APPS: {
   icon: React.ComponentType<{size?: number; strokeWidth?: number; className?: string}>;
 }[] = [
   {
-    id: 'official',
-    name: 'KEVORD Official',
-    subtitle: 'Updates & support',
-    icon: ShieldCheck,
-  },
-  {
     id: 'events',
     name: 'Events',
     subtitle: 'Sessions & meetups',
@@ -165,18 +152,6 @@ const LAUNCHER_APPS: {
     name: 'Skill Exchange',
     subtitle: 'Peer mentorship',
     icon: Repeat2,
-  },
-  {
-    id: 'organizations',
-    name: 'Organizations',
-    subtitle: 'Teams & studios',
-    icon: Building2,
-  },
-  {
-    id: 'credentials',
-    name: 'Credentials & Achievements',
-    subtitle: 'Certificates & badges',
-    icon: Award,
   },
   {
     id: 'saved',
@@ -233,33 +208,17 @@ export const TopBar: React.FC<TopBarProps> = ({
   onMarkNotificationUnread,
   onOpenMobileMenu,
 }) => {
-  const [notifOpen, setNotifOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchDropdownOpen, setSearchDropdownOpen] = useState(false);
-  const [notifContextMenu, setNotifContextMenu] = useState<{
-    item: NotificationItem;
-    x: number;
-    y: number;
-  } | null>(null);
-  const [seenGoldenIds, setSeenGoldenIds] = useState<Set<string>>(() => new Set());
 
-  const notifRef = useRef<HTMLDivElement>(null);
-  const notifMenuRef = useRef<HTMLDivElement>(null);
   const filterRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
 
-  const hasUnread = notifications.some((n) => n.unread);
   const unreadNotifCount = notifications.filter((n) => n.unread).length;
-  const showGoldenBellDot = notifications.some(
-    (n) =>
-      n.unread &&
-      String(n.targetTab).startsWith('epassport_payment:') &&
-      !seenGoldenIds.has(n.id)
-  );
 
   const isVerified = profile ? hasActivePassport(profile) : false;
   const gatedBadge = profile ? resolveProfileBadge(profile.badge, isVerified) : 'none';
@@ -268,17 +227,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   useEffect(() => {
     const handleOutside = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (notifMenuRef.current && !notifMenuRef.current.contains(target)) {
-        setNotifContextMenu(null);
-      }
-      if (
-        notifRef.current &&
-        !notifRef.current.contains(target) &&
-        !(notifMenuRef.current && notifMenuRef.current.contains(target))
-      ) {
-        setNotifOpen(false);
-        setNotifContextMenu(null);
-      }
       if (filterRef.current && !filterRef.current.contains(target)) {
         setFilterOpen(false);
       }
@@ -294,25 +242,13 @@ export const TopBar: React.FC<TopBarProps> = ({
     };
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        if (notifContextMenu) {
-          setNotifContextMenu(null);
-          return;
-        }
-        setNotifOpen(false);
         setFilterOpen(false);
         setLauncherOpen(false);
         setProfileOpen(false);
         setSearchDropdownOpen(false);
       }
     };
-    if (
-      notifOpen ||
-      filterOpen ||
-      launcherOpen ||
-      profileOpen ||
-      searchDropdownOpen ||
-      notifContextMenu
-    ) {
+    if (filterOpen || launcherOpen || profileOpen || searchDropdownOpen) {
       document.addEventListener('pointerdown', handleOutside);
       window.addEventListener('keydown', handleEscape);
     }
@@ -320,14 +256,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       document.removeEventListener('pointerdown', handleOutside);
       window.removeEventListener('keydown', handleEscape);
     };
-  }, [
-    notifOpen,
-    filterOpen,
-    launcherOpen,
-    profileOpen,
-    searchDropdownOpen,
-    notifContextMenu,
-  ]);
+  }, [filterOpen, launcherOpen, profileOpen, searchDropdownOpen]);
 
   const activeFilterCount =
     (searchScope !== 'All' ? 1 : 0) +
@@ -507,12 +436,10 @@ export const TopBar: React.FC<TopBarProps> = ({
     activeTab !== 'owner_updates';
 
   const closeAllPanels = () => {
-    setNotifOpen(false);
     setFilterOpen(false);
     setLauncherOpen(false);
     setProfileOpen(false);
     setSearchDropdownOpen(false);
-    setNotifContextMenu(null);
   };
 
   return (
@@ -886,16 +813,6 @@ export const TopBar: React.FC<TopBarProps> = ({
                 </div>
                 <div className="border-t border-[#F1F5F9] pt-3">
                   <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-[#64748B] uppercase">
-                    Posts
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {POST_FILTERS.map((f) =>
-                      renderFilterChip(f, postFilter === f, () => onPostFilterChange(f))
-                    )}
-                  </div>
-                </div>
-                <div className="border-t border-[#F1F5F9] pt-3">
-                  <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-[#64748B] uppercase">
                     Opportunities
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -982,221 +899,44 @@ export const TopBar: React.FC<TopBarProps> = ({
         >
           <MessageSquare size={16} strokeWidth={1.85} />
           {ventUnreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 inline-flex min-w-[16px] items-center justify-center rounded-full bg-[#1E3A8A] px-1 py-0.5 text-[9.5px] font-semibold leading-none text-white tabular-nums">
+            <span
+              aria-label={`${ventUnreadCount} unread messages`}
+              className="absolute -top-1.5 -right-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1 py-0.5 text-[10px] font-bold leading-none text-white ring-2 ring-white tabular-nums"
+            >
               {formatNotificationCount(ventUnreadCount, 99)}
             </span>
           )}
         </button>
 
-        {/* Notifications Bell (preserves all existing read/unread/delete/golden dot behavior) */}
-        <div className="relative" ref={notifRef}>
-          <button
-            type="button"
-            onClick={() => {
-              const next = !notifOpen;
-              closeAllPanels();
-              setNotifOpen(next);
-              if (next) {
-                const unreadGoldenIds = notifications
-                  .filter(
-                    (n) =>
-                      n.unread &&
-                      String(n.targetTab).startsWith('epassport_payment:')
-                  )
-                  .map((n) => n.id);
-                if (unreadGoldenIds.length > 0) {
-                  setSeenGoldenIds((prevSet) => {
-                    const merged = new Set(prevSet);
-                    for (const id of unreadGoldenIds) merged.add(id);
-                    return merged;
-                  });
-                }
-              }
-            }}
-            aria-label="Notifications"
-            title="Notifications"
-            className={`relative flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
-              notifOpen
-                ? 'border-[#0F172A] bg-[#0F172A] text-white'
-                : 'border-[#E2E8F0] bg-white text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
-            }`}
-          >
-            <Bell size={16} strokeWidth={1.85} />
-            {hasUnread && (
-              <span
-                aria-label={
-                  showGoldenBellDot
-                    ? 'Unread E-Passport notification'
-                    : `${unreadNotifCount} unread notifications`
-                }
-                className={`absolute top-1.5 right-1.5 h-2 w-2 rounded-full ring-2 ring-white ${
-                  showGoldenBellDot ? 'bg-[#D97706]' : 'bg-[#1E3A8A]'
-                }`}
-              />
-            )}
-          </button>
-
-          {notifOpen && (
-            <div className="absolute right-0 z-50 mt-2 w-[310px] sm:w-[340px] rounded-xl border border-[#E2E8F0] bg-white p-3.5 shadow-xl">
-              <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#F1F5F9] pb-2">
-                <span className="font-display text-[13.5px] font-semibold text-[#0F172A]">
-                  Notifications
-                </span>
-                {notifications.length > 0 && (
-                  <div className="flex items-center gap-2.5">
-                    <button
-                      type="button"
-                      disabled={!hasUnread}
-                      onClick={onMarkAllRead}
-                      className={`text-[11.5px] font-medium transition-colors ${
-                        hasUnread
-                          ? 'text-[#1E3A8A] hover:underline cursor-pointer'
-                          : 'text-[#94A3B8] cursor-default'
-                      }`}
-                    >
-                      Mark all read
-                    </button>
-                    {onDeleteAllNotifications && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNotifContextMenu(null);
-                          onDeleteAllNotifications();
-                        }}
-                        className="text-[11.5px] font-medium text-[#DC2626] hover:underline cursor-pointer"
-                      >
-                        Delete all
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-              {notifications.length === 0 ? (
-                <div className="py-6 text-center text-[12.5px] text-[#64748B]">
-                  No notifications yet.
-                </div>
-              ) : (
-                <div
-                  onScroll={() => setNotifContextMenu(null)}
-                  className="max-h-[340px] divide-y divide-[#F1F5F9] overflow-y-auto"
-                >
-                  {notifications.map((n) => {
-                    const isPassportAccepted = String(n.targetTab).startsWith(
-                      'epassport_payment:'
-                    );
-                    return (
-                      <div
-                        key={n.id}
-                        onContextMenu={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          const menuW = 168;
-                          const menuH = 82;
-                          const x = Math.min(
-                            e.clientX,
-                            window.innerWidth - menuW - 10
-                          );
-                          const y = Math.min(
-                            e.clientY,
-                            window.innerHeight - menuH - 10
-                          );
-                          setNotifContextMenu({
-                            item: n,
-                            x: Math.max(10, x),
-                            y: Math.max(10, y),
-                          });
-                        }}
-                        className="group flex w-full items-start gap-2 rounded-lg px-1.5 py-2.5 transition-colors hover:bg-[#F8FAFC]"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setNotifContextMenu(null);
-                            setNotifOpen(false);
-                            onNotificationClick(n);
-                          }}
-                          className="flex min-w-0 flex-1 items-start gap-2.5 text-left cursor-pointer"
-                        >
-                          <span
-                            className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                              n.unread
-                                ? isPassportAccepted
-                                  ? 'bg-[#D97706]'
-                                  : 'bg-[#1E3A8A]'
-                                : 'bg-[#CBD5E1]'
-                            }`}
-                          />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-[12.5px] leading-snug text-[#0F172A]">
-                              {n.title}
-                            </p>
-                            <p className="mt-0.5 text-[11px] text-[#64748B]">
-                              {n.timeAgo}
-                            </p>
-                          </div>
-                        </button>
-                        {onDeleteNotification && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setNotifContextMenu(null);
-                              onDeleteNotification(n);
-                            }}
-                            aria-label="Delete notification"
-                            title="Delete notification"
-                            className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#64748B] transition-colors hover:border-[#FECACA] hover:bg-[#FEE2E2] hover:text-[#DC2626] cursor-pointer"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-
-          {notifContextMenu && (
-            <div
-              ref={notifMenuRef}
-              role="menu"
-              style={{
-                left: `${notifContextMenu.x}px`,
-                top: `${notifContextMenu.y}px`,
-              }}
-              className="fixed z-[100] w-[168px] rounded-xl border border-[#E2E8F0] bg-white p-1 shadow-xl"
+        {/* Notifications Bell — opens full dedicated Notifications page */}
+        <button
+          type="button"
+          onClick={() => {
+            closeAllPanels();
+            onNavigate('notifications');
+          }}
+          aria-label={
+            unreadNotifCount > 0
+              ? `Notifications (${unreadNotifCount} unread)`
+              : 'Notifications'
+          }
+          title="Notifications"
+          className={`relative flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+            activeTab === 'notifications'
+              ? 'border-[#0F172A] bg-[#0F172A] text-white'
+              : 'border-[#E2E8F0] bg-white text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+          }`}
+        >
+          <Bell size={16} strokeWidth={1.85} />
+          {unreadNotifCount > 0 && (
+            <span
+              aria-label={`${unreadNotifCount} unread notifications`}
+              className="absolute -top-1.5 -right-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1 py-0.5 text-[10px] font-bold leading-none text-white ring-2 ring-white tabular-nums"
             >
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  onMarkNotificationUnread?.(notifContextMenu.item);
-                  setNotifContextMenu(null);
-                }}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
-              >
-                <span className="h-2 w-2 rounded-full bg-[#1E3A8A]" />
-                <span>Mark as unread</span>
-              </button>
-              {onDeleteNotification && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    onDeleteNotification(notifContextMenu.item);
-                    setNotifContextMenu(null);
-                  }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-[#DC2626] transition-colors hover:bg-[#FEE2E2] cursor-pointer"
-                >
-                  <Trash2 size={13} />
-                  <span>Delete</span>
-                </button>
-              )}
-            </div>
+              {formatNotificationCount(unreadNotifCount, 99)}
+            </span>
           )}
-        </div>
+        </button>
 
         {/* Six-Cube App Launcher */}
         <div className="relative" ref={launcherRef}>
@@ -1231,7 +971,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                   KEVORD Apps
                 </span>
                 <span className="text-[11px] font-medium text-[#64748B]">
-                  6 Applications
+                  {LAUNCHER_APPS.length} Applications
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2">

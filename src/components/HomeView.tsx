@@ -1,8 +1,9 @@
 import React, {useState} from 'react';
-import {Clock, Plus, Trash2} from 'lucide-react';
+import {Clock, Image as ImageIcon, Trash2, Video} from 'lucide-react';
 import {PostCard} from './PostCard';
 import type {FeedPost, PostFilter, ScheduledPostItem, UserProfile} from '../types';
 import {formatPkDateTime} from '../utils/pakistanLocale';
+import {getSafeImageUrl} from '../utils/safeImageUrl';
 
 interface HomeViewProps {
   profile: UserProfile;
@@ -26,7 +27,7 @@ interface HomeViewProps {
   ) => void;
   onAuthorClick: (authorName: string) => void;
   onDeletePost: (postId: string) => void;
-  onOpenNewPost: () => void;
+  onOpenNewPost: (mode?: 'post' | 'photo' | 'video' | 'article') => void;
   scheduledPosts?: ScheduledPostItem[];
   onCancelScheduledPost?: (id: string) => void;
   savedPostIds?: Set<string>;
@@ -42,9 +43,8 @@ interface HomeViewProps {
   ) => Promise<void> | void;
   onNotify?: (message: string) => void;
   onOpenPost?: (postId: string) => void;
+  onShareToVent?: (post: FeedPost) => void;
 }
-
-const POST_FILTERS: PostFilter[] = ['Latest', 'Top this week', 'Following'];
 
 export const HomeView: React.FC<HomeViewProps> = ({
   profile,
@@ -69,50 +69,78 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onReportPost,
   onNotify,
   onOpenPost,
+  onShareToVent,
 }) => {
   const [visibleCount, setVisibleCount] = useState(10);
 
-  const filteredPosts = posts
-    .filter((post) => {
-      if (activeFilter === 'Top this week') return post.isTopThisWeek || post.likes >= 50;
-      if (activeFilter === 'Following') return post.isFollowing;
-      return true;
-    })
-    .sort((a, b) => {
-      if (activeFilter === 'Top this week') return b.likes - a.likes;
-      return b.createdAtOrder - a.createdAtOrder;
-    });
+  const filteredPosts = [...posts].sort(
+    (a, b) => b.createdAtOrder - a.createdAtOrder
+  );
 
   const visiblePosts = filteredPosts.slice(0, visibleCount);
   const remainingCount = filteredPosts.length - visiblePosts.length;
+
+  const safeAvatarUrl = getSafeImageUrl(profile.avatarUrl);
+  const avatarInitials =
+    profile.initials ||
+    profile.fullName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((s) => s[0]?.toUpperCase() || '')
+      .join('') ||
+    'K';
 
   return (
     <div className="relative min-w-0 space-y-6">
       {/* Main feed column */}
       <div className="min-w-0 space-y-4">
-        {/* Filter Pills (desktop > 700px; mobile <= 700px uses TopBar Filter) */}
-        <div className="hidden min-[701px]:flex flex-wrap items-center gap-2">
-          {POST_FILTERS.map((filter) => {
-            const active = activeFilter === filter;
-            return (
-              <button
-                key={filter}
-                type="button"
-                onClick={() => {
-                  onFilterChange(filter);
-                  setVisibleCount(10);
-                }}
-                className={`rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-[#0F172A] text-white'
-                    : 'bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
-                }`}
-              >
-                {filter}
-              </button>
-            );
-          })}
-        </div>
+        {/* Top "Start a post" Composer Card */}
+        <section
+          aria-label="Start a post"
+          className="rounded-[16px] border border-[#E2E8F0] bg-white px-4 pt-3.5 pb-2.5 sm:px-5"
+          style={{boxShadow: 'var(--shadow-card)'}}
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-[46px] w-[46px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#E2E8F0] bg-[#CBD5E1] font-display text-[15px] font-semibold text-[#0F172A]">
+              {safeAvatarUrl ? (
+                <img
+                  src={safeAvatarUrl}
+                  alt={profile.fullName}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                avatarInitials
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenNewPost('post')}
+              className="flex h-[46px] min-w-0 flex-1 items-center rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-4 text-left text-[14px] font-semibold text-[#475569] transition-colors hover:border-[#94A3B8] hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
+            >
+              Start a post
+            </button>
+          </div>
+
+          <div className="mt-2.5 grid grid-cols-2 gap-1 border-t border-[#F1F5F9] pt-2">
+            <button
+              type="button"
+              onClick={() => onOpenNewPost('video')}
+              className="flex h-[38px] items-center justify-center gap-2 rounded-[10px] px-2 text-[13px] font-semibold text-[#334155] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer whitespace-nowrap"
+            >
+              <Video size={18} className="shrink-0 text-[#16A34A]" />
+              <span>Video</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenNewPost('photo')}
+              className="flex h-[38px] items-center justify-center gap-2 rounded-[10px] px-2 text-[13px] font-semibold text-[#334155] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer whitespace-nowrap"
+            >
+              <ImageIcon size={18} className="shrink-0 text-[#2563EB]" />
+              <span>Photo</span>
+            </button>
+          </div>
+        </section>
 
         {/* Author's own Scheduled Posts */}
         {scheduledPosts.length > 0 && (
@@ -192,7 +220,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   </p>
                   <button
                     type="button"
-                    onClick={onOpenNewPost}
+                    onClick={() => onOpenNewPost('post')}
                     className="mt-4 rounded-[10px] bg-[#0F172A] px-[18px] py-2 text-[13px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
                   >
                     Create first post
@@ -218,6 +246,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <PostCard
                 key={post.id}
                 post={post}
+                authorAvatarUrl={
+                  (post.authorId &&
+                    (post.authorId === profile.id ||
+                      post.authorId === profile.passportId)) ||
+                  post.authorName.trim().toLowerCase() ===
+                    profile.fullName.trim().toLowerCase()
+                    ? profile.avatarUrl
+                    : undefined
+                }
                 currentUserId={profile.id || profile.passportId}
                 currentUserName={profile.fullName}
                 currentUserIsOwner={Boolean(profile.isOwner)}
@@ -230,6 +267,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 onReportPost={onReportPost}
                 onNotify={onNotify}
                 onOpenPost={onOpenPost}
+                onShareToVent={onShareToVent}
                 onAddComment={onAddComment}
                 onDeleteComment={onDeleteComment}
                 onToggleCommentLike={onToggleCommentLike}
@@ -254,18 +292,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
           )}
         </div>
       </div>
-
-      {/* Floating Action Button: bottom right of main content area, clear of fixed right sidebar */}
-      <button
-        type="button"
-        onClick={onOpenNewPost}
-        aria-label="New post"
-        title="New post"
-        className="fixed right-7 bottom-7 z-30 flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[#0F172A] text-white transition-transform duration-150 hover:scale-[1.04] hover:bg-[#1E293B] cursor-pointer lg:right-[314px] xl:right-[324px]"
-        style={{boxShadow: 'var(--shadow-fab)'}}
-      >
-        <Plus size={22} strokeWidth={2.5} />
-      </button>
     </div>
   );
 };

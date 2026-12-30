@@ -13,13 +13,16 @@ import {
   Repeat2,
   Send,
   Share2,
+  ThumbsUp,
   Trash2,
   X,
 } from 'lucide-react';
 import type {FeedPost} from '../types';
 import {formatCompactCount} from '../utils/formatCount';
 import {handleDesktopEnterToSend} from '../utils/keyboardSubmit';
+import {getSafeImageUrl} from '../utils/safeImageUrl';
 import {AccountBadges} from './AccountBadge';
+import {ImageLightbox} from './ImageLightbox';
 
 const POST_TAGS: FeedPost['tag'][] = [
   'News',
@@ -39,6 +42,7 @@ const REPORT_REASONS = [
 
 interface PostCardProps {
   post: FeedPost;
+  authorAvatarUrl?: string;
   currentUserId?: string;
   currentUserName?: string;
   currentUserIsOwner?: boolean;
@@ -73,6 +77,7 @@ interface PostCardProps {
   onAuthorClick?: (authorName: string) => void;
   onDeletePost?: (postId: string) => void;
   onOpenPost?: (postId: string) => void;
+  onShareToVent?: (post: FeedPost) => void;
   isFullPage?: boolean;
 }
 
@@ -97,6 +102,7 @@ function resolveAuthorId(name: string, explicitId?: string): string {
 
 export const PostCard: React.FC<PostCardProps> = ({
   post,
+  authorAvatarUrl,
   currentUserId = 'AX-40912',
   currentUserName,
   currentUserIsOwner = false,
@@ -116,6 +122,7 @@ export const PostCard: React.FC<PostCardProps> = ({
   onAuthorClick,
   onDeletePost,
   onOpenPost,
+  onShareToVent,
   isFullPage = false,
 }) => {
   const [commentsOpen, setCommentsOpen] = useState(isFullPage);
@@ -138,6 +145,11 @@ export const PostCard: React.FC<PostCardProps> = ({
   const [reportDetails, setReportDetails] = useState('');
   const [reportError, setReportError] = useState<string | null>(null);
   const [reportBusy, setReportBusy] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<{
+    src: string;
+    alt: string;
+    caption: string;
+  } | null>(null);
   const [replyTarget, setReplyTarget] = useState<{
     commentId: string;
     targetId: string;
@@ -501,24 +513,45 @@ export const PostCard: React.FC<PostCardProps> = ({
       } ${!isFullPage && onOpenPost ? 'cursor-pointer transition-colors hover:border-[#CBD5E1]' : ''}`}
       style={{boxShadow: 'var(--shadow-card)'}}
     >
-      {/* Header: avatar + name/role + delete (if owner) + tag pill */}
+      {/* Header: avatar + name + time · role + ... menu */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full bg-[#CBD5E1] text-[13px] font-semibold text-[#0F172A]">
-            {post.authorInitials}
-          </div>
+          {(() => {
+            const safeAvatar = getSafeImageUrl(authorAvatarUrl);
+            if (safeAvatar) {
+              return (
+                <button
+                  type="button"
+                  onClick={() => onAuthorClick?.(post.authorName)}
+                  className="flex h-[44px] w-[44px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#CBD5E1] cursor-pointer"
+                  aria-label={`Open ${post.authorName}'s profile`}
+                >
+                  <img
+                    src={safeAvatar}
+                    alt={post.authorName}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+              );
+            }
+            return (
+              <div className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-[#CBD5E1] text-[14px] font-semibold text-[#0F172A]">
+                {post.authorInitials}
+              </div>
+            );
+          })()}
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               {onAuthorClick ? (
                 <button
                   type="button"
                   onClick={() => onAuthorClick(post.authorName)}
-                  className="block max-w-full truncate text-left text-[14px] font-semibold leading-tight text-[#1F2937] hover:text-[#0F172A] cursor-pointer"
+                  className="block max-w-full truncate text-left text-[15px] font-bold leading-tight text-[#0F172A] hover:underline cursor-pointer"
                 >
                   {post.authorName}
                 </button>
               ) : (
-                <div className="truncate text-[14px] font-semibold leading-tight text-[#1F2937]">
+                <div className="truncate text-[15px] font-bold leading-tight text-[#0F172A]">
                   {post.authorName}
                 </div>
               )}
@@ -528,7 +561,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                 isAdmin={Boolean(post.authorIsAdmin)}
                 isInstructor={Boolean(post.authorIsInstructor)}
                 isVerified={Boolean(post.authorIsVerified)}
-                showUnverified
+                showUnverified={isFullPage}
                 size="xs"
               />
             </div>
@@ -539,10 +572,10 @@ export const PostCard: React.FC<PostCardProps> = ({
                 post.authorRole.trim().toLowerCase() !== 'axion member'
                   ? post.authorRole.trim()
                   : '';
-              const meta = [role, post.dateLabel].filter(Boolean).join(' · ');
+              const meta = [post.dateLabel, role].filter(Boolean).join(' · ');
               if (!meta) return null;
               return (
-                <div className="mt-0.5 truncate text-[12px] text-[#6B7280]">
+                <div className="mt-0.5 truncate text-[12.5px] text-[#64748B]">
                   {meta}
                 </div>
               );
@@ -550,9 +583,11 @@ export const PostCard: React.FC<PostCardProps> = ({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <span className="rounded-full bg-[#F1F5F9] px-3 py-1 text-[12px] font-semibold text-[#0F172A] whitespace-nowrap shrink-0">
-            {post.tag}
-          </span>
+          {isFullPage && (
+            <span className="rounded-full bg-[#F1F5F9] px-3 py-1 text-[12px] font-semibold text-[#0F172A] whitespace-nowrap shrink-0">
+              {post.tag}
+            </span>
+          )}
           <div ref={menuRef} className="relative">
             <button
               type="button"
@@ -658,15 +693,15 @@ export const PostCard: React.FC<PostCardProps> = ({
         </div>
       </div>
 
-      {/* Post Body (full text on dedicated post page; clamped to 5 lines in feed) */}
+      {/* Post Body (full text on dedicated post page; clean 2-line preview with "... more" in feed) */}
       {post.body && (
-        <div className="relative mt-3.5">
+        <div className="relative mt-3">
           <p
             ref={isFullPage ? undefined : bodyTextRef}
-            className={`whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[#1F2937] ${
+            className={`whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[#0F172A] ${
               isFullPage
                 ? 'text-[15px] leading-[1.65]'
-                : 'line-clamp-5 text-[14px] leading-[1.45]'
+                : 'line-clamp-2 text-[14.5px] font-semibold leading-[1.45]'
             }`}
           >
             {post.body}
@@ -675,25 +710,40 @@ export const PostCard: React.FC<PostCardProps> = ({
             <button
               type="button"
               onClick={() => (onOpenPost ? onOpenPost(post.id) : setPostModalOpen(true))}
-              className="absolute right-0 bottom-0 bg-gradient-to-l from-white via-white from-75% to-transparent pl-7 text-[13px] font-semibold leading-[1.45] text-[#0F172A] transition-colors hover:text-[#0F172A] hover:underline cursor-pointer"
+              className="absolute right-0 bottom-0 bg-gradient-to-l from-white via-white from-70% to-transparent pl-8 text-[14px] font-normal leading-[1.45] text-[#64748B] transition-colors hover:text-[#0F172A] cursor-pointer"
             >
-              ... Read more
+              … more
             </button>
           )}
         </div>
       )}
 
-      {/* Optional Uploaded Image or Video */}
+      {/* Optional Uploaded Image or Video (edge-to-edge in feed, click opens full post) */}
       {post.media && !mediaLoadFailed && (
         isFullPage ? (
           <div className="mt-4 overflow-hidden rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC]">
             {post.media.type === 'image' ? (
-              <img
-                src={post.media.url}
-                alt={post.media.name || 'Post attachment'}
-                onError={() => setMediaLoadFailed(true)}
-                className="block max-h-[75vh] w-full object-contain bg-[#F8FAFC]"
-              />
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxImage({
+                    src: post.media!.url,
+                    alt: post.media!.name || 'Post attachment',
+                    caption: post.authorName,
+                  });
+                }}
+                title="View full image"
+                aria-label="View full post image"
+                className="block w-full cursor-zoom-in bg-[#F8FAFC]"
+              >
+                <img
+                  src={post.media.url}
+                  alt={post.media.name || 'Post attachment'}
+                  onError={() => setMediaLoadFailed(true)}
+                  className="block max-h-[75vh] w-full object-contain bg-[#F8FAFC]"
+                />
+              </button>
             ) : (
               <video
                 src={post.media.url}
@@ -710,39 +760,32 @@ export const PostCard: React.FC<PostCardProps> = ({
             type="button"
             onClick={() => (onOpenPost ? onOpenPost(post.id) : setPostModalOpen(true))}
             aria-label={`Open full post with ${post.media.type}`}
-            className="group relative mt-3.5 block w-full overflow-hidden rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] text-left cursor-pointer"
+            className="group relative -mx-[18px] mt-3 block w-[calc(100%+36px)] overflow-hidden bg-[#0F172A] text-left cursor-pointer"
           >
             {post.media.type === 'image' ? (
-              <div className="relative h-[250px] w-full overflow-hidden bg-[#F8FAFC]">
+              <div className="relative w-full overflow-hidden bg-[#0F172A]">
                 <img
                   src={post.media.url}
                   alt={post.media.name || 'Post attachment'}
                   onError={() => setMediaLoadFailed(true)}
-                  className="block h-[250px] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                  className="block max-h-[420px] min-h-[240px] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                 />
-                <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/20 group-hover:opacity-100">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-[#0F172A] shadow-md">
-                    <Maximize2 size={18} strokeWidth={2.2} />
-                  </span>
-                </span>
               </div>
             ) : (
-              <div className="relative h-[250px] w-full overflow-hidden bg-black">
+              <div className="relative h-[320px] w-full overflow-hidden bg-black">
                 <video
                   src={post.media.url}
                   muted
                   playsInline
                   preload="metadata"
                   onError={() => setMediaLoadFailed(true)}
-                  className="pointer-events-none block h-[250px] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                  className="pointer-events-none block h-full w-full object-cover"
                 />
-                {/* Subtle play indicator when not hovering */}
-                <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white transition-opacity duration-200 group-hover:opacity-0">
+                <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white">
                   <Play size={11} fill="currentColor" />
                   <span>Video</span>
                 </span>
-                {/* Centered expand button on hover */}
-                <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/15 opacity-0 transition-all duration-200 group-hover:bg-black/30 group-hover:opacity-100">
+                <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/15 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                   <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-[#0F172A] shadow-md">
                     <Maximize2 size={18} strokeWidth={2.2} />
                   </span>
@@ -753,74 +796,91 @@ export const PostCard: React.FC<PostCardProps> = ({
         )
       )}
 
-      {/* Full-width Divider */}
-      <div className="-mx-[18px] my-3.5 border-t border-[#E2E8F0]" />
+      {/* Divider only on full page */}
+      {isFullPage && <div className="-mx-5 my-4 border-t border-[#E2E8F0] sm:-mx-6" />}
 
-      {/* Action icons (Like, Comment & Repost) with compact K/M/B counts beside each symbol */}
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => onToggleLike(post.id)}
-          aria-label={post.likedByMe ? 'Unlike post' : 'Like post'}
-          title={post.likedByMe ? 'Unlike' : 'Like'}
-          className={`inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-semibold transition-colors cursor-pointer tabular-nums ${
-            post.likedByMe
-              ? 'bg-[#F1F5F9] text-[#0F172A]'
-              : 'bg-transparent text-[#4B5563] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
-          }`}
-        >
-          <Heart
-            size={17}
-            strokeWidth={1.9}
-            stroke={post.likedByMe ? '#EF4444' : '#0F172A'}
-            fill={post.likedByMe ? '#EF4444' : 'transparent'}
-          />
-          <span>{formatCompactCount(post.likes)}</span>
-        </button>
+      {/* Clean Action Row: Like (ThumbsUp + count), Comment, Repost, Share */}
+      <div className={`flex items-center justify-between gap-2 ${isFullPage ? '' : 'mt-3.5'}`}>
+        <div className="flex items-center gap-3 sm:gap-4">
+          <button
+            type="button"
+            onClick={() => onToggleLike(post.id)}
+            aria-label={post.likedByMe ? 'Unlike post' : 'Like post'}
+            title={post.likedByMe ? 'Liked' : 'Like'}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-md px-1.5 text-[13px] font-medium transition-colors cursor-pointer tabular-nums ${
+              post.likedByMe
+                ? 'bg-[#EFF6FF] text-[#2563EB]'
+                : 'text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+            }`}
+          >
+            <ThumbsUp
+              size={18}
+              strokeWidth={1.85}
+              fill={post.likedByMe ? 'currentColor' : 'none'}
+            />
+            {post.likes > 0 && <span>{formatCompactCount(post.likes)}</span>}
+          </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            if (isFullPage) {
-              setCommentsOpen(true);
-              setTimeout(() => commentInputRef.current?.focus(), 0);
-              return;
-            }
-            setCommentsOpen((prev) => {
-              if (prev) setVisibleCommentsCount(6);
-              return !prev;
-            });
-          }}
-          aria-label="Comment on post"
-          title="Comment"
-          className={`inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-semibold transition-colors cursor-pointer tabular-nums ${
-            commentsOpen
-              ? 'bg-[#F1F5F9] text-[#0F172A]'
-              : 'bg-transparent text-[#4B5563] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
-          }`}
-        >
-          <MessageCircle size={17} strokeWidth={1.9} className="text-[#0F172A]" />
-          <span>{formatCompactCount(post.commentsCount)}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (isFullPage) {
+                setCommentsOpen(true);
+                setTimeout(() => commentInputRef.current?.focus(), 0);
+                return;
+              }
+              setCommentsOpen((prev) => {
+                if (prev) setVisibleCommentsCount(6);
+                return !prev;
+              });
+            }}
+            aria-label="Comment on post"
+            title="Comment"
+            className={`inline-flex h-8 items-center gap-1.5 rounded-md px-1.5 text-[13px] font-medium transition-colors cursor-pointer tabular-nums ${
+              commentsOpen
+                ? 'text-[#0F172A] bg-[#F1F5F9]'
+                : 'text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+            }`}
+          >
+            <MessageCircle size={18} strokeWidth={1.85} />
+            {isFullPage && post.commentsCount > 0 && (
+              <span>{formatCompactCount(post.commentsCount)}</span>
+            )}
+          </button>
 
-        <button
-          type="button"
-          onClick={() => onToggleRepost?.(post.id)}
-          aria-label={post.sharedByMe ? 'Undo repost' : 'Repost post'}
-          title={post.sharedByMe ? 'Reposted' : 'Repost'}
-          className={`inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-semibold transition-colors cursor-pointer tabular-nums ${
-            post.sharedByMe
-              ? 'bg-[#0F172A] text-white'
-              : 'bg-transparent text-[#4B5563] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
-          }`}
-        >
-          <Repeat2
-            size={17}
-            strokeWidth={1.9}
-            className={post.sharedByMe ? 'text-white' : 'text-[#0F172A]'}
-          />
-          <span>{formatCompactCount(post.shares ?? 0)}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => onToggleRepost?.(post.id)}
+            aria-label={post.sharedByMe ? 'Undo repost' : 'Repost post'}
+            title={post.sharedByMe ? 'Reposted' : 'Repost'}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-md px-1.5 text-[13px] font-medium transition-colors cursor-pointer tabular-nums ${
+              post.sharedByMe
+                ? 'text-[#2563EB]'
+                : 'text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+            }`}
+          >
+            <Repeat2 size={19} strokeWidth={1.85} />
+            {isFullPage && (post.shares ?? 0) > 0 && (
+              <span>{formatCompactCount(post.shares ?? 0)}</span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (onShareToVent) {
+                onShareToVent(post);
+              } else {
+                void handleSharePost();
+              }
+            }}
+            aria-label="Share post to Vent chat"
+            title="Share to chat"
+            className="inline-flex h-8 items-center justify-center rounded-md px-1.5 text-[#334155] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
+          >
+            <Send size={17} strokeWidth={1.85} />
+          </button>
+        </div>
       </div>
 
       {/* Inline Comments Drawer (expanded full list on dedicated post page; 6 at a time in feed) */}
@@ -1403,11 +1463,26 @@ export const PostCard: React.FC<PostCardProps> = ({
               {post.media && !mediaLoadFailed && (
                 <div className="overflow-hidden rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC]">
                   {post.media.type === 'image' ? (
-                    <img
-                      src={post.media.url}
-                      alt={post.media.name || 'Post attachment'}
-                      className="block max-h-[60vh] w-full object-contain bg-[#F8FAFC]"
-                    />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setLightboxImage({
+                          src: post.media!.url,
+                          alt: post.media!.name || 'Post attachment',
+                          caption: post.authorName,
+                        });
+                      }}
+                      title="View full image"
+                      aria-label="View full post image"
+                      className="block w-full cursor-zoom-in bg-[#F8FAFC]"
+                    >
+                      <img
+                        src={post.media.url}
+                        alt={post.media.name || 'Post attachment'}
+                        className="block max-h-[60vh] w-full object-contain bg-[#F8FAFC]"
+                      />
+                    </button>
                   ) : (
                     <div className="relative bg-black">
                       <video
@@ -1652,6 +1727,13 @@ export const PostCard: React.FC<PostCardProps> = ({
           </form>
         </div>
       )}
+
+      <ImageLightbox
+        src={lightboxImage?.src}
+        alt={lightboxImage?.alt ?? ''}
+        caption={lightboxImage?.caption}
+        onClose={() => setLightboxImage(null)}
+      />
     </article>
   );
 };

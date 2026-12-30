@@ -35,15 +35,11 @@ export function tabToPath(tab: NavTab): string {
     case 'marketplace_orders':
       return '/marketplace/orders';
     case 'collab_my_projects':
-      return '/collaboration/my-projects';
     case 'collab_explore':
-      return '/collaboration/explore';
     case 'collab_my_collabs':
-      return '/collaboration/my-collaborations';
     case 'collab_workspace':
-      return '/collaboration/workspace';
     case 'collab_invitations':
-      return '/collaboration/invitations';
+      return '/collaboration';
     case 'official':
       return '/official';
     case 'events':
@@ -58,6 +54,8 @@ export function tabToPath(tab: NavTab): string {
       return '/saved';
     case 'supporters':
       return '/supporters';
+    case 'notifications':
+      return '/notifications';
     case 'billing':
       return '/e-passport';
     case 'owner_requests':
@@ -156,12 +154,7 @@ export function parseAppRoute(pathname: string, search = ''): ParsedAppRoute {
     return {tab: 'jobs'};
   }
   if (first === 'collaboration' || first === 'collab') {
-    const sub = second.toLowerCase();
-    if (sub === 'explore') return {tab: 'collab_explore'};
-    if (sub === 'my-collaborations' || sub === 'collaborations') return {tab: 'collab_my_collabs'};
-    if (sub === 'workspace' || sub === 'team-workspace') return {tab: 'collab_workspace'};
-    if (sub === 'invitations' || sub === 'invites') return {tab: 'collab_invitations'};
-    return {tab: 'collab_my_projects'};
+    return {tab: 'collab_explore'};
   }
   if (first === 'official') {
     return {tab: 'official'};
@@ -183,6 +176,9 @@ export function parseAppRoute(pathname: string, search = ''): ParsedAppRoute {
   }
   if (first === 'supporters') {
     return {tab: 'supporters'};
+  }
+  if (first === 'notifications') {
+    return {tab: 'notifications'};
   }
   if (first === 'e-passport' || first === 'epassport' || first === 'billing') {
     return {tab: 'billing'};
@@ -381,36 +377,14 @@ export function getTabSeoMeta(tab: NavTab): PageSeoMeta {
         noIndex: true,
       };
     case 'collab_my_projects':
-      return {
-        title: 'My Projects — Collaboration',
-        description: 'Manage your collaborative projects and team initiatives.',
-        path: '/collaboration/my-projects',
-      };
     case 'collab_explore':
-      return {
-        title: 'Explore Projects — Collaboration',
-        description: 'Find open projects seeking engineering, design, and product collaborators.',
-        path: '/collaboration/explore',
-      };
     case 'collab_my_collabs':
-      return {
-        title: 'My Collaborations',
-        description: 'View active teams and projects where you contribute.',
-        path: '/collaboration/my-collaborations',
-      };
     case 'collab_workspace':
-      return {
-        title: 'Team Workspace — Collaboration',
-        description: 'Coordinate milestones and track team tasks across shared workspaces.',
-        path: '/collaboration/workspace',
-        noIndex: true,
-      };
     case 'collab_invitations':
       return {
-        title: 'Invitations — Collaboration',
-        description: 'Review and manage pending project collaboration invitations.',
-        path: '/collaboration/invitations',
-        noIndex: true,
+        title: 'Collaboration',
+        description: 'Create and join collaboration projects with clear team sizes and durations.',
+        path: '/collaboration',
       };
     case 'official':
       return {
@@ -447,6 +421,13 @@ export function getTabSeoMeta(tab: NavTab): PageSeoMeta {
         title: 'Saved Items',
         description: 'Access your bookmarked opportunities, services, events, projects, and organizations.',
         path: '/saved',
+        noIndex: true,
+      };
+    case 'notifications':
+      return {
+        title: 'Notifications',
+        description: 'View all new and previous notifications on Kevord.',
+        path: '/notifications',
         noIndex: true,
       };
     default:

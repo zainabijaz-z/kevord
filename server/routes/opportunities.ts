@@ -45,8 +45,29 @@ const opportunityReportsLog: Array<{
 }> = [];
 const cvMetaFallback = new Map<
   string,
-  {cvUrl?: string | null; cvName?: string | null; status?: string}
+  {
+    cvUrl?: string | null;
+    cvName?: string | null;
+    portfolioUrl?: string | null;
+    status?: string;
+  }
 >();
+
+function parseSafePortfolioUrl(raw: unknown): string | null | undefined {
+  if (raw === undefined || raw === null) return null;
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return undefined;
+    }
+    return parsed.toString().slice(0, 500);
+  } catch {
+    return undefined;
+  }
+}
 
 function isSafeImageUrl(raw: unknown): raw is string {
   if (typeof raw !== 'string') return false;
@@ -799,6 +820,11 @@ export function createOpportunitiesRouter(): Router {
       typeof req.body?.note === 'string'
         ? req.body.note.trim().slice(0, 2000)
         : '';
+    if (!coverNote) {
+      res.status(400).json({error: 'A proposal is required to apply.'});
+      return;
+    }
+
     const rawCvUrl = req.body?.cvUrl;
     const cvUrl =
       rawCvUrl === undefined || rawCvUrl === null || rawCvUrl === ''
@@ -812,18 +838,32 @@ export function createOpportunitiesRouter(): Router {
       });
       return;
     }
+    if (!cvUrl) {
+      res.status(400).json({error: 'Please upload your CV to apply.'});
+      return;
+    }
+
     const cvName =
       typeof req.body?.cvName === 'string' && req.body.cvName.trim()
         ? req.body.cvName.trim().slice(0, 160)
         : null;
 
+    const portfolioUrl = parseSafePortfolioUrl(req.body?.portfolioUrl);
+    if (portfolioUrl === undefined) {
+      res.status(400).json({
+        error: 'Please enter a valid portfolio URL starting with https:// or http://.',
+      });
+      return;
+    }
+
     const fullPayload: Record<string, unknown> = {
       opportunity_id: opportunityId,
       applicant_id: user.id,
-      cover_note: coverNote || null,
+      cover_note: coverNote,
       status: 'submitted',
       cv_url: cvUrl,
       cv_name: cvName,
+      portfolio_url: portfolioUrl,
     };
 
     let {error: insertError} = await admin
@@ -833,20 +873,44 @@ export function createOpportunitiesRouter(): Router {
     if (
       insertError &&
       (isMissingColumnError(insertError, 'cv_url') ||
-        isMissingColumnError(insertError, 'cv_name'))
+        isMissingColumnError(insertError, 'cv_name') ||
+        isMissingColumnError(insertError, 'portfolio_url'))
     ) {
       cvMetaFallback.set(`${opportunityId}:${user.id}`, {
         cvUrl,
         cvName,
+        portfolioUrl,
         status: 'submitted',
       });
-      const fallbackRes = await admin.from('opportunity_applications').insert({
+      const fallbackPayload: Record<string, unknown> = {
         opportunity_id: opportunityId,
         applicant_id: user.id,
-        cover_note: coverNote || null,
+        cover_note: coverNote,
         status: 'submitted',
-      });
+      };
+      if (!isMissingColumnError(insertError, 'cv_url')) {
+        fallbackPayload.cv_url = cvUrl;
+      }
+      if (!isMissingColumnError(insertError, 'cv_name')) {
+        fallbackPayload.cv_name = cvName;
+      }
+      const fallbackRes = await admin
+        .from('opportunity_applications')
+        .insert(fallbackPayload);
       insertError = fallbackRes.error;
+      if (
+        insertError &&
+        (isMissingColumnError(insertError, 'cv_url') ||
+          isMissingColumnError(insertError, 'cv_name'))
+      ) {
+        const minRes = await admin.from('opportunity_applications').insert({
+          opportunity_id: opportunityId,
+          applicant_id: user.id,
+          cover_note: coverNote,
+          status: 'submitted',
+        });
+        insertError = minRes.error;
+      }
     }
 
     if (insertError) {
@@ -950,6 +1014,7 @@ export function createOpportunitiesRouter(): Router {
         cover_note?: string | null;
         cv_url?: string | null;
         cv_name?: string | null;
+        portfolio_url?: string | null;
         status?: string | null;
         created_at: string;
       };
@@ -959,6 +1024,9 @@ export function createOpportunitiesRouter(): Router {
       );
       const resolvedCvUrl = typed.cv_url ?? fallback?.cvUrl ?? undefined;
       const resolvedCvName = typed.cv_name ?? fallback?.cvName ?? undefined;
+      const resolvedPortfolioUrl = parseSafePortfolioUrl(
+        typed.portfolio_url ?? fallback?.portfolioUrl
+      );
       return {
         id: typed.id,
         opportunityId: typed.opportunity_id,
@@ -976,6 +1044,10 @@ export function createOpportunitiesRouter(): Router {
             ? resolvedCvUrl
             : undefined,
         cvName: resolvedCvName,
+        portfolioUrl:
+          typeof resolvedPortfolioUrl === 'string'
+            ? resolvedPortfolioUrl
+            : undefined,
         status: normalizeAppStatus(fallback?.status ?? typed.status),
         appliedAgo: formatRelativeTime(typed.created_at),
         createdAt: typed.created_at,

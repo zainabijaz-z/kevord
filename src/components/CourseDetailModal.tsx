@@ -154,6 +154,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                 })
               }
               title="View full banner"
+              aria-label={`View ${course.title} banner`}
               className="block h-full w-full cursor-zoom-in"
             >
               <img
@@ -163,7 +164,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
               />
             </button>
           )}
-          <div className="absolute top-3 right-3 flex items-center gap-2">
+          <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
             {(isCourseCreator || isOwner) && onEditCourse && (
               <button
                 type="button"
@@ -209,7 +210,8 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                   })
                 }
                 title="View full image"
-                className="-mt-10 flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border-[3.5px] border-white bg-[#CBD5E1] shadow-md cursor-zoom-in"
+                aria-label={`View ${course.title} image`}
+                className="relative z-10 -mt-10 flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border-[3.5px] border-white bg-[#CBD5E1] shadow-md cursor-zoom-in"
               >
                 <img
                   src={safeImageUrl}

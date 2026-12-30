@@ -105,6 +105,7 @@ interface SearchViewProps {
   ) => Promise<void> | void;
   onNotify?: (message: string) => void;
   onOpenPost?: (postId: string) => void;
+  onShareToVent?: (post: FeedPost) => void;
 }
 
 const SCOPES: SearchScope[] = [
@@ -170,6 +171,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
   onReportPost,
   onNotify,
   onOpenPost,
+  onShareToVent,
 }) => {
   const [visiblePostCount, setVisiblePostCount] = useState(10);
 
@@ -267,7 +269,6 @@ export const SearchView: React.FC<SearchViewProps> = ({
       supporters.filter((s) => {
         const rel =
           s.relationshipStatus ?? (s.isSupporter ? 'accepted' : 'none');
-        if (supporterFilter === 'Recommended' && rel !== 'none') return false;
         if (supporterFilter === 'My supporters' && rel !== 'accepted') {
           return false;
         }
@@ -413,6 +414,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
                     onReportPost={onReportPost}
                     onNotify={onNotify}
                     onOpenPost={onOpenPost}
+                    onShareToVent={onShareToVent}
                     onAddComment={onAddComment}
                     onDeleteComment={onDeleteComment}
                     onToggleCommentLike={onToggleCommentLike}

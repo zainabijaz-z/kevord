@@ -82,25 +82,11 @@ const NAV_ENTRIES: NavEntry[] = [
     label: 'Marketplace',
     icon: Store,
     children: [
-      {id: 'jobs', label: 'Jobs & Opportunities'},
-      {id: 'marketplace_freelance', label: 'Freelance Projects'},
+      {id: 'jobs', label: 'Opportunities'},
       {id: 'marketplace_services', label: 'Services'},
-      {id: 'marketplace_listings', label: 'My Listings'},
-      {id: 'marketplace_orders', label: 'My Orders'},
     ],
   },
-  {
-    id: 'collaboration',
-    label: 'Collaboration',
-    icon: Handshake,
-    children: [
-      {id: 'collab_my_projects', label: 'My Projects'},
-      {id: 'collab_explore', label: 'Explore Projects'},
-      {id: 'collab_my_collabs', label: 'My Collaborations'},
-      {id: 'collab_workspace', label: 'Team Workspace'},
-      {id: 'collab_invitations', label: 'Invitations'},
-    ],
-  },
+  {id: 'collaboration', tab: 'collab_explore', label: 'Collaboration', icon: Handshake},
   {id: 'supporters', tab: 'supporters', label: 'Supporters', icon: Users},
   {id: 'billing', tab: 'billing', label: 'E-Passport', icon: IdCard},
   {
@@ -241,7 +227,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {NAV_ENTRIES.map((entry) => {
           const Icon = entry.icon;
           const hasChildren = Boolean(entry.children?.length);
-          const isDirectActive = entry.tab === activeTab;
+          const isDirectActive =
+            entry.tab === activeTab ||
+            (entry.id === 'collaboration' && activeTab.startsWith('collab_'));
           const isGroupActive = Boolean(
             hasChildren && entry.children?.some((c) => c.id === activeTab)
           );
@@ -286,11 +274,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <span className="flex-1 truncate text-left">{entry.label}</span>
                     {badgeCount > 0 && (
                       <span
-                        className={`inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold leading-none tabular-nums ${
-                          isDirectActive
-                            ? 'bg-white text-[#0F172A]'
-                            : 'bg-[#1E3A8A] text-white'
-                        }`}
+                        className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-[#DC2626] px-1.5 py-0.5 text-[10.5px] font-bold leading-none text-white tabular-nums"
                       >
                         {badgeLabel}
                       </span>
@@ -298,7 +282,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </>
                 )}
                 {isCollapsed && badgeCount > 0 && (
-                  <span className="absolute top-1 right-1 inline-flex min-w-[16px] items-center justify-center rounded-full bg-[#1E3A8A] px-1 py-0.5 text-[9px] font-semibold leading-none text-white tabular-nums">
+                  <span className="absolute top-1 right-1 inline-flex min-w-[16px] items-center justify-center rounded-full bg-[#DC2626] px-1 py-0.5 text-[9px] font-bold leading-none text-white tabular-nums">
                     {badgeLabel}
                   </span>
                 )}
@@ -357,14 +341,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <>
                     <span className="flex-1 truncate text-left">{entry.label}</span>
                     {badgeCount > 0 && !isExpanded && (
-                      <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#1E3A8A] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white tabular-nums">
+                      <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white tabular-nums">
                         {badgeLabel}
                       </span>
                     )}
                   </>
                 )}
                 {isCollapsed && badgeCount > 0 && (
-                  <span className="absolute top-1 right-1 inline-flex min-w-[16px] items-center justify-center rounded-full bg-[#1E3A8A] px-1 py-0.5 text-[9px] font-semibold leading-none text-white tabular-nums">
+                  <span className="absolute top-1 right-1 inline-flex min-w-[16px] items-center justify-center rounded-full bg-[#DC2626] px-1 py-0.5 text-[9px] font-bold leading-none text-white tabular-nums">
                     {badgeLabel}
                   </span>
                 )}
@@ -401,11 +385,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             <span className="truncate">{child.label}</span>
                             {childBadge > 0 && (
                               <span
-                                className={`inline-flex min-w-[18px] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums ${
-                                  isChildActive
-                                    ? 'bg-white text-[#0F172A]'
-                                    : 'bg-[#1E3A8A] text-white'
-                                }`}
+                                className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white tabular-nums"
                               >
                                 {formatNotificationCount(childBadge, 99)}
                               </span>
@@ -451,11 +431,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             <span className="truncate">{child.label}</span>
                             {childBadge > 0 && (
                               <span
-                                className={`inline-flex min-w-[18px] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums ${
-                                  isChildActive
-                                    ? 'bg-white text-[#0F172A]'
-                                    : 'bg-[#1E3A8A] text-white'
-                                }`}
+                                className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white tabular-nums"
                               >
                                 {formatNotificationCount(childBadge, 99)}
                               </span>

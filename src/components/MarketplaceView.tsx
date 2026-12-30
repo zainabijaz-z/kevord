@@ -1,12 +1,12 @@
 import React, {useMemo, useState} from 'react';
 import {
+  Award,
   Bookmark,
-  Briefcase,
-  CheckCircle2,
+  Check,
   Clock,
+  FolderGit2,
   Loader2,
   Plus,
-  ShoppingBag,
   Trash2,
   Wrench,
   X,
@@ -14,9 +14,23 @@ import {
 import {
   createEcosystemRecord,
   deleteEcosystemRecord,
-  updateEcosystemRecord,
 } from '../services/ecosystemService';
 import type {EcosystemRecord, NavTab, UserProfile} from '../types';
+import {ConfirmDialog} from './ConfirmDialog';
+
+interface LinkedCertificate {
+  id: string;
+  title: string;
+  issuer?: string;
+  date?: string;
+}
+
+interface LinkedProject {
+  id: string;
+  title: string;
+  period?: string;
+  stack?: string[];
+}
 
 interface MarketplaceViewProps {
   mode:
@@ -26,14 +40,14 @@ interface MarketplaceViewProps {
     | 'marketplace_orders';
   profile: UserProfile;
   services: EcosystemRecord[];
-  freelanceProjects: EcosystemRecord[];
-  orders: EcosystemRecord[];
+  freelanceProjects?: EcosystemRecord[];
+  orders?: EcosystemRecord[];
   savedIds: Set<string>;
   loading?: boolean;
   onNavigate: (tab: NavTab) => void;
   onServicesChange: React.Dispatch<React.SetStateAction<EcosystemRecord[]>>;
-  onFreelanceChange: React.Dispatch<React.SetStateAction<EcosystemRecord[]>>;
-  onOrdersChange: React.Dispatch<React.SetStateAction<EcosystemRecord[]>>;
+  onFreelanceChange?: React.Dispatch<React.SetStateAction<EcosystemRecord[]>>;
+  onOrdersChange?: React.Dispatch<React.SetStateAction<EcosystemRecord[]>>;
   onToggleSave: (item: {
     targetId: string;
     targetType: string;
@@ -44,329 +58,482 @@ interface MarketplaceViewProps {
   onNotify?: (message: string) => void;
 }
 
+const SERVICE_CATEGORIES = [
+  'Engineering',
+  'Design & UI',
+  'Backend & Cloud',
+  'Security',
+  'Product & Strategy',
+  'AI & Data',
+  'Content & Writing',
+];
+
 export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
-  mode,
   profile,
   services,
-  freelanceProjects,
-  orders,
   savedIds,
   loading = false,
   onNavigate,
   onServicesChange,
-  onFreelanceChange,
-  onOrdersChange,
   onToggleSave,
   onNotify,
 }) => {
   const [showCreate, setShowCreate] = useState(false);
-  const [createKind, setCreateKind] = useState<'service' | 'freelance_project'>(
-    mode === 'marketplace_freelance' ? 'freelance_project' : 'service'
-  );
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('Engineering');
+  const [category, setCategory] = useState(SERVICE_CATEGORIES[0]);
   const [priceLabel, setPriceLabel] = useState('');
-  const [deliveryDays, setDeliveryDays] = useState('5 days');
+  const [duration, setDuration] = useState('');
   const [description, setDescription] = useState('');
+  const [selectedCertIds, setSelectedCertIds] = useState<string[]>([]);
+  const [selectedProjectIds, setSelectedProjectIds] = useState<string[]>([]);
+  const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [pendingDeleteService, setPendingDeleteService] =
+    useState<EcosystemRecord | null>(null);
+  const [deletingService, setDeletingService] = useState(false);
 
   const userId = profile.id || 'demo-self';
+  const profileCerts = useMemo(
+    () => (Array.isArray(profile.certificates) ? profile.certificates : []),
+    [profile.certificates]
+  );
+  const profileProjects = useMemo(
+    () => (Array.isArray(profile.projects) ? profile.projects : []),
+    [profile.projects]
+  );
 
-  const myListings = useMemo(() => {
-    const mineServices = services.filter((s) => s.ownerId === userId);
-    const mineProjects = freelanceProjects.filter((p) => p.ownerId === userId);
-    return [...mineServices, ...mineProjects];
-  }, [services, freelanceProjects, userId]);
+  const safeServices = useMemo(
+    () =>
+      Array.isArray(services)
+        ? services.filter((s): s is EcosystemRecord => Boolean(s && s.id))
+        : [],
+    [services]
+  );
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const toggleCert = (id: string) => {
+    setSelectedCertIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleProject = (id: string) => {
+    setSelectedProjectIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const resetForm = () => {
+    setTitle('');
+    setCategory(SERVICE_CATEGORIES[0]);
+    setPriceLabel('');
+    setDuration('');
+    setDescription('');
+    setSelectedCertIds([]);
+    setSelectedProjectIds([]);
+    setFormError('');
+  };
+
+  const handleCreateService = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !description.trim()) return;
+    const cleanTitle = title.trim();
+    const cleanCategory = category.trim();
+    const cleanPrice = priceLabel.trim();
+    const cleanDuration = duration.trim();
+    const cleanDesc = description.trim();
+
+    if (!cleanTitle) {
+      setFormError('Please enter a service name.');
+      return;
+    }
+    if (!cleanCategory) {
+      setFormError('Please select a category.');
+      return;
+    }
+    if (!cleanPrice) {
+      setFormError('Please enter the service price.');
+      return;
+    }
+    if (!cleanDuration) {
+      setFormError('Please enter the duration.');
+      return;
+    }
+    if (!cleanDesc) {
+      setFormError('Please enter a description.');
+      return;
+    }
+
+    const linkedCertifications: LinkedCertificate[] = profileCerts
+      .filter((c) => selectedCertIds.includes(c.id))
+      .map((c) => ({
+        id: c.id,
+        title: c.title,
+        issuer: c.issuer,
+        date: c.date,
+      }));
+
+    const linkedProjects: LinkedProject[] = profileProjects
+      .filter((p) => selectedProjectIds.includes(p.id))
+      .map((p) => ({
+        id: p.id,
+        title: p.title,
+        period: p.period,
+        stack: p.stack,
+      }));
+
+    setFormError('');
     setSubmitting(true);
     try {
-      const payload =
-        createKind === 'service'
-          ? {
-              providerName: profile.fullName || 'KEVORD Member',
-              providerInitials: profile.initials || 'KM',
-              category,
-              priceLabel: priceLabel.trim() || 'PKR 25,000',
-              deliveryDays: deliveryDays.trim() || '5 days',
-              description: description.trim(),
-            }
-          : {
-              clientName: profile.fullName || 'KEVORD Member',
-              category,
-              budgetLabel: priceLabel.trim() || 'PKR 50,000',
-              timeline: deliveryDays.trim() || '2 weeks',
-              description: description.trim(),
-            };
-      const record = await createEcosystemRecord(createKind, {
-        title: title.trim(),
-        status: createKind === 'service' ? 'active' : 'open',
-        payload,
+      const record = await createEcosystemRecord('service', {
+        title: cleanTitle,
+        status: 'active',
+        payload: {
+          providerName: profile.fullName || 'KEVORD Member',
+          providerInitials: profile.initials || 'KM',
+          category: cleanCategory,
+          priceLabel: cleanPrice,
+          deliveryDays: cleanDuration,
+          duration: cleanDuration,
+          description: cleanDesc,
+          linkedCertifications,
+          linkedProjects,
+        },
       });
-      if (createKind === 'service') {
-        onServicesChange((prev) => [record, ...prev]);
-      } else {
-        onFreelanceChange((prev) => [record, ...prev]);
-      }
-      setTitle('');
-      setPriceLabel('');
-      setDescription('');
+      onServicesChange((prev) => [record, ...prev.filter((s) => s && s.id)]);
+      resetForm();
       setShowCreate(false);
-      onNotify?.(
-        createKind === 'service'
-          ? 'Service listing published.'
-          : 'Freelance project posted.'
-      );
+      onNotify?.('Service published.');
     } catch (err) {
-      onNotify?.(err instanceof Error ? err.message : 'Failed to create listing.');
+      setFormError(
+        err instanceof Error ? err.message : 'Failed to create service.'
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleBookOrPropose = async (
-    record: EcosystemRecord,
-    kindLabel: 'Service Order' | 'Project Proposal'
-  ) => {
+  const handleConfirmDeleteService = async () => {
+    if (!pendingDeleteService) return;
+    const target = pendingDeleteService;
+    setDeletingService(true);
     try {
-      const order = await createEcosystemRecord('marketplace_order', {
-        title: record.title,
-        status: 'in_progress',
-        payload: {
-          orderType: kindLabel,
-          sourceId: record.id,
-          sellerId: record.ownerId,
-          buyerName: profile.fullName || 'KEVORD Member',
-          counterpartyName: String(
-            record.payload?.providerName || record.payload?.clientName || 'Member'
-          ),
-          amountLabel: String(
-            record.payload?.priceLabel || record.payload?.budgetLabel || 'Agreed'
-          ),
-        },
-      });
-      onOrdersChange((prev) => [order, ...prev]);
-      onNotify?.(`${kindLabel} created and added to My Orders.`);
+      await deleteEcosystemRecord('service', target.id);
+      onServicesChange((prev) => prev.filter((s) => s && s.id !== target.id));
+      onNotify?.(`Deleted "${target.title}".`);
     } catch (err) {
-      onNotify?.(err instanceof Error ? err.message : 'Could not create order.');
+      onNotify?.(err instanceof Error ? err.message : 'Could not delete service.');
+    } finally {
+      setDeletingService(false);
+      setPendingDeleteService(null);
     }
   };
-
-  const handleCompleteOrder = async (order: EcosystemRecord) => {
-    try {
-      const updated = await updateEcosystemRecord('marketplace_order', order.id, {
-        status: 'completed',
-      });
-      onOrdersChange((prev) => prev.map((o) => (o.id === order.id ? updated : o)));
-      onNotify?.('Order marked as completed.');
-    } catch (err) {
-      onNotify?.(err instanceof Error ? err.message : 'Could not update order.');
-    }
-  };
-
-  const handleDeleteListing = async (record: EcosystemRecord) => {
-    try {
-      await deleteEcosystemRecord(record.kind, record.id);
-      if (record.kind === 'service') {
-        onServicesChange((prev) => prev.filter((s) => s.id !== record.id));
-      } else {
-        onFreelanceChange((prev) => prev.filter((p) => p.id !== record.id));
-      }
-      onNotify?.('Listing removed.');
-    } catch (err) {
-      onNotify?.(err instanceof Error ? err.message : 'Could not delete listing.');
-    }
-  };
-
-  const tabs: {id: NavTab; label: string}[] = [
-    {id: 'jobs', label: 'Jobs & Opportunities'},
-    {id: 'marketplace_freelance', label: 'Freelance Projects'},
-    {id: 'marketplace_services', label: 'Services'},
-    {id: 'marketplace_listings', label: 'My Listings'},
-    {id: 'marketplace_orders', label: 'My Orders'},
-  ];
-
-  const pageMeta =
-    mode === 'marketplace_freelance'
-      ? {
-          title: 'Freelance Projects',
-          subtitle: 'Scoped engagements from verified teams and independent clients.',
-        }
-      : mode === 'marketplace_services'
-      ? {
-          title: 'Specialist Services',
-          subtitle: 'Book audits, architecture reviews, design sprints, and implementation packages.',
-        }
-      : mode === 'marketplace_listings'
-      ? {
-          title: 'My Listings',
-          subtitle: 'Manage the services and freelance projects you have published.',
-        }
-      : {
-          title: 'My Orders',
-          subtitle: 'Track active engagements, proposals, and completed marketplace orders.',
-        };
 
   return (
-    <div className="mx-auto max-w-[1080px] space-y-5">
-      {/* Header & Marketplace Navigation */}
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="font-display text-[22px] font-bold tracking-tight text-[#0F172A]">
-              {pageMeta.title}
-            </h1>
-            <p className="mt-1 text-[13.5px] text-[#64748B]">{pageMeta.subtitle}</p>
-          </div>
-          {mode !== 'marketplace_orders' && (
-            <button
-              type="button"
-              onClick={() => {
-                setCreateKind(
-                  mode === 'marketplace_freelance' ? 'freelance_project' : 'service'
-                );
-                setShowCreate((v) => !v);
-              }}
-              className="inline-flex h-9 items-center gap-1.5 self-start rounded-lg bg-[#0F172A] px-3.5 text-[13px] font-medium text-white hover:bg-[#1E293B] cursor-pointer whitespace-nowrap"
-            >
-              <Plus size={15} />
-              <span>
-                {mode === 'marketplace_freelance'
-                  ? 'Post Freelance Project'
-                  : 'List a Service'}
-              </span>
-            </button>
-          )}
-        </div>
-        <div className="mt-4 flex gap-1 overflow-x-auto border-t border-[#F1F5F9] pt-3">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => onNavigate(t.id)}
-              className={`rounded-lg px-3 py-1.5 text-[13px] font-medium cursor-pointer whitespace-nowrap ${
-                t.id === mode
-                  ? 'bg-[#0F172A] text-white'
-                  : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </div>
+    <div className="mx-auto max-w-[1080px] space-y-5 pb-24">
 
-      {/* Create Form */}
+      {/* Create Service Form */}
       {showCreate && (
         <form
-          onSubmit={handleCreate}
-          className="rounded-2xl border border-[#CBD5E1] bg-white p-5 space-y-3"
+          onSubmit={handleCreateService}
+          noValidate
+          className="rounded-2xl border border-[#CBD5E1] bg-white p-5 sm:p-6 space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-[15px] font-semibold text-[#0F172A]">
-              {createKind === 'service'
-                ? 'Create Service Listing'
-                : 'Post Freelance Project'}
+            <h2 className="font-display text-[16px] font-semibold text-[#0F172A]">
+              Create a Service
             </h2>
             <button
               type="button"
-              onClick={() => setShowCreate(false)}
+              onClick={() => {
+                setShowCreate(false);
+                setFormError('');
+              }}
+              aria-label="Close create service form"
               className="rounded-md p-1 text-[#64748B] hover:bg-[#F1F5F9] cursor-pointer"
             >
               <X size={16} />
             </button>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={
-                createKind === 'service'
-                  ? 'Service title (e.g. Security Audit)'
-                  : 'Project title'
-              }
-              className="h-9 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[13px]"
-            />
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="h-9 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[13px]"
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="service-name"
+                className="block text-[12.5px] font-semibold text-[#334155]"
+              >
+                Service name <span className="text-[#DC2626]">*</span>
+              </label>
+              <input
+                id="service-name"
+                type="text"
+                required
+                maxLength={120}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Full-Stack Security Audit"
+                className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[13px] text-[#0F172A] outline-none focus:border-[#0F172A] focus:bg-white"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="service-category"
+                className="block text-[12.5px] font-semibold text-[#334155]"
+              >
+                Category <span className="text-[#DC2626]">*</span>
+              </label>
+              <select
+                id="service-category"
+                required
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[13px] text-[#0F172A] outline-none focus:border-[#0F172A] focus:bg-white cursor-pointer"
+              >
+                {SERVICE_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="service-price"
+                className="block text-[12.5px] font-semibold text-[#334155]"
+              >
+                Price <span className="text-[#DC2626]">*</span>
+              </label>
+              <input
+                id="service-price"
+                type="text"
+                required
+                maxLength={60}
+                value={priceLabel}
+                onChange={(e) => setPriceLabel(e.target.value)}
+                placeholder="e.g. PKR 45,000"
+                className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[13px] text-[#0F172A] outline-none focus:border-[#0F172A] focus:bg-white"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="service-duration"
+                className="block text-[12.5px] font-semibold text-[#334155]"
+              >
+                Duration <span className="text-[#DC2626]">*</span>
+              </label>
+              <input
+                id="service-duration"
+                type="text"
+                required
+                maxLength={60}
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+                placeholder="e.g. 5 days, 2 weeks"
+                className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[13px] text-[#0F172A] outline-none focus:border-[#0F172A] focus:bg-white"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="service-description"
+              className="block text-[12.5px] font-semibold text-[#334155]"
             >
-              <option>Engineering</option>
-              <option>Design & UI</option>
-              <option>Backend & Cloud</option>
-              <option>Security</option>
-              <option>Product & Strategy</option>
-            </select>
-            <input
-              type="text"
-              value={priceLabel}
-              onChange={(e) => setPriceLabel(e.target.value)}
-              placeholder={
-                createKind === 'service' ? 'Rate (e.g. PKR 45,000)' : 'Budget'
-              }
-              className="h-9 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[13px]"
-            />
-            <input
-              type="text"
-              value={deliveryDays}
-              onChange={(e) => setDeliveryDays(e.target.value)}
-              placeholder={
-                createKind === 'service' ? 'Delivery time' : 'Expected timeline'
-              }
-              className="h-9 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[13px]"
+              Description <span className="text-[#DC2626]">*</span>
+            </label>
+            <textarea
+              id="service-description"
+              required
+              rows={3}
+              maxLength={1000}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Describe the scope, deliverables, and expectations..."
+              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[13px] text-[#0F172A] outline-none focus:border-[#0F172A] focus:bg-white"
             />
           </div>
-          <textarea
-            required
-            rows={3}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Scope, deliverables, and expectations..."
-            className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[13px]"
-          />
-          <div className="flex justify-end">
+
+          {/* Link Certifications from Profile */}
+          <div className="space-y-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <div className="flex items-center gap-2 text-[12.5px] font-semibold text-[#0F172A]">
+              <Award size={15} className="text-[#1E3A8A]" />
+              <span>Link certifications from your profile (optional)</span>
+            </div>
+            {profileCerts.length === 0 ? (
+              <p className="text-[12px] text-[#64748B]">
+                No certifications added to your profile yet.{' '}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('profile')}
+                  className="font-semibold text-[#1E3A8A] hover:underline cursor-pointer"
+                >
+                  Add certifications on your profile
+                </button>
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {profileCerts.map((cert) => {
+                  const selected = selectedCertIds.includes(cert.id);
+                  return (
+                    <button
+                      key={cert.id}
+                      type="button"
+                      onClick={() => toggleCert(cert.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
+                        selected
+                          ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                          : 'border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F1F5F9]'
+                      }`}
+                    >
+                      {selected && <Check size={12.5} />}
+                      <span>{cert.title}</span>
+                      {cert.issuer && (
+                        <span
+                          className={`text-[11px] ${
+                            selected ? 'text-white/75' : 'text-[#64748B]'
+                          }`}
+                        >
+                          · {cert.issuer}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Link Projects from Profile */}
+          <div className="space-y-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <div className="flex items-center gap-2 text-[12.5px] font-semibold text-[#0F172A]">
+              <FolderGit2 size={15} className="text-[#1E3A8A]" />
+              <span>Link projects from your profile (optional)</span>
+            </div>
+            {profileProjects.length === 0 ? (
+              <p className="text-[12px] text-[#64748B]">
+                No projects added to your profile yet.{' '}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('profile')}
+                  className="font-semibold text-[#1E3A8A] hover:underline cursor-pointer"
+                >
+                  Add projects on your profile
+                </button>
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {profileProjects.map((proj) => {
+                  const selected = selectedProjectIds.includes(proj.id);
+                  return (
+                    <button
+                      key={proj.id}
+                      type="button"
+                      onClick={() => toggleProject(proj.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
+                        selected
+                          ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                          : 'border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F1F5F9]'
+                      }`}
+                    >
+                      {selected && <Check size={12.5} />}
+                      <span>{proj.title}</span>
+                      {proj.period && (
+                        <span
+                          className={`text-[11px] ${
+                            selected ? 'text-white/75' : 'text-[#64748B]'
+                          }`}
+                        >
+                          · {proj.period}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {formError && (
+            <p className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12.5px] font-medium text-[#DC2626]">
+              {formError}
+            </p>
+          )}
+
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setShowCreate(false);
+                setFormError('');
+              }}
+              className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-4 text-[13px] font-medium text-[#475569] hover:bg-[#F8FAFC] cursor-pointer"
+            >
+              Cancel
+            </button>
             <button
               type="submit"
               disabled={submitting}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F172A] px-4 text-[13px] font-medium text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
             >
               {submitting && <Loader2 size={14} className="animate-spin" />}
-              <span>Publish Listing</span>
+              <span>Publish Service</span>
             </button>
           </div>
         </form>
       )}
 
+      {/* Services List */}
       {loading ? (
         <div className="flex items-center justify-center rounded-2xl border border-[#E2E8F0] bg-white py-14 text-[13px] text-[#64748B]">
           <Loader2 size={18} className="mr-2 animate-spin text-[#0F172A]" />
-          Loading marketplace...
+          Loading services...
         </div>
-      ) : mode === 'marketplace_services' ? (
-        services.length === 0 ? (
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white py-14 text-center text-[13.5px] text-[#64748B]">
-            No services listed yet. Publish the first service listing.
-          </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {services.map((svc) => {
-              const saved = savedIds.has(svc.id);
-              return (
-                <div
-                  key={svc.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#1E3A8A] uppercase tracking-wide">
-                        <Wrench size={12} />
-                        {String(svc.payload?.category ?? 'Service')}
-                      </span>
+      ) : safeServices.length === 0 ? (
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white py-14 text-center px-6">
+          <Wrench size={28} className="mx-auto text-[#CBD5E1]" />
+          <p className="mt-2.5 font-display text-[15px] font-semibold text-[#0F172A]">
+            No services listed yet
+          </p>
+          <p className="mt-1 text-[13px] text-[#64748B]">
+            Publish your first service with category, price, description, and duration.
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowCreate(true)}
+            className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F172A] px-4 text-[13px] font-medium text-white hover:bg-[#1E293B] cursor-pointer"
+          >
+            <Plus size={15} />
+            <span>Create Service</span>
+          </button>
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {safeServices.map((svc) => {
+            const saved = savedIds.has(svc.id);
+            const isOwner = svc.ownerId === userId;
+            const serviceDuration = String(
+              svc.payload?.duration || svc.payload?.deliveryDays || 'Flexible'
+            );
+            const linkedCerts = Array.isArray(svc.payload?.linkedCertifications)
+              ? (svc.payload.linkedCertifications as LinkedCertificate[])
+              : [];
+            const linkedProjs = Array.isArray(svc.payload?.linkedProjects)
+              ? (svc.payload.linkedProjects as LinkedProject[])
+              : [];
+
+            return (
+              <div
+                key={svc.id}
+                className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#1E3A8A] uppercase tracking-wide">
+                      <Wrench size={12} />
+                      {String(svc.payload?.category ?? 'Service')}
+                    </span>
+                    <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() =>
@@ -381,220 +548,126 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                         aria-label={saved ? 'Remove bookmark' : 'Save service'}
                         className={`rounded-md p-1.5 cursor-pointer ${
                           saved
-                            ? 'text-[#1E3A8A] bg-[#EFF6FF]'
+                            ? 'bg-[#EFF6FF] text-[#1E3A8A]'
                             : 'text-[#64748B] hover:bg-[#F1F5F9]'
                         }`}
                       >
                         <Bookmark size={15} className={saved ? 'fill-current' : ''} />
                       </button>
+                      {isOwner && (
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteService(svc)}
+                          aria-label={`Delete ${svc.title}`}
+                          title="Delete service"
+                          className="rounded-md p-1.5 text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#DC2626] cursor-pointer"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      )}
                     </div>
-                    <h3 className="mt-2 font-display text-[16px] font-semibold text-[#0F172A]">
-                      {svc.title}
-                    </h3>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-[#475569]">
-                      {String(svc.payload?.description ?? '')}
-                    </p>
                   </div>
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F5F9] pt-3">
-                    <div className="text-[12.5px] text-[#475569]">
-                      <div className="font-semibold text-[#0F172A] tabular-nums">
-                        {String(svc.payload?.priceLabel ?? 'Custom Quote')}
+
+                  <h3 className="mt-2 font-display text-[16.5px] font-semibold text-[#0F172A]">
+                    {svc.title}
+                  </h3>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#475569] whitespace-pre-wrap">
+                    {String(svc.payload?.description ?? '')}
+                  </p>
+
+                  {/* Linked Certifications */}
+                  {linkedCerts.length > 0 && (
+                    <div className="mt-3 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+                        <Award size={12} className="text-[#1E3A8A]" />
+                        <span>Linked Certifications</span>
                       </div>
-                      <div className="flex items-center gap-1 text-[11.5px] text-[#64748B]">
-                        <Clock size={11} />
-                        {String(svc.payload?.deliveryDays ?? 'Flexible')} ·{' '}
-                        {String(svc.payload?.providerName ?? 'Specialist')}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => void handleBookOrPropose(svc, 'Service Order')}
-                      className="h-8 rounded-lg bg-[#0F172A] px-3 text-[12.5px] font-medium text-white hover:bg-[#1E293B] cursor-pointer"
-                    >
-                      Request Service
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )
-      ) : mode === 'marketplace_freelance' ? (
-        freelanceProjects.length === 0 ? (
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white py-14 text-center text-[13.5px] text-[#64748B]">
-            No open freelance projects right now.
-          </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {freelanceProjects.map((proj) => {
-              const saved = savedIds.has(proj.id);
-              return (
-                <div
-                  key={proj.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#1E3A8A] uppercase tracking-wide">
-                        <Briefcase size={12} />
-                        {String(proj.payload?.category ?? 'Freelance')}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onToggleSave({
-                            targetId: proj.id,
-                            targetType: 'Freelance Project',
-                            title: proj.title,
-                            subtitle: String(proj.payload?.budgetLabel ?? 'Open'),
-                            routeTab: 'marketplace_freelance',
-                          })
-                        }
-                        className={`rounded-md p-1.5 cursor-pointer ${
-                          saved
-                            ? 'text-[#1E3A8A] bg-[#EFF6FF]'
-                            : 'text-[#64748B] hover:bg-[#F1F5F9]'
-                        }`}
-                      >
-                        <Bookmark size={15} className={saved ? 'fill-current' : ''} />
-                      </button>
-                    </div>
-                    <h3 className="mt-2 font-display text-[16px] font-semibold text-[#0F172A]">
-                      {proj.title}
-                    </h3>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-[#475569]">
-                      {String(proj.payload?.description ?? '')}
-                    </p>
-                  </div>
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F5F9] pt-3">
-                    <div>
-                      <div className="text-[13px] font-semibold text-[#0F172A] tabular-nums">
-                        {String(proj.payload?.budgetLabel ?? 'TBD')}
-                      </div>
-                      <div className="text-[11.5px] text-[#64748B]">
-                        {String(proj.payload?.clientName ?? 'Client')} ·{' '}
-                        {String(proj.payload?.timeline ?? 'Flexible')}
+                      <div className="flex flex-wrap gap-1.5">
+                        {linkedCerts.map((cert) => (
+                          <span
+                            key={cert.id}
+                            className="inline-flex items-center gap-1 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-2 py-0.5 text-[11.5px] font-medium text-[#1E3A8A]"
+                          >
+                            {cert.title}
+                          </span>
+                        ))}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void handleBookOrPropose(proj, 'Project Proposal')
-                      }
-                      className="h-8 rounded-lg bg-[#0F172A] px-3 text-[12.5px] font-medium text-white hover:bg-[#1E293B] cursor-pointer"
-                    >
-                      Submit Proposal
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )
-      ) : mode === 'marketplace_listings' ? (
-        myListings.length === 0 ? (
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white py-14 text-center">
-            <p className="font-display text-[15px] font-semibold text-[#0F172A]">
-              You have not published any listings yet
-            </p>
-            <p className="mt-1 text-[13px] text-[#64748B]">
-              Use “List a Service” above to start offering expertise or post a freelance project.
-            </p>
-          </div>
-        ) : (
-          <div className="divide-y divide-[#E2E8F0] rounded-2xl border border-[#E2E8F0] bg-white">
-            {myListings.map((item) => (
-              <div
-                key={item.id}
-                className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5"
-              >
-                <div>
-                  <div className="text-[11px] font-semibold text-[#1E3A8A] uppercase">
-                    {item.kind === 'service' ? 'Service' : 'Freelance Project'}
-                  </div>
-                  <div className="mt-0.5 text-[14.5px] font-semibold text-[#0F172A]">
-                    {item.title}
-                  </div>
-                  <div className="text-[12px] text-[#64748B]">
-                    {String(
-                      item.payload?.priceLabel || item.payload?.budgetLabel || 'Active'
-                    )}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void handleDeleteListing(item)}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E2E8F0] px-2.5 text-[12px] font-medium text-[#DC2626] hover:bg-[#FEE2E2] cursor-pointer"
-                >
-                  <Trash2 size={13} />
-                  <span>Remove</span>
-                </button>
-              </div>
-            ))}
-          </div>
-        )
-      ) : orders.length === 0 ? (
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white py-14 text-center">
-          <ShoppingBag size={28} className="mx-auto text-[#CBD5E1]" />
-          <p className="mt-2 font-display text-[15px] font-semibold text-[#0F172A]">
-            No orders yet
-          </p>
-          <p className="mt-1 text-[13px] text-[#64748B]">
-            Request a service or submit a freelance proposal to track engagements here.
-          </p>
-        </div>
-      ) : (
-        <div className="divide-y divide-[#E2E8F0] rounded-2xl border border-[#E2E8F0] bg-white">
-          {orders.map((order) => {
-            const done = order.status === 'completed';
-            return (
-              <div
-                key={order.id}
-                className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5"
-              >
-                <div>
-                  <div className="flex items-center gap-2 text-[11.5px] text-[#64748B]">
-                    <span className="font-semibold text-[#1E3A8A] uppercase">
-                      {String(order.payload?.orderType ?? 'Order')}
-                    </span>
-                    <span>·</span>
-                    <span>
-                      {String(order.payload?.counterpartyName ?? 'Counterparty')}
-                    </span>
-                  </div>
-                  <div className="mt-0.5 text-[14.5px] font-semibold text-[#0F172A]">
-                    {order.title}
-                  </div>
-                  <div className="text-[12.5px] font-medium text-[#334155] tabular-nums">
-                    {String(order.payload?.amountLabel ?? 'Agreed')}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-semibold ${
-                      done
-                        ? 'bg-[#DCFCE7] text-[#166534]'
-                        : 'bg-[#EFF6FF] text-[#1E3A8A]'
-                    }`}
-                  >
-                    {done && <CheckCircle2 size={12} />}
-                    {done ? 'Completed' : 'In Progress'}
-                  </span>
-                  {!done && (
-                    <button
-                      type="button"
-                      onClick={() => void handleCompleteOrder(order)}
-                      className="h-8 rounded-lg border border-[#E2E8F0] px-2.5 text-[12px] font-medium text-[#0F172A] hover:bg-[#F8FAFC] cursor-pointer"
-                    >
-                      Mark Completed
-                    </button>
                   )}
+
+                  {/* Linked Projects */}
+                  {linkedProjs.length > 0 && (
+                    <div className="mt-3 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+                        <FolderGit2 size={12} className="text-[#0F172A]" />
+                        <span>Linked Projects</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {linkedProjs.map((proj) => (
+                          <span
+                            key={proj.id}
+                            className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[11.5px] font-medium text-[#334155]"
+                          >
+                            {proj.title}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F5F9] pt-3">
+                  <div className="text-[12.5px] text-[#475569]">
+                    <div className="font-semibold text-[#0F172A] tabular-nums">
+                      {String(svc.payload?.priceLabel ?? 'Custom Quote')}
+                    </div>
+                    <div className="flex items-center gap-1 text-[11.5px] text-[#64748B]">
+                      <Clock size={11} />
+                      <span>{serviceDuration}</span>
+                      <span>·</span>
+                      <span>{String(svc.payload?.providerName ?? 'Specialist')}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteService)}
+        title="Delete service?"
+        message={
+          pendingDeleteService
+            ? `Are you sure you want to permanently delete "${pendingDeleteService.title}"?`
+            : 'Are you sure you want to permanently delete this service?'
+        }
+        confirmLabel="Confirm delete"
+        busy={deletingService}
+        onCancel={() => {
+          if (!deletingService) setPendingDeleteService(null);
+        }}
+        onConfirm={() => {
+          if (pendingDeleteService) {
+            void handleConfirmDeleteService();
+          }
+        }}
+      />
+      {/* Floating + button in bottom-right corner */}
+      <button
+        type="button"
+        onClick={() => {
+          setShowCreate(true);
+          setFormError('');
+          window.scrollTo({top: 0, behavior: 'smooth'});
+        }}
+        aria-label="Create Service"
+        title="Create Service"
+        className="fixed right-6 bottom-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#0F172A] text-white shadow-xl transition-transform hover:scale-105 hover:bg-[#1E293B] cursor-pointer"
+      >
+        <Plus size={24} />
+      </button>
     </div>
   );
 };

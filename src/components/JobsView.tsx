@@ -50,12 +50,7 @@ const REPORT_REASONS = [
   'Other',
 ];
 
-const JOB_FILTERS: JobFilter[] = [
-  'All',
-  'Remote',
-  'Fixed price',
-  'Hourly',
-];
+const JOB_FILTERS: JobFilter[] = ['All', 'My jobs'];
 
 function getCompanyInitials(company: string): string {
   const parts = company.trim().split(/\s+/).filter(Boolean);
@@ -148,10 +143,11 @@ export const JobsView: React.FC<JobsViewProps> = ({
     isOwnerRole || isTalent || (!isEmployer && (badge === 'none' || badge === 'available'));
   const canApply = isOwnerRole || isTalent;
 
+  const currentActorId = profile.id || profile.passportId;
   const filteredJobs = jobs.filter((job) => {
-    if (activeFilter === 'Remote') return job.isRemote;
-    if (activeFilter === 'Fixed price') return job.pricingType === 'Fixed price';
-    if (activeFilter === 'Hourly') return job.pricingType === 'Hourly';
+    if (activeFilter === 'My jobs') {
+      return Boolean(job.postedById && job.postedById === currentActorId);
+    }
     return true;
   });
 

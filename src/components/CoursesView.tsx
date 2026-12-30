@@ -68,10 +68,7 @@ const REPORT_REASONS = [
 const CATEGORIES: CourseCategory[] = [
   'All',
   'Enrolled',
-  'Frontend',
-  'Cloud',
-  'Security',
-  'Systems',
+  'My courses',
 ];
 
 const SHADE_CLASSES: Record<0 | 1 | 2, string> = {
@@ -200,16 +197,20 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
 
   const enrolledCount = courses.filter((c) => Boolean(c.enrolled)).length;
 
+  const myCoursesCount = courses.filter(
+    (c) => Boolean(currentUserId && c.creatorId === currentUserId)
+  ).length;
+
   const visibleCourses =
     selectedCategory === 'All'
       ? courses
       : selectedCategory === 'Enrolled'
         ? courses.filter((c) => Boolean(c.enrolled))
-        : courses.filter(
-            (c) =>
-              c.category.trim().toLowerCase() ===
-              selectedCategory.trim().toLowerCase()
-          );
+        : selectedCategory === 'My courses'
+          ? courses.filter(
+              (c) => Boolean(currentUserId && c.creatorId === currentUserId)
+            )
+          : courses;
 
   const startEditingLink = (course: CourseItem) => {
     setEditingCourseId(course.id);
@@ -343,7 +344,11 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
       <div className="hidden min-[701px]:flex flex-wrap items-center gap-2">
         {CATEGORIES.map((category) => {
           const active = selectedCategory === category;
-          const showCount = category === 'Enrolled' && enrolledCount > 0;
+          const showCount =
+            (category === 'Enrolled' && enrolledCount > 0) ||
+            (category === 'My courses' && myCoursesCount > 0);
+          const countValue =
+            category === 'Enrolled' ? enrolledCount : myCoursesCount;
           return (
             <button
               key={category}
@@ -362,7 +367,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                     active ? 'bg-white/25 text-white' : 'bg-[#0F172A] text-white'
                   }`}
                 >
-                  {formatCompactCount(enrolledCount)}
+                  {formatCompactCount(countValue)}
                 </span>
               )}
             </button>
@@ -380,7 +385,9 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
               ? 'No courses have been created yet. Publish the first course for learners.'
               : selectedCategory === 'Enrolled'
                 ? "You haven't enrolled in any courses yet."
-                : `No courses match the "${selectedCategory}" category.`}
+                : selectedCategory === 'My courses'
+                  ? "You haven't created any courses yet."
+                  : `No courses match the "${selectedCategory}" category.`}
           </p>
           <div className="mt-3 flex justify-center gap-2.5">
             {courses.length === 0 ? (
@@ -538,7 +545,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                 <div className="flex flex-1 flex-col justify-between">
                   <div className="px-4 pb-4">
                     {/* Overlapping Course Image (clickable to view full image only) + Category + Three-dots menu */}
-                    <div className="relative z-20 -mt-7 mb-2.5 flex items-center justify-between gap-2.5">
+                    <div className="pointer-events-none relative z-20 -mt-7 mb-2.5 flex items-center justify-between gap-2.5">
                       {safeCourseImageUrl ? (
                         <button
                           type="button"
@@ -552,7 +559,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                           }}
                           title="View course image"
                           aria-label={`View ${course.title} image`}
-                          className="flex h-[54px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border-[3px] border-white bg-[#CBD5E1] shadow-sm cursor-zoom-in"
+                          className="pointer-events-auto flex h-[54px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border-[3px] border-white bg-[#CBD5E1] shadow-sm cursor-zoom-in"
                         >
                           <img
                             src={safeCourseImageUrl}
@@ -562,12 +569,12 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                           />
                         </button>
                       ) : (
-                        <div className="flex h-[54px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border-[3px] border-white bg-[#CBD5E1] font-display text-[16px] font-semibold text-[#0F172A] shadow-sm">
+                        <div className="pointer-events-auto flex h-[54px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border-[3px] border-white bg-[#CBD5E1] font-display text-[16px] font-semibold text-[#0F172A] shadow-sm">
                           {creatorInitials}
                         </div>
                       )}
 
-                      <div className="mt-7 flex items-center gap-1.5">
+                      <div className="pointer-events-auto mt-7 flex items-center gap-1.5">
                         <span className="max-w-[140px] truncate rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A]">
                           {course.category}
                         </span>

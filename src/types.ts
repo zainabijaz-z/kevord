@@ -22,6 +22,7 @@ export type NavTab =
   | 'credentials'
   | 'saved'
   | 'supporters'
+  | 'notifications'
   | 'billing'
   | 'owner_requests'
   | 'owner_updates'
@@ -42,7 +43,6 @@ export type PostFilter = 'Latest' | 'Top this week' | 'Following';
 
 export type SupporterFilter =
   | 'All'
-  | 'Recommended'
   | 'My supporters'
   | 'Pending'
   | 'Sent';
@@ -139,11 +139,24 @@ export interface ExperienceItem {
   role: string;
   company: string;
   period: string;
+  employmentType?: string;
+  location?: string;
+  companyLogoUrl?: string;
+  startMonth?: string;
+  startYear?: string;
+  endMonth?: string;
+  endYear?: string;
+  isCurrent?: boolean;
+  description?: string;
+  skills?: string[];
 }
 
 export interface SkillItem {
   name: string;
   score: number;
+  learnedVerified?: boolean;
+  verifiedBy?: string;
+  verifiedAt?: string;
 }
 
 export interface CertificateItem {
@@ -386,7 +399,7 @@ export interface CommunityGroup {
   footnote?: string;
 }
 
-export type CourseCategory = 'All' | 'Enrolled' | 'Frontend' | 'Cloud' | 'Security' | 'Systems';
+export type CourseCategory = 'All' | 'Enrolled' | 'My courses' | 'Frontend' | 'Cloud' | 'Security' | 'Systems';
 
 export interface CourseItem {
   id: string;
@@ -415,7 +428,7 @@ export interface CourseItem {
   enrolledUsers?: {id: string; name: string; initials: string}[];
 }
 
-export type JobFilter = 'All' | 'Remote' | 'Fixed price' | 'Hourly';
+export type JobFilter = 'All' | 'My jobs' | 'Remote' | 'Fixed price' | 'Hourly';
 
 export type JobApplicationStatus =
   | 'submitted'
@@ -436,6 +449,7 @@ export interface JobApplicationItem {
   coverNote?: string;
   cvUrl?: string;
   cvName?: string;
+  portfolioUrl?: string;
   status: JobApplicationStatus;
   appliedAgo: string;
   createdAt?: string;

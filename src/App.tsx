@@ -24,6 +24,7 @@ import {
   CreateCommunityModal,
   CreateCourseModal,
   EditProfileModal,
+  type EditProfileSection,
   JobApplicantsModal,
   JobApplyModal,
   JobDetailsModal,
@@ -88,6 +89,9 @@ const MarketplaceView = lazy(() =>
 );
 const CollaborationView = lazy(() =>
   import('./components/CollaborationView').then((m) => ({default: m.CollaborationView}))
+);
+const NotificationsView = lazy(() =>
+  import('./components/NotificationsView').then((m) => ({default: m.NotificationsView}))
 );
 const EventsView = lazy(() =>
   import('./components/AppLauncherViews').then((m) => ({default: m.EventsView}))
@@ -823,6 +827,12 @@ export default function App() {
   >({});
   const [ventLoadingPeerId, setVentLoadingPeerId] = useState<string | null>(null);
   const [ventSending, setVentSending] = useState<boolean>(false);
+  const [ventPendingShare, setVentPendingShare] = useState<{
+    postId: string;
+    authorName: string;
+    preview: string;
+    url: string;
+  } | null>(null);
   const [showOwnerLogin, setShowOwnerLogin] = useState<boolean>(
     () => typeof window !== 'undefined' && window.location.pathname === '/login'
   );
@@ -856,7 +866,13 @@ export default function App() {
 
   // Modal states
   const [newPostOpen, setNewPostOpen] = useState(false);
+  const [newPostMode, setNewPostMode] = useState<
+    'post' | 'photo' | 'video' | 'article'
+  >('post');
   const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [editProfileSection, setEditProfileSection] =
+    useState<EditProfileSection>('basic');
+  const [editProfileAutoAddExp, setEditProfileAutoAddExp] = useState(false);
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   const [billingModalMode, setBillingModalMode] = useState<
     'deposit' | 'withdraw' | 'passport_qr' | null
@@ -4882,7 +4898,12 @@ export default function App() {
 
   const handleSubmitJobApplication = async (
     jobId: string,
-    payload: {note: string; cvUrl?: string; cvName?: string}
+    payload: {
+      note: string;
+      cvUrl?: string;
+      cvName?: string;
+      portfolioUrl?: string;
+    }
   ) => {
     const targetJob = jobs.find((j) => j.id === jobId);
     if (targetJob?.postedById && targetJob.postedById === activeActorId) {
@@ -4939,6 +4960,7 @@ export default function App() {
           coverNote: payload.note || undefined,
           cvUrl: payload.cvUrl,
           cvName: payload.cvName,
+          portfolioUrl: payload.portfolioUrl,
           status: 'submitted',
           appliedAgo: 'Just now',
           createdAt: new Date().toISOString(),
@@ -6299,6 +6321,30 @@ export default function App() {
     [loadVentThread, markVentPeerRead, navigateToTab]
   );
 
+  const handleStartSharePostToVent = useCallback(
+    (post: FeedPost) => {
+      const origin =
+        typeof window !== 'undefined' ? window.location.origin : '';
+      const url = `${origin}/?post=${encodeURIComponent(post.id)}`;
+      const preview = post.body
+        ? post.body.length > 120
+          ? `${post.body.slice(0, 120)}…`
+          : post.body
+        : '';
+      setVentPendingShare({
+        postId: post.id,
+        authorName: post.authorName,
+        preview,
+        url,
+      });
+      setVentActivePeerId(null);
+      setPreviewPostId(null);
+      navigateToTab('vent');
+      scrollToTop();
+    },
+    [navigateToTab]
+  );
+
   const handleCloseVentPeerChat = useCallback((peerId: string) => {
     setVentOpenPeerIds((prev) => prev.filter((id) => id !== peerId));
     setVentActivePeerId((prev) => (prev === peerId ? null : prev));
@@ -6314,6 +6360,10 @@ export default function App() {
     async (peerId: string, text: string) => {
       const clean = text.trim();
       if (!clean || !activeActorId) return;
+      if (!acceptedVentSupporters.some((s) => s.id === peerId)) {
+        showToast('You can only send messages to people who are added in your supporters.');
+        return;
+      }
       const now = new Date().toISOString();
       const tempId = `${isSupabaseConfigured ? 'tmp-' : ''}vent-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const optimisticMsg: VentMessage = {
@@ -6360,7 +6410,7 @@ export default function App() {
         showToast(err instanceof Error ? err.message : 'Could not send message');
       }
     },
-    [activeActorId]
+    [activeActorId, acceptedVentSupporters]
   );
 
   const handleEditVentMessage = useCallback(
@@ -6916,15 +6966,29 @@ export default function App() {
             void markAllNotificationsRead();
           }}
           onDeleteAllNotifications={() => {
-            setNotifications([]);
-            void deleteAllNotifications().catch(() => {
-              void hydrateLiveNotifications();
+            requestConfirm({
+              title: 'Clear all notifications?',
+              message: 'This will permanently delete all of your notifications.',
+              confirmLabel: 'Confirm delete',
+              onConfirm: () => {
+                setNotifications([]);
+                void deleteAllNotifications().catch(() => {
+                  void hydrateLiveNotifications();
+                });
+              },
             });
           }}
           onDeleteNotification={(item) => {
-            setNotifications((prev) => prev.filter((n) => n.id !== item.id));
-            void deleteNotification(item.id).catch(() => {
-              void hydrateLiveNotifications();
+            requestConfirm({
+              title: 'Delete notification?',
+              message: `Remove "${item.title}" from your notifications?`,
+              confirmLabel: 'Confirm delete',
+              onConfirm: () => {
+                setNotifications((prev) => prev.filter((n) => n.id !== item.id));
+                void deleteNotification(item.id).catch(() => {
+                  void hydrateLiveNotifications();
+                });
+              },
             });
           }}
           onNotificationClick={(item) => {
@@ -6992,6 +7056,7 @@ export default function App() {
               'credentials',
               'saved',
               'supporters',
+              'notifications',
               'billing',
               'owner_requests',
               'owner_updates',
@@ -7099,6 +7164,7 @@ export default function App() {
                       handleOpenUserProfile(name);
                     }}
                     onDeletePost={handleDeletePost}
+                    onShareToVent={handleStartSharePostToVent}
                   />
                 </section>
               );
@@ -7119,7 +7185,10 @@ export default function App() {
               onDeleteCommentReply={handleDeleteCommentReply}
               onAuthorClick={handleOpenUserProfile}
               onDeletePost={handleDeletePost}
-              onOpenNewPost={() => setNewPostOpen(true)}
+              onOpenNewPost={(mode) => {
+                setNewPostMode(mode ?? 'post');
+                setNewPostOpen(true);
+              }}
               scheduledPosts={scheduledPosts}
               onCancelScheduledPost={handleCancelScheduledPost}
               savedPostIds={savedTargetIds}
@@ -7129,6 +7198,7 @@ export default function App() {
               onReportPost={handleReportPost}
               onNotify={showToast}
               onOpenPost={handleOpenPostPage}
+              onShareToVent={handleStartSharePostToVent}
             />
           )}
 
@@ -7162,7 +7232,11 @@ export default function App() {
                   ? () => handleOpenVentChat(viewedSupporterRecord)
                   : undefined
               }
-              onEditProfile={() => setEditProfileOpen(true)}
+              onEditProfile={() => {
+                setEditProfileSection('basic');
+                setEditProfileAutoAddExp(false);
+                setEditProfileOpen(true);
+              }}
               onVerifyPassport={() => setVerifyModalOpen(true)}
               onDeleteUser={handleDeleteUserByAdmin}
               deletingUser={deletingUserByAdmin}
@@ -7177,6 +7251,25 @@ export default function App() {
                   p.authorId === activeDisplayedProfile.id ||
                   p.authorName === activeDisplayedProfile.fullName
               )}
+              allPosts={posts}
+              onAddExperience={() => {
+                setEditProfileSection('experience');
+                setEditProfileAutoAddExp(true);
+                setEditProfileOpen(true);
+              }}
+              onEditExperience={() => {
+                setEditProfileSection('experience');
+                setEditProfileAutoAddExp(false);
+                setEditProfileOpen(true);
+              }}
+              onCreatePost={() => {
+                setNewPostMode('post');
+                setNewPostOpen(true);
+              }}
+              onOpenPost={handleOpenPostPage}
+              onToggleLike={handleToggleLike}
+              onToggleRepost={handleToggleRepost}
+              onShareToVent={handleStartSharePostToVent}
             />
           )}
 
@@ -7236,6 +7329,7 @@ export default function App() {
               onReportPost={handleReportPost}
               onNotify={showToast}
               onOpenPost={handleOpenPostPage}
+              onShareToVent={handleStartSharePostToVent}
             />
           )}
 
@@ -7293,6 +7387,24 @@ export default function App() {
               onEditMessage={handleEditVentMessage}
               onDeleteMessage={handleDeleteVentMessage}
               onOpenUserProfile={handleOpenUserProfile}
+              onNotify={showToast}
+              pendingSharePost={ventPendingShare}
+              onCancelPendingShare={() => setVentPendingShare(null)}
+              onSharePostToPeer={(peerId, share) => {
+                setVentOpenPeerIds((prev) =>
+                  prev.includes(peerId) ? prev : [peerId, ...prev]
+                );
+                setVentActivePeerId(peerId);
+                markVentPeerRead(peerId);
+                void loadVentThread(peerId);
+                const msgText = share.preview
+                  ? `Shared a post by ${share.authorName}:\n"${share.preview}"\n${share.url}`
+                  : `Shared a post by ${share.authorName}:\n${share.url}`;
+                void handleSendVentMessage(peerId, msgText);
+                setVentPendingShare(null);
+                showToast('Post link shared in chat', 'success');
+              }}
+              onOpenPost={handleOpenPostPage}
             />
           )}
 
@@ -7447,6 +7559,38 @@ export default function App() {
               onInvitationsChange={setEcoCollabInvitations}
               onTasksChange={setEcoCollabTasks}
               onToggleSave={handleToggleSaveItem}
+              onContactLeader={(project) => {
+                const leadName = String(
+                  project.payload?.leadName ?? 'Project Leader'
+                ).trim();
+                const normalizedLead = leadName.toLowerCase();
+                const supporterMatch = acceptedVentSupporters.find(
+                  (s) =>
+                    s.id === project.ownerId ||
+                    s.name.trim().toLowerCase() === normalizedLead
+                );
+                if (supporterMatch) {
+                  handleOpenVentChat(supporterMatch);
+                  return;
+                }
+                const anyMatch = liveSupporters.find(
+                  (s) =>
+                    s.id === project.ownerId ||
+                    s.name.trim().toLowerCase() === normalizedLead
+                );
+                if (anyMatch) {
+                  handleOpenUserProfile(anyMatch.name);
+                  showToast(
+                    `Add ${anyMatch.name} as a supporter to message them in Vent.`
+                  );
+                  return;
+                }
+                if (leadName) {
+                  showToast(
+                    `Leader: ${leadName}. Add them as a supporter to message them in Vent.`
+                  );
+                }
+              }}
               onNotify={showToast}
             />
           )}
@@ -7469,6 +7613,56 @@ export default function App() {
               exchanges={ecoSkillExchanges}
               loading={ecosystemLoading}
               onExchangesChange={setEcoSkillExchanges}
+              onVerifiedSkillEarned={(skillName, verifiedBy) => {
+                const cleanSkill = skillName.trim();
+                if (!cleanSkill) return;
+                const currentSkills = Array.isArray(liveProfile.skills)
+                  ? liveProfile.skills
+                  : [];
+                const lower = cleanSkill.toLowerCase();
+                const existsIdx = currentSkills.findIndex(
+                  (s) => s.name.trim().toLowerCase() === lower
+                );
+                const nowIso = new Date().toISOString();
+                const nextSkills =
+                  existsIdx >= 0
+                    ? currentSkills.map((s, idx) =>
+                        idx === existsIdx
+                          ? {
+                              ...s,
+                              learnedVerified: true,
+                              verifiedBy,
+                              verifiedAt: nowIso,
+                              score: Math.max(s.score ?? 80, 90),
+                            }
+                          : s
+                      )
+                    : [
+                        ...currentSkills,
+                        {
+                          name: cleanSkill,
+                          score: 90,
+                          learnedVerified: true,
+                          verifiedBy,
+                          verifiedAt: nowIso,
+                        },
+                      ];
+                setProfile((prev) => {
+                  const next = {...prev, skills: nextSkills};
+                  if (isSupabaseConfigured) {
+                    saveCachedProfile(next);
+                  }
+                  return next;
+                });
+                if (isSupabaseConfigured) {
+                  void updateMyProfile({skills: nextSkills})
+                    .then((saved) => {
+                      setProfile(saved);
+                      saveCachedProfile(saved);
+                    })
+                    .catch(() => {});
+                }
+              }}
               onNotify={showToast}
             />
           )}
@@ -7500,6 +7694,93 @@ export default function App() {
               onRemove={handleRemoveSavedItem}
               onNavigate={navigateToTab}
               onOpenPost={handleOpenPostPage}
+            />
+          )}
+
+          {activeTab === 'notifications' && (
+            <NotificationsView
+              notifications={notifications}
+              onMarkAllRead={() => {
+                setNotifications((prev) => prev.map((n) => ({...n, unread: false})));
+                void markAllNotificationsRead();
+              }}
+              onNotificationClick={(item) => {
+                setNotifications((prev) =>
+                  prev.map((n) => (n.id === item.id ? {...n, unread: false} : n))
+                );
+                void markNotificationRead(item.id);
+                const target = String(item.targetTab ?? 'home');
+                if (target.startsWith('epassport_payment:')) {
+                  const reqId = target.slice('epassport_payment:'.length).trim();
+                  const existing = passportRequests.find((r) => r.id === reqId);
+                  if (existing) {
+                    setPaymentModalRequest(existing);
+                  } else if (isSupabaseConfigured && reqId) {
+                    void fetchPassportRequestById(reqId)
+                      .then((loaded) => {
+                        setPaymentModalRequest(loaded);
+                        setPassportRequests((prev) => [
+                          loaded,
+                          ...prev.filter((r) => r.id !== loaded.id),
+                        ]);
+                      })
+                      .catch(() => {
+                        showToast('Could not load Raast payment details.');
+                      });
+                  } else {
+                    setActiveTab('billing');
+                  }
+                  return;
+                }
+                if (target === 'owner_requests') {
+                  if (canManageRequests) {
+                    void hydratePassportRequests();
+                    setActiveTab('owner_requests');
+                  }
+                  return;
+                }
+                if (target === 'owner_updates') {
+                  if (isOwnerUser) {
+                    setActiveTab('owner_updates');
+                  }
+                  return;
+                }
+                const validTabs: NavTab[] = [
+                  'profile',
+                  'home',
+                  'search',
+                  'community',
+                  'vent',
+                  'courses',
+                  'jobs',
+                  'marketplace_freelance',
+                  'marketplace_services',
+                  'marketplace_listings',
+                  'marketplace_orders',
+                  'collab_my_projects',
+                  'collab_explore',
+                  'collab_my_collabs',
+                  'collab_workspace',
+                  'collab_invitations',
+                  'official',
+                  'events',
+                  'skill_exchange',
+                  'organizations',
+                  'credentials',
+                  'saved',
+                  'supporters',
+                  'notifications',
+                  'billing',
+                  'owner_requests',
+                  'owner_updates',
+                  'settings',
+                ];
+                if (validTabs.includes(target as NavTab)) {
+                  setActiveTab(target as NavTab);
+                } else {
+                  setActiveTab('home');
+                }
+              }}
             />
           )}
 
@@ -7680,6 +7961,7 @@ export default function App() {
 
       <NewPostModal
         open={newPostOpen}
+        initialMode={newPostMode}
         onClose={() => setNewPostOpen(false)}
         onPublish={handlePublishPost}
       />
@@ -7687,7 +7969,12 @@ export default function App() {
       <EditProfileModal
         open={editProfileOpen}
         profile={liveProfile}
-        onClose={() => setEditProfileOpen(false)}
+        initialSection={editProfileSection}
+        autoAddExperience={editProfileAutoAddExp}
+        onClose={() => {
+          setEditProfileOpen(false);
+          setEditProfileAutoAddExp(false);
+        }}
         onSave={async (updates) => {
           if (isSupabaseConfigured) {
             const saved = await updateMyProfile(updates);

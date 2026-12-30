@@ -11,7 +11,9 @@ import {
   Copy,
   Crown,
   Download,
+  EyeOff,
   FileText,
+  Flag,
   FolderGit2,
   Globe,
   ImagePlus,
@@ -19,6 +21,7 @@ import {
   Lock,
   MapPin,
   MessageCircle,
+  MoreVertical,
   Pencil,
   Plus,
   Send,
@@ -40,8 +43,21 @@ import {
 } from 'lucide-react';
 import {INITIAL_PROFILE} from '../data/mockData';
 import {uploadMediaFile} from '../services/storageService';
+import {ConfirmDialog} from './ConfirmDialog';
 import {ImageCropModal} from './ImageCropModal';
 import {ImageLightbox} from './ImageLightbox';
+import {
+  REACTION_BY_ID,
+  ReactionIcon,
+  ReactionPickerBar,
+  normalizeReactionId,
+} from './ReactionPicker';
+import {
+  EMPLOYMENT_TYPES,
+  EXPERIENCE_MONTHS,
+  formatExperiencePeriod,
+  parsePeriodFallback,
+} from '../utils/experience';
 import type {
   CertificateItem,
   CommunityCategory,
@@ -83,6 +99,7 @@ const preventEnterInputSubmit = (e: React.KeyboardEvent<HTMLFormElement>) => {
 /* 1. New Post Modal */
 interface NewPostModalProps {
   open: boolean;
+  initialMode?: 'post' | 'photo' | 'video' | 'article';
   onClose: () => void;
   onPublish: (
     tag: FeedPost['tag'],
@@ -103,6 +120,7 @@ function toLocalDateTimeInputValue(date: Date): string {
 
 export const NewPostModal: React.FC<NewPostModalProps> = ({
   open,
+  initialMode = 'post',
   onClose,
   onPublish,
 }) => {
@@ -116,6 +134,20 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
     toLocalDateTimeInputValue(new Date(Date.now() + 60 * 60 * 1000))
   );
   const [scheduleError, setScheduleError] = useState('');
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    if (initialMode === 'article') {
+      setTag('Guide');
+    } else if (initialMode === 'post') {
+      setTag('Tip');
+    }
+    const timer = setTimeout(() => {
+      textareaRef.current?.focus();
+    }, 30);
+    return () => clearTimeout(timer);
+  }, [open, initialMode]);
 
   if (!open) return null;
 
@@ -192,7 +224,13 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
       >
         <div className="flex items-center justify-between">
           <h2 className="font-display text-[18px] font-semibold text-[#0F172A]">
-            Create post
+            {initialMode === 'article'
+              ? 'Write article'
+              : initialMode === 'video'
+                ? 'Share a video'
+                : initialMode === 'photo'
+                  ? 'Share a photo'
+                  : 'Create post'}
           </h2>
           <button
             type="button"
@@ -244,11 +282,16 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
               Message
             </label>
             <textarea
+              ref={textareaRef}
               id="new-post-body"
-              rows={4}
+              rows={initialMode === 'article' ? 6 : 4}
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              placeholder="Share a tip, guide, question, or milestone with the Kevord community..."
+              placeholder={
+                initialMode === 'article'
+                  ? 'Write your article or in-depth guide for the Kevord community...'
+                  : 'Share a tip, guide, question, or milestone with the Kevord community...'
+              }
               className="mt-1.5 w-full rounded-[12px] border border-[#E2E8F0] bg-white p-3 text-[14px] text-[#1F2937] placeholder:text-[#757575] focus:border-[#0F172A] focus:outline-none"
             />
           </div>
@@ -264,11 +307,21 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
                 <span>
                   {uploadingMedia
                     ? 'Uploading media...'
-                    : 'Upload image or video'}
+                    : initialMode === 'video'
+                      ? 'Upload video'
+                      : initialMode === 'photo'
+                        ? 'Upload photo'
+                        : 'Upload image or video'}
                 </span>
                 <input
                   type="file"
-                  accept="image/*,video/*"
+                  accept={
+                    initialMode === 'video'
+                      ? 'video/*'
+                      : initialMode === 'photo'
+                        ? 'image/*'
+                        : 'image/*,video/*'
+                  }
                   disabled={uploadingMedia}
                   onChange={(e) => void handleFileChange(e)}
                   className="hidden"
@@ -405,7 +458,7 @@ export const NewPostModal: React.FC<NewPostModalProps> = ({
 };
 
 /* 2. Edit Profile Modal */
-type EditProfileSection =
+export type EditProfileSection =
   | 'basic'
   | 'skills'
   | 'experience'
@@ -427,9 +480,15 @@ const EDIT_PROFILE_SECTIONS: {
 interface EditProfileModalProps {
   open: boolean;
   profile: UserProfile;
+  initialSection?: EditProfileSection;
+  autoAddExperience?: boolean;
   onClose: () => void;
   onSave: (updates: Partial<UserProfile>) => Promise<void> | void;
   onGoToBilling?: () => void;
+}
+
+interface EditableExperienceDraft extends ExperienceItem {
+  skillsText: string;
 }
 
 interface EditableProjectDraft {
@@ -443,6 +502,8 @@ interface EditableProjectDraft {
 export const EditProfileModal: React.FC<EditProfileModalProps> = ({
   open,
   profile,
+  initialSection = 'basic',
+  autoAddExperience = false,
   onClose,
   onSave,
   onGoToBilling,
@@ -478,9 +539,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
   const [newSkillName, setNewSkillName] = useState('');
   const [newSkillScore, setNewSkillScore] = useState('25');
 
-  const [experience, setExperience] = useState<ExperienceItem[]>(
-    profile.experience
-  );
+  const [experience, setExperience] = useState<EditableExperienceDraft[]>([]);
   const [certificates, setCertificates] = useState<CertificateItem[]>(
     profile.certificates
   );
@@ -511,7 +570,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
 
   useEffect(() => {
     if (open) {
-      setActiveSection('basic');
+      setActiveSection(initialSection);
       setFullName(profile.fullName);
       setHeadline(
         profile.headline.trim().toLowerCase() === 'axion member' ||
@@ -530,7 +589,44 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       setSkills(profile.skills.map((s) => ({...s})));
       setNewSkillName('');
       setNewSkillScore('25');
-      setExperience(profile.experience.map((e) => ({...e})));
+      const mappedExp: EditableExperienceDraft[] = profile.experience.map((e) => {
+        const parsed = parsePeriodFallback(e.period);
+        return {
+          ...e,
+          startMonth: e.startMonth ?? parsed.startMonth,
+          startYear: e.startYear ?? parsed.startYear,
+          endMonth: e.endMonth ?? parsed.endMonth,
+          endYear: e.endYear ?? parsed.endYear,
+          isCurrent:
+            typeof e.isCurrent === 'boolean' ? e.isCurrent : parsed.isCurrent,
+          employmentType: e.employmentType ?? '',
+          location: e.location ?? '',
+          companyLogoUrl: e.companyLogoUrl ?? '',
+          description: e.description ?? '',
+          skillsText: (e.skills ?? []).join(', '),
+        };
+      });
+      if (autoAddExperience) {
+        const now = new Date();
+        mappedExp.unshift({
+          id: `exp-${Date.now()}`,
+          role: '',
+          company: '',
+          period: `${EXPERIENCE_MONTHS[now.getMonth()]} ${now.getFullYear()} - Present`,
+          employmentType: '',
+          location: '',
+          companyLogoUrl: '',
+          startMonth: EXPERIENCE_MONTHS[now.getMonth()],
+          startYear: String(now.getFullYear()),
+          endMonth: '',
+          endYear: '',
+          isCurrent: true,
+          description: '',
+          skills: [],
+          skillsText: '',
+        });
+      }
+      setExperience(mappedExp);
       setCertificates(profile.certificates.map((c) => ({...c})));
       const sourceProjects = profile.projects ?? [];
       setProjects(
@@ -543,7 +639,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
         }))
       );
     }
-  }, [open, profile, passportOwned]);
+  }, [open, profile, passportOwned, initialSection, autoAddExperience]);
 
   if (!open) return null;
 
@@ -597,15 +693,48 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
   };
 
   const handleAddExperience = () => {
+    const now = new Date();
+    const curMonth = EXPERIENCE_MONTHS[now.getMonth()];
+    const curYear = String(now.getFullYear());
     setExperience((prev) => [
       {
         id: `exp-${Date.now()}`,
         role: '',
         company: '',
-        period: '2026 to present',
+        period: `${curMonth} ${curYear} - Present`,
+        employmentType: '',
+        location: '',
+        companyLogoUrl: '',
+        startMonth: curMonth,
+        startYear: curYear,
+        endMonth: '',
+        endYear: '',
+        isCurrent: true,
+        description: '',
+        skills: [],
+        skillsText: '',
       },
       ...prev,
     ]);
+  };
+
+  const handleExperienceLogoFile = (expId: string, file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setSaveError('Please select an image file for the company logo.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      if (!result) return;
+      setExperience((prev) =>
+        prev.map((item) =>
+          item.id === expId ? {...item, companyLogoUrl: result} : item
+        )
+      );
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleAddCertificate = () => {
@@ -650,14 +779,34 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
         score: Math.min(100, Math.max(0, Number(s.score) || 0)),
       }));
 
-    const cleanedExperience = experience
+    const cleanedExperience: ExperienceItem[] = experience
       .filter((exp) => exp.role.trim() || exp.company.trim())
-      .map((exp) => ({
-        id: exp.id,
-        role: exp.role.trim() || 'Engineer',
-        company: exp.company.trim() || 'Company',
-        period: exp.period.trim() || 'Present',
-      }));
+      .map((exp) => {
+        const parsedSkills = exp.skillsText
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const isCurrent = Boolean(exp.isCurrent);
+        const normalized: ExperienceItem = {
+          id: exp.id,
+          role: exp.role.trim() || 'Engineer',
+          company: exp.company.trim() || 'Company',
+          period: '',
+          employmentType: exp.employmentType?.trim() || undefined,
+          location: exp.location?.trim() || undefined,
+          companyLogoUrl: exp.companyLogoUrl?.trim() || undefined,
+          startMonth: exp.startMonth?.trim() || undefined,
+          startYear: exp.startYear?.trim() || undefined,
+          endMonth: isCurrent ? undefined : (exp.endMonth?.trim() || undefined),
+          endYear: isCurrent ? undefined : (exp.endYear?.trim() || undefined),
+          isCurrent,
+          description: exp.description?.trim() || undefined,
+          skills: parsedSkills.length > 0 ? parsedSkills : undefined,
+        };
+        normalized.period =
+          formatExperiencePeriod(normalized) || exp.period.trim() || 'Present';
+        return normalized;
+      });
 
     const cleanedCertificates = certificates
       .filter((cert) => cert.title.trim())
@@ -1106,95 +1255,402 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                 </div>
               )}
 
-              {activeSection === 'experience' && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <p className="text-[12px] font-medium text-[#6B7280]">
-                      Manage your roles and timeline
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleAddExperience}
-                      className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] bg-[#F1F5F9] px-3 text-[12px] font-semibold text-[#0F172A] hover:bg-[#E2E8F0] cursor-pointer"
-                    >
-                      <Plus size={14} />
-                      <span>Add experience</span>
-                    </button>
-                  </div>
-
-                  {experience.map((exp, idx) => (
-                    <div
-                      key={exp.id}
-                      className="space-y-2.5 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-[#0F172A]">
-                          Role #{idx + 1}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExperience((prev) =>
-                              prev.filter((item) => item.id !== exp.id)
-                            )
-                          }
-                          aria-label="Remove experience"
-                          className="flex h-7 w-7 items-center justify-center rounded-[8px] text-[#6B7280] hover:bg-[#FEE2E2] hover:text-[#DC2626] cursor-pointer"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                        <input
-                          type="text"
-                          value={exp.role}
-                          placeholder="Role title"
-                          onChange={(e) =>
-                            setExperience((prev) =>
-                              prev.map((item) =>
-                                item.id === exp.id
-                                  ? {...item, role: e.target.value}
-                                  : item
-                              )
-                            )
-                          }
-                          className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
-                        />
-                        <input
-                          type="text"
-                          value={exp.company}
-                          placeholder="Company"
-                          onChange={(e) =>
-                            setExperience((prev) =>
-                              prev.map((item) =>
-                                item.id === exp.id
-                                  ? {...item, company: e.target.value}
-                                  : item
-                              )
-                            )
-                          }
-                          className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
-                        />
-                      </div>
-                      <input
-                        type="text"
-                        value={exp.period}
-                        placeholder="Period (e.g. 2024 to present)"
-                        onChange={(e) =>
-                          setExperience((prev) =>
-                            prev.map((item) =>
-                              item.id === exp.id
-                                ? {...item, period: e.target.value}
-                                : item
-                            )
-                          )
-                        }
-                        className="h-[36px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
-                      />
+              {activeSection === 'experience' && (() => {
+                const currentYear = new Date().getFullYear();
+                const yearOptions = Array.from(
+                  {length: currentYear - 1970 + 2},
+                  (_, i) => String(currentYear + 1 - i)
+                );
+                return (
+                  <div className="space-y-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[12px] font-medium text-[#6B7280]">
+                        Add your company logo, role, timeline, description, and skills
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleAddExperience}
+                        className="inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[10px] bg-[#0F172A] px-3 text-[12px] font-semibold text-white hover:bg-[#1E293B] cursor-pointer"
+                      >
+                        <Plus size={14} />
+                        <span>Add experience</span>
+                      </button>
                     </div>
-                  ))}
-                </div>
-              )}
+
+                    {experience.length === 0 && (
+                      <div className="rounded-[12px] border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-6 text-center text-[12.5px] text-[#64748B]">
+                        No experience entries yet. Click &ldquo;Add experience&rdquo; to add your first role.
+                      </div>
+                    )}
+
+                    {experience.map((exp, idx) => {
+                      const previewLogo = getSafeImageUrl(exp.companyLogoUrl);
+                      const liveSkills = exp.skillsText
+                        .split(',')
+                        .map((s) => s.trim())
+                        .filter(Boolean);
+                      const isCur = Boolean(exp.isCurrent);
+                      return (
+                        <div
+                          key={exp.id}
+                          className="space-y-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] p-4"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[11.5px] font-semibold text-[#0F172A]">
+                                Role #{idx + 1}
+                              </span>
+                              {isCur && (
+                                <span className="rounded-md bg-[#E2E8F0] px-2 py-0.5 text-[10.5px] font-semibold text-[#0F172A]">
+                                  Present
+                                </span>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExperience((prev) =>
+                                  prev.filter((item) => item.id !== exp.id)
+                                )
+                              }
+                              aria-label="Remove experience"
+                              className="flex h-7 w-7 items-center justify-center rounded-[8px] text-[#6B7280] hover:bg-[#FEE2E2] hover:text-[#DC2626] cursor-pointer"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+
+                          {/* Company Logo */}
+                          <div className="flex items-center gap-3 rounded-[12px] border border-[#E2E8F0] bg-white p-2.5">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[#E2E8F0] bg-[#F1F5F9] text-[12px] font-semibold text-[#475569]">
+                              {previewLogo ? (
+                                <img
+                                  src={previewLogo}
+                                  alt={exp.company || 'Company logo'}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <Building2 size={18} className="text-[#64748B]" />
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1 space-y-1.5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <label className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-[8px] border border-[#CBD5E1] bg-white px-2.5 text-[11.5px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9]">
+                                  <Upload size={12} />
+                                  <span>{previewLogo ? 'Change logo' : 'Upload logo'}</span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) => {
+                                      const file = e.target.files?.[0];
+                                      handleExperienceLogoFile(exp.id, file);
+                                      e.target.value = '';
+                                    }}
+                                  />
+                                </label>
+                                {exp.companyLogoUrl && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setExperience((prev) =>
+                                        prev.map((item) =>
+                                          item.id === exp.id
+                                            ? {...item, companyLogoUrl: ''}
+                                            : item
+                                        )
+                                      )
+                                    }
+                                    className="text-[11px] font-semibold text-[#DC2626] hover:underline cursor-pointer"
+                                  >
+                                    Remove
+                                  </button>
+                                )}
+                              </div>
+                              <input
+                                type="url"
+                                value={
+                                  exp.companyLogoUrl?.startsWith('data:')
+                                    ? ''
+                                    : (exp.companyLogoUrl ?? '')
+                                }
+                                placeholder="Or paste company logo URL"
+                                onChange={(e) =>
+                                  setExperience((prev) =>
+                                    prev.map((item) =>
+                                      item.id === exp.id
+                                        ? {...item, companyLogoUrl: e.target.value}
+                                        : item
+                                    )
+                                  )
+                                }
+                                className="h-[30px] w-full rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-[12px] text-[#1F2937] focus:border-[#0F172A] focus:bg-white focus:outline-none"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Role & Company */}
+                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <input
+                              type="text"
+                              value={exp.role}
+                              placeholder="Role title (e.g. Cybersecurity Researcher)"
+                              onChange={(e) =>
+                                setExperience((prev) =>
+                                  prev.map((item) =>
+                                    item.id === exp.id
+                                      ? {...item, role: e.target.value}
+                                      : item
+                                  )
+                                )
+                              }
+                              className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                            />
+                            <input
+                              type="text"
+                              value={exp.company}
+                              placeholder="Company name"
+                              onChange={(e) =>
+                                setExperience((prev) =>
+                                  prev.map((item) =>
+                                    item.id === exp.id
+                                      ? {...item, company: e.target.value}
+                                      : item
+                                  )
+                                )
+                              }
+                              className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                            />
+                          </div>
+
+                          {/* Employment type & Location */}
+                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <select
+                              value={exp.employmentType ?? ''}
+                              onChange={(e) =>
+                                setExperience((prev) =>
+                                  prev.map((item) =>
+                                    item.id === exp.id
+                                      ? {...item, employmentType: e.target.value}
+                                      : item
+                                  )
+                                )
+                              }
+                              aria-label="Employment type"
+                              className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                            >
+                              <option value="">Employment type (optional)</option>
+                              {EMPLOYMENT_TYPES.map((t) => (
+                                <option key={t} value={t}>
+                                  {t}
+                                </option>
+                              ))}
+                            </select>
+                            <input
+                              type="text"
+                              value={exp.location ?? ''}
+                              placeholder="Location (e.g. Lahore · Remote)"
+                              onChange={(e) =>
+                                setExperience((prev) =>
+                                  prev.map((item) =>
+                                    item.id === exp.id
+                                      ? {...item, location: e.target.value}
+                                      : item
+                                  )
+                                )
+                              }
+                              className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                            />
+                          </div>
+
+                          {/* Start Month / Year */}
+                          <div className="space-y-2">
+                            <label className="flex items-center gap-2 text-[12px] font-medium text-[#334155] cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={isCur}
+                                onChange={(e) => {
+                                  const checked = e.target.checked;
+                                  setExperience((prev) =>
+                                    prev.map((item) =>
+                                      item.id === exp.id
+                                        ? {
+                                            ...item,
+                                            isCurrent: checked,
+                                            endMonth: checked ? '' : item.endMonth,
+                                            endYear: checked ? '' : item.endYear,
+                                          }
+                                        : item
+                                    )
+                                  );
+                                }}
+                                className="h-4 w-4 rounded border-[#CBD5E1] accent-[#0F172A]"
+                              />
+                              <span>I am currently working in this role (Present)</span>
+                            </label>
+
+                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                              <div>
+                                <p className="mb-1 text-[11px] font-semibold text-[#64748B]">
+                                  Start date
+                                </p>
+                                <div className="grid grid-cols-2 gap-1.5">
+                                  <select
+                                    value={exp.startMonth ?? ''}
+                                    onChange={(e) =>
+                                      setExperience((prev) =>
+                                        prev.map((item) =>
+                                          item.id === exp.id
+                                            ? {...item, startMonth: e.target.value}
+                                            : item
+                                        )
+                                      )
+                                    }
+                                    aria-label="Start month"
+                                    className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-2.5 text-[12.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                                  >
+                                    <option value="">Month</option>
+                                    {EXPERIENCE_MONTHS.map((m) => (
+                                      <option key={m} value={m}>
+                                        {m}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <select
+                                    value={exp.startYear ?? ''}
+                                    onChange={(e) =>
+                                      setExperience((prev) =>
+                                        prev.map((item) =>
+                                          item.id === exp.id
+                                            ? {...item, startYear: e.target.value}
+                                            : item
+                                        )
+                                      )
+                                    }
+                                    aria-label="Start year"
+                                    className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-2.5 text-[12.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                                  >
+                                    <option value="">Year</option>
+                                    {yearOptions.map((y) => (
+                                      <option key={y} value={y}>
+                                        {y}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                              </div>
+
+                              <div>
+                                <p className="mb-1 text-[11px] font-semibold text-[#64748B]">
+                                  End date
+                                </p>
+                                {isCur ? (
+                                  <div className="flex h-[36px] items-center rounded-[10px] border border-[#E2E8F0] bg-[#F1F5F9] px-3 text-[12.5px] font-semibold text-[#475569]">
+                                    Present
+                                  </div>
+                                ) : (
+                                  <div className="grid grid-cols-2 gap-1.5">
+                                    <select
+                                      value={exp.endMonth ?? ''}
+                                      onChange={(e) =>
+                                        setExperience((prev) =>
+                                          prev.map((item) =>
+                                            item.id === exp.id
+                                              ? {...item, endMonth: e.target.value}
+                                              : item
+                                          )
+                                        )
+                                      }
+                                      aria-label="End month"
+                                      className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-2.5 text-[12.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                                    >
+                                      <option value="">Month</option>
+                                      {EXPERIENCE_MONTHS.map((m) => (
+                                        <option key={m} value={m}>
+                                          {m}
+                                        </option>
+                                      ))}
+                                    </select>
+                                    <select
+                                      value={exp.endYear ?? ''}
+                                      onChange={(e) =>
+                                        setExperience((prev) =>
+                                          prev.map((item) =>
+                                            item.id === exp.id
+                                              ? {...item, endYear: e.target.value}
+                                              : item
+                                          )
+                                        )
+                                      }
+                                      aria-label="End year"
+                                      className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-2.5 text-[12.5px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                                    >
+                                      <option value="">Year</option>
+                                      {yearOptions.map((y) => (
+                                        <option key={y} value={y}>
+                                          {y}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Description */}
+                          <textarea
+                            rows={3}
+                            value={exp.description ?? ''}
+                            placeholder="Describe your responsibilities, achievements, and impact..."
+                            onChange={(e) =>
+                              setExperience((prev) =>
+                                prev.map((item) =>
+                                  item.id === exp.id
+                                    ? {...item, description: e.target.value}
+                                    : item
+                                )
+                              )
+                            }
+                            className="w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-2 text-[13px] leading-relaxed text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                          />
+
+                          {/* Skills */}
+                          <div className="space-y-1.5">
+                            <input
+                              type="text"
+                              value={exp.skillsText}
+                              placeholder="Skills (comma-separated, e.g. Network Security, Cloud Security, Red Teaming)"
+                              onChange={(e) =>
+                                setExperience((prev) =>
+                                  prev.map((item) =>
+                                    item.id === exp.id
+                                      ? {...item, skillsText: e.target.value}
+                                      : item
+                                  )
+                                )
+                              }
+                              className="h-[36px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+                            />
+                            {liveSkills.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5">
+                                {liveSkills.map((sk, sIdx) => (
+                                  <span
+                                    key={`${exp.id}-sk-${sIdx}`}
+                                    className="rounded-full border border-[#CBD5E1] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#334155]"
+                                  >
+                                    {sk}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
 
               {activeSection === 'certificates' && (
                 <div className="space-y-3">
@@ -1792,7 +2248,12 @@ interface JobApplyModalProps {
   onClose: () => void;
   onSubmitApplication: (
     jobId: string,
-    payload: {note: string; cvUrl?: string; cvName?: string}
+    payload: {
+      note: string;
+      cvUrl?: string;
+      cvName?: string;
+      portfolioUrl?: string;
+    }
   ) => void;
 }
 
@@ -1803,19 +2264,23 @@ export const JobApplyModal: React.FC<JobApplyModalProps> = ({
   onSubmitApplication,
 }) => {
   const [note, setNote] = useState('');
+  const [portfolioUrl, setPortfolioUrl] = useState('');
   const [cvUrl, setCvUrl] = useState<string | undefined>(undefined);
   const [cvName, setCvName] = useState<string | undefined>(undefined);
   const [cvError, setCvError] = useState('');
+  const [noteError, setNoteError] = useState('');
+  const [portfolioError, setPortfolioError] = useState('');
   const [uploadingCv, setUploadingCv] = useState(false);
 
   useEffect(() => {
     if (job) {
-      setNote(
-        `Hi ${job.company} team, I'm ${profile.fullName} (${profile.passportId || 'Kevord member'}) and would love to support "${job.title}".`
-      );
+      setNote('');
+      setPortfolioUrl('');
       setCvUrl(undefined);
       setCvName(undefined);
       setCvError('');
+      setNoteError('');
+      setPortfolioError('');
       setUploadingCv(false);
     }
   }, [job, profile]);
@@ -1851,6 +2316,55 @@ export const JobApplyModal: React.FC<JobApplyModalProps> = ({
     }
   };
 
+  const handleSubmit = () => {
+    let valid = true;
+    const trimmedNote = note.trim();
+    const trimmedPortfolio = portfolioUrl.trim();
+
+    if (!cvUrl) {
+      setCvError('CV is required. Please upload your CV before applying.');
+      valid = false;
+    } else {
+      setCvError('');
+    }
+
+    if (!trimmedNote) {
+      setNoteError('Please write a proposal explaining why you are a great fit.');
+      valid = false;
+    } else {
+      setNoteError('');
+    }
+
+    let safePortfolio: string | undefined = undefined;
+    if (trimmedPortfolio) {
+      try {
+        const parsed = new URL(trimmedPortfolio);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+          setPortfolioError('Portfolio link must start with https:// or http://');
+          valid = false;
+        } else {
+          safePortfolio = parsed.toString();
+          setPortfolioError('');
+        }
+      } catch {
+        setPortfolioError('Please enter a valid portfolio URL (e.g. https://yourportfolio.com).');
+        valid = false;
+      }
+    } else {
+      setPortfolioError('');
+    }
+
+    if (!valid) return;
+
+    onSubmitApplication(job.id, {
+      note: trimmedNote,
+      cvUrl,
+      cvName,
+      portfolioUrl: safePortfolio,
+    });
+    onClose();
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F2937]/30 p-4">
       <div
@@ -1877,10 +2391,13 @@ export const JobApplyModal: React.FC<JobApplyModalProps> = ({
           {job.company}, {job.country} | {job.rateLabel}
         </p>
 
-        {/* CV Attachment */}
+        {/* CV Attachment (Required) */}
         <div className="mt-4">
           <label className="block text-[12px] font-semibold text-[#4B5563]">
-            Attach CV (PDF, DOC, DOCX, or image · max 5 MB)
+            Attach CV <span className="text-[#DC2626]">*</span>{' '}
+            <span className="font-normal text-[#6B7280]">
+              (PDF, DOC, DOCX, or image · max 5 MB)
+            </span>
           </label>
           {cvUrl && cvName ? (
             <div className="mt-1.5 flex items-center justify-between gap-3 rounded-[12px] border border-[#E2E8F0] bg-[#F5F3FF] px-3.5 py-2.5">
@@ -1904,9 +2421,15 @@ export const JobApplyModal: React.FC<JobApplyModalProps> = ({
               </button>
             </div>
           ) : (
-            <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 text-[13px] font-semibold text-[#0F172A] transition-colors hover:border-[#0F172A] hover:bg-[#F1F5F9]">
+            <label
+              className={`mt-1.5 flex cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-dashed px-4 py-3 text-[13px] font-semibold text-[#0F172A] transition-colors hover:border-[#0F172A] hover:bg-[#F1F5F9] ${
+                cvError
+                  ? 'border-[#DC2626] bg-[#FEF2F2]'
+                  : 'border-[#CBD5E1] bg-[#F8FAFC]'
+              }`}
+            >
               <Upload size={15} className="text-[#0F172A]" />
-              <span>{uploadingCv ? 'Uploading CV...' : 'Upload your CV'}</span>
+              <span>{uploadingCv ? 'Uploading CV...' : 'Upload your CV (Required)'}</span>
               <input
                 type="file"
                 accept=".pdf,.doc,.docx,image/png,image/jpeg,image/webp"
@@ -1923,16 +2446,61 @@ export const JobApplyModal: React.FC<JobApplyModalProps> = ({
           )}
         </div>
 
+        {/* Portfolio Link (Optional) */}
         <div className="mt-4">
           <label className="block text-[12px] font-semibold text-[#4B5563]">
-            Proposal note (attached with Kevord E-Passport {profile.passportId || 'profile'})
+            Portfolio link{' '}
+            <span className="font-normal text-[#6B7280]">(optional)</span>
+          </label>
+          <input
+            type="url"
+            value={portfolioUrl}
+            onChange={(e) => {
+              setPortfolioUrl(e.target.value);
+              if (portfolioError) setPortfolioError('');
+            }}
+            placeholder="https://yourportfolio.com or GitHub/Behance link"
+            className={`mt-1.5 h-[40px] w-full rounded-[12px] border px-3 text-[13.5px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:outline-none ${
+              portfolioError
+                ? 'border-[#DC2626] focus:border-[#DC2626]'
+                : 'border-[#E2E8F0] focus:border-[#0F172A]'
+            }`}
+          />
+          {portfolioError && (
+            <p className="mt-1.5 text-[12px] font-medium text-[#DC2626]">
+              {portfolioError}
+            </p>
+          )}
+        </div>
+
+        {/* Proposal (Required) */}
+        <div className="mt-4">
+          <label className="block text-[12px] font-semibold text-[#4B5563]">
+            Proposal <span className="text-[#DC2626]">*</span>{' '}
+            <span className="font-normal text-[#6B7280]">
+              (attached with Kevord E-Passport {profile.passportId || 'profile'})
+            </span>
           </label>
           <textarea
             rows={4}
+            required
             value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className="mt-1.5 w-full rounded-[12px] border border-[#E2E8F0] p-3 text-[14px] text-[#1F2937] focus:border-[#0F172A] focus:outline-none"
+            onChange={(e) => {
+              setNote(e.target.value);
+              if (noteError) setNoteError('');
+            }}
+            placeholder={`Write your proposal for "${job.title}" — share your relevant experience, approach, and availability...`}
+            className={`mt-1.5 w-full rounded-[12px] border p-3 text-[14px] text-[#1F2937] placeholder:text-[#9CA3AF] focus:outline-none ${
+              noteError
+                ? 'border-[#DC2626] focus:border-[#DC2626]'
+                : 'border-[#E2E8F0] focus:border-[#0F172A]'
+            }`}
           />
+          {noteError && (
+            <p className="mt-1.5 text-[12px] font-medium text-[#DC2626]">
+              {noteError}
+            </p>
+          )}
         </div>
 
         <div className="mt-4 flex justify-end gap-2.5">
@@ -1946,14 +2514,7 @@ export const JobApplyModal: React.FC<JobApplyModalProps> = ({
           <button
             type="button"
             disabled={uploadingCv}
-            onClick={() => {
-              onSubmitApplication(job.id, {
-                note: note.trim(),
-                cvUrl,
-                cvName,
-              });
-              onClose();
-            }}
+            onClick={handleSubmit}
             className="h-[38px] rounded-[10px] bg-[#0F172A] px-[18px] text-[13px] font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 cursor-pointer"
           >
             Submit application
@@ -2184,7 +2745,7 @@ export const JobApplicantsModal: React.FC<JobApplicantsModalProps> = ({
                     </p>
                   )}
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
                     {app.cvUrl && isSafeClientCvUrl(app.cvUrl) ? (
                       <button
                         type="button"
@@ -2201,6 +2762,17 @@ export const JobApplicantsModal: React.FC<JobApplicantsModalProps> = ({
                         <FileText size={13} />
                         <span>No CV attached</span>
                       </span>
+                    )}
+                    {app.portfolioUrl && /^https?:\/\//i.test(app.portfolioUrl) && (
+                      <a
+                        href={app.portfolioUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-[32px] items-center gap-1.5 rounded-[9px] border border-[#E2E8F0] bg-white px-3 text-[12px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+                      >
+                        <Globe size={13} className="text-[#0F172A]" />
+                        <span>Portfolio link</span>
+                      </a>
                     )}
                   </div>
                 </div>
@@ -2983,11 +3555,157 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
     x: number;
     y: number;
   } | null>(null);
+  const [hiddenMessageIds, setHiddenMessageIds] = useState<Set<string>>(() => {
+    try {
+      const key = `kevord_comm_hidden_msgs_v1:${currentUser.id || currentUser.passportId || 'anon'}`;
+      const raw = localStorage.getItem(key);
+      if (!raw) return new Set();
+      const parsed = JSON.parse(raw);
+      return new Set(Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : []);
+    } catch {
+      return new Set();
+    }
+  });
+  const [confirmMsgDelete, setConfirmMsgDelete] = useState<{
+    groupId: string;
+    messageId: string;
+    mode: 'everyone' | 'me';
+  } | null>(null);
+  const [reportingMsg, setReportingMsg] = useState<{
+    id: string;
+    senderName: string;
+    text: string;
+  } | null>(null);
+  const [reportReason, setReportReason] = useState('Spam or misleading content');
+  const [reportDetails, setReportDetails] = useState('');
+  const [reportSubmitted, setReportSubmitted] = useState(false);
+  const [reactionsByMsg, setReactionsByMsg] = useState<
+    Record<string, Record<string, string[]>>
+  >({});
+  const [reactionPicker, setReactionPicker] = useState<{
+    messageId: string;
+    x: number;
+    y: number;
+  } | null>(null);
+  const reactionPickerRef = useRef<HTMLDivElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const currentUserId = currentUser.id || currentUser.passportId;
   const isAccountOwner = Boolean(currentUser.isOwner);
   const isAdmin = Boolean(currentUser.isOwner || currentUser.isAdmin);
+
+  useEffect(() => {
+    try {
+      const key = `kevord_comm_hidden_msgs_v1:${currentUserId || 'anon'}`;
+      const raw = localStorage.getItem(key);
+      if (!raw) {
+        setHiddenMessageIds(new Set());
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      setHiddenMessageIds(
+        new Set(Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [])
+      );
+    } catch {
+      setHiddenMessageIds(new Set());
+    }
+  }, [currentUserId]);
+
+  const hideMessageForMe = (messageId: string) => {
+    setHiddenMessageIds((prev) => {
+      const next = new Set(prev);
+      next.add(messageId);
+      try {
+        const key = `kevord_comm_hidden_msgs_v1:${currentUserId || 'anon'}`;
+        localStorage.setItem(key, JSON.stringify(Array.from(next)));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (!group?.id) {
+      setReactionsByMsg({});
+      setReactionPicker(null);
+      return;
+    }
+    try {
+      const key = `kevord_comm_reactions_v1:${group.id}`;
+      const raw = localStorage.getItem(key);
+      if (!raw) {
+        setReactionsByMsg({});
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      setReactionsByMsg(
+        parsed && typeof parsed === 'object'
+          ? (parsed as Record<string, Record<string, string[]>>)
+          : {}
+      );
+    } catch {
+      setReactionsByMsg({});
+    }
+    setReactionPicker(null);
+  }, [group?.id]);
+
+  useEffect(() => {
+    if (!reactionPicker) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        reactionPickerRef.current &&
+        !reactionPickerRef.current.contains(e.target as Node)
+      ) {
+        setReactionPicker(null);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setReactionPicker(null);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [reactionPicker]);
+
+  const toggleCommReaction = (messageId: string, emoji: string) => {
+    if (!group?.id) return;
+    const actor = currentUserId || 'me';
+    setReactionsByMsg((prev) => {
+      const msgMap = {...(prev[messageId] ?? {})};
+      const users = Array.isArray(msgMap[emoji]) ? [...msgMap[emoji]] : [];
+      const existingIdx = users.indexOf(actor);
+      if (existingIdx >= 0) {
+        users.splice(existingIdx, 1);
+      } else {
+        users.push(actor);
+      }
+      if (users.length === 0) {
+        delete msgMap[emoji];
+      } else {
+        msgMap[emoji] = users;
+      }
+      const next: Record<string, Record<string, string[]>> = {...prev};
+      if (Object.keys(msgMap).length === 0) {
+        delete next[messageId];
+      } else {
+        next[messageId] = msgMap;
+      }
+      try {
+        localStorage.setItem(
+          `kevord_comm_reactions_v1:${group.id}`,
+          JSON.stringify(next)
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+    setReactionPicker(null);
+  };
 
   const syncedOpenRef = useRef<{groupId: string; tab: 'chat' | 'info' | 'settings'} | null>(null);
 
@@ -3064,6 +3782,8 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
   const isMember =
     isOwner || group.members.some((m) => m.id === currentUserId);
   const canChat = isMember || isAdmin;
+  const safeBannerUrl = getSafeImageUrl(group.bannerUrl);
+  const safeAvatarUrl = getSafeImageUrl(group.avatarUrl);
 
   const uniqueDirectory = availablePeople.filter(
     (person, idx, arr) =>
@@ -3124,7 +3844,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
         {/* Full-Width Edge-to-Edge Banner */}
         <div
           className={`relative h-[104px] w-full shrink-0 overflow-hidden border-b border-[#E2E8F0]/70 ${
-            group.bannerUrl
+            safeBannerUrl
               ? 'bg-[#F1F5F9]'
               : group.shadeVariant === 1
                 ? 'bg-gradient-to-br from-[#E2E8F0] via-[#CBD5E1] to-[#A78BFA]/70'
@@ -3133,21 +3853,22 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                   : 'bg-gradient-to-br from-[#F1F5F9] via-[#E2E8F0] to-[#CBD5E1]'
           }`}
         >
-          {group.bannerUrl ? (
+          {safeBannerUrl ? (
             <button
               type="button"
               onClick={() =>
                 setLightboxImage({
-                  src: group.bannerUrl!,
+                  src: safeBannerUrl,
                   alt: `${group.name} banner`,
                   caption: `${group.name} — Banner`,
                 })
               }
               title="View full banner"
+              aria-label={`View ${group.name} banner`}
               className="block h-full w-full cursor-zoom-in"
             >
               <img
-                src={group.bannerUrl}
+                src={safeBannerUrl}
                 alt={`${group.name} banner`}
                 className="h-full w-full object-cover"
               />
@@ -3184,7 +3905,7 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close community modal"
-            className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#1F2937] shadow-sm hover:bg-white cursor-pointer"
+            className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#1F2937] shadow-sm hover:bg-white cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -3193,21 +3914,22 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
         {/* Overlapping 68px Community Profile Pic + Name/Owner + Modal Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-6 py-3">
           <div className="flex min-w-0 items-center gap-3.5">
-            {group.avatarUrl ? (
+            {safeAvatarUrl ? (
               <button
                 type="button"
                 onClick={() =>
                   setLightboxImage({
-                    src: group.avatarUrl!,
+                    src: safeAvatarUrl,
                     alt: `${group.name} profile image`,
                     caption: group.name,
                   })
                 }
                 title="View profile image"
+                aria-label={`View ${group.name} profile image`}
                 className="relative z-10 -mt-10 flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3.5px] border-white bg-[#CBD5E1] shadow-md cursor-zoom-in"
               >
                 <img
-                  src={group.avatarUrl}
+                  src={safeAvatarUrl}
                   alt={group.name}
                   className="h-full w-full object-cover"
                 />
@@ -3290,9 +4012,10 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
               className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-5 sm:px-6"
               onScroll={() => {
                 if (contextMenu) setContextMenu(null);
+                if (reactionPicker) setReactionPicker(null);
               }}
             >
-              {group.messages.length === 0 ? (
+              {group.messages.filter((m) => !hiddenMessageIds.has(m.id)).length === 0 ? (
                 <div className="my-auto flex flex-col items-center justify-center text-center">
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F1F5F9] text-[#0F172A]">
                     <MessageCircle size={22} />
@@ -3307,7 +4030,9 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
               ) : (
                 <>
                   <div className="flex-1" aria-hidden="true" />
-                  {group.messages.map((msg) => {
+                  {group.messages
+                    .filter((m) => !hiddenMessageIds.has(m.id))
+                    .map((msg) => {
                     const isMine = msg.senderId === currentUserId;
                     const canEditThisMsg = Boolean(onEditMessage) && isMine;
                     const canDeleteThisMsg =
@@ -3315,35 +4040,55 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                       group.allowMessageDeletion !== false &&
                       (isMine || canManage);
                     const isEditing = editingMessageId === msg.id;
+                    const openMenuAt = (clientX: number, clientY: number) => {
+                      const menuWidth = 188;
+                      const menuHeight = 164;
+                      const x = Math.min(clientX, window.innerWidth - menuWidth - 8);
+                      const y = Math.min(clientY, window.innerHeight - menuHeight - 8);
+                      setContextMenu({
+                        messageId: msg.id,
+                        x: Math.max(8, x),
+                        y: Math.max(8, y),
+                      });
+                    };
                     return (
                       <div
                         key={msg.id}
                         data-allow-context-menu="true"
                         onContextMenu={(e) => {
-                          if (!canDeleteThisMsg && !canEditThisMsg) return;
                           e.preventDefault();
-                          const menuWidth = 188;
-                          const menuHeight = canEditThisMsg && canDeleteThisMsg ? 90 : 46;
-                          const x = Math.min(
-                            e.clientX,
-                            window.innerWidth - menuWidth - 8
-                          );
-                          const y = Math.min(
-                            e.clientY,
-                            window.innerHeight - menuHeight - 8
-                          );
-                          setContextMenu({
-                            messageId: msg.id,
-                            x: Math.max(8, x),
-                            y: Math.max(8, y),
-                          });
+                          openMenuAt(e.clientX, e.clientY);
                         }}
-                        className={`group animate-chat-pop flex shrink-0 items-end gap-2.5 ${
+                        className={`group animate-chat-pop flex shrink-0 items-end gap-2 ${
                           isMine
                             ? 'origin-bottom-right flex-row-reverse'
                             : 'origin-bottom-left'
                         }`}
                       >
+                        {!isEditing && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              openMenuAt(
+                                isMine ? rect.right - 188 : rect.left,
+                                rect.bottom + 4
+                              );
+                            }}
+                            title="Message options"
+                            aria-label="Message options"
+                            aria-expanded={contextMenu?.messageId === msg.id}
+                            className={`mb-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer ${
+                              contextMenu?.messageId === msg.id
+                                ? 'bg-[#E2E8F0] text-[#0F172A] opacity-100'
+                                : 'text-[#64748B] opacity-65 hover:bg-[#F1F5F9] hover:text-[#0F172A] hover:opacity-100'
+                            }`}
+                          >
+                            <MoreVertical size={14.5} />
+                          </button>
+                        )}
+
                         <div
                           title={msg.senderName}
                           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold shadow-xs ${
@@ -3409,55 +4154,88 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                             </div>
                           </div>
                         ) : (
-                          <div
-                            className={`max-w-[78%] rounded-[16px] px-4 py-2.5 shadow-xs ${
-                              isMine
-                                ? 'rounded-br-[4px] bg-gradient-to-br from-[#0F172A] to-[#1E293B] text-white'
-                                : 'rounded-bl-[4px] border border-[#E2E8F0] bg-white text-[#1F2937]'
-                            }`}
-                          >
-                            <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[13px] leading-[1.45]">
-                              {msg.text}
-                            </p>
-                            {msg.editedAt && (
-                              <span
-                                className={`mt-0.5 block text-[10px] ${
-                                  isMine ? 'text-white/75' : 'text-[#9CA3AF]'
-                                }`}
-                              >
-                                edited
-                              </span>
-                            )}
-                          </div>
-                        )}
-
-                        {!isEditing && (canEditThisMsg || canDeleteThisMsg) && (
-                          <div className="flex shrink-0 items-center gap-0.5 opacity-70 transition-all hover:opacity-100 focus-within:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
-                            {canEditThisMsg && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditingMessageId(msg.id);
-                                  setEditingDraft(msg.text);
-                                }}
-                                title="Edit message"
-                                aria-label="Edit message"
-                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#9CA3AF] hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
-                              >
-                                <Pencil size={12.5} />
-                              </button>
-                            )}
-                            {canDeleteThisMsg && (
-                              <button
-                                type="button"
-                                onClick={() => onDeleteMessage?.(group.id, msg.id)}
-                                title="Delete for everyone"
-                                aria-label="Delete message for everyone"
-                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#9CA3AF] hover:bg-[#FEE2E2] hover:text-[#DC2626] cursor-pointer"
-                              >
-                                <Trash2 size={13} />
-                              </button>
-                            )}
+                          <div className="flex max-w-[78%] flex-col">
+                            <div
+                              onDoubleClick={(e) => {
+                                e.stopPropagation();
+                                setContextMenu(null);
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                const pickerWidth = 264;
+                                const pickerHeight = 46;
+                                const desiredX = isMine
+                                  ? rect.right - pickerWidth
+                                  : rect.left;
+                                const x = Math.max(
+                                  8,
+                                  Math.min(desiredX, window.innerWidth - pickerWidth - 8)
+                                );
+                                const y = Math.max(
+                                  8,
+                                  rect.top - pickerHeight - 6 > 8
+                                    ? rect.top - pickerHeight - 6
+                                    : rect.bottom + 6
+                                );
+                                setReactionPicker({messageId: msg.id, x, y});
+                              }}
+                              title="Double-click to react"
+                              className={`cursor-pointer rounded-[16px] px-4 py-2.5 shadow-xs ${
+                                isMine
+                                  ? 'rounded-br-[4px] bg-gradient-to-br from-[#0F172A] to-[#1E293B] text-white'
+                                  : 'rounded-bl-[4px] border border-[#E2E8F0] bg-white text-[#1F2937]'
+                              }`}
+                            >
+                              <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[13px] leading-[1.45]">
+                                {msg.text}
+                              </p>
+                              {msg.editedAt && (
+                                <span
+                                  className={`mt-0.5 block text-[10px] ${
+                                    isMine ? 'text-white/75' : 'text-[#9CA3AF]'
+                                  }`}
+                                >
+                                  edited
+                                </span>
+                              )}
+                            </div>
+                            {reactionsByMsg[msg.id] &&
+                              Object.keys(reactionsByMsg[msg.id]).length > 0 && (
+                                <div
+                                  className={`mt-1 flex flex-wrap gap-1 px-1 ${
+                                    isMine ? 'justify-end' : 'justify-start'
+                                  }`}
+                                >
+                                  {Object.entries(reactionsByMsg[msg.id]).map(
+                                    ([rawKey, users]) => {
+                                      const rxId = normalizeReactionId(rawKey);
+                                      const reactedByMe = users.includes(
+                                        currentUserId || 'me'
+                                      );
+                                      return (
+                                        <button
+                                          key={rawKey}
+                                          type="button"
+                                          onClick={() => toggleCommReaction(msg.id, rawKey)}
+                                          title={rxId ? REACTION_BY_ID[rxId].label : rawKey}
+                                          className={`inline-flex items-center gap-1 rounded-full border py-0.5 pl-1 pr-2 text-[11px] font-semibold transition-colors cursor-pointer ${
+                                            reactedByMe
+                                              ? 'border-[#0F172A]/25 bg-[#F1F5F9] text-[#0F172A]'
+                                              : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]'
+                                          }`}
+                                        >
+                                          {rxId ? (
+                                            <ReactionIcon id={rxId} size={16} />
+                                          ) : (
+                                            <span>{rawKey}</span>
+                                          )}
+                                          <span className="tabular-nums text-[10.5px]">
+                                            {users.length}
+                                          </span>
+                                        </button>
+                                      );
+                                    }
+                                  )}
+                                </div>
+                              )}
                           </div>
                         )}
                       </div>
@@ -3468,24 +4246,47 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
               )}
             </div>
 
+            {reactionPicker && (
+              <div
+                ref={reactionPickerRef}
+                style={{top: reactionPicker.y, left: reactionPicker.x}}
+                className="fixed z-[120]"
+              >
+                <ReactionPickerBar
+                  size={32}
+                  selectedIds={
+                    new Set(
+                      Object.entries(reactionsByMsg[reactionPicker.messageId] ?? {})
+                        .filter(([, users]) => users.includes(currentUserId || 'me'))
+                        .map(([k]) => normalizeReactionId(k) ?? k)
+                    )
+                  }
+                  onSelect={(rxId) =>
+                    toggleCommReaction(reactionPicker.messageId, rxId)
+                  }
+                />
+              </div>
+            )}
+
             {contextMenu && (
               <div
                 role="menu"
                 onClick={(e) => e.stopPropagation()}
                 style={{top: contextMenu.y, left: contextMenu.x}}
-                className="fixed z-[100] w-[188px] rounded-[12px] border border-[#E2E8F0] bg-white p-1 shadow-lg"
+                className="fixed z-[110] w-[188px] rounded-[12px] border border-[#E2E8F0] bg-white p-1 shadow-lg"
               >
                 {(() => {
                   const target = group.messages.find((m) => m.id === contextMenu.messageId);
+                  if (!target) return null;
                   const canEditTarget =
-                    Boolean(onEditMessage) && target?.senderId === currentUserId;
+                    Boolean(onEditMessage) && target.senderId === currentUserId;
                   const canDeleteTarget =
                     Boolean(onDeleteMessage) &&
                     group.allowMessageDeletion !== false &&
-                    (target?.senderId === currentUserId || canManage);
+                    (target.senderId === currentUserId || canManage);
                   return (
                     <>
-                      {canEditTarget && target && (
+                      {canEditTarget && (
                         <button
                           type="button"
                           role="menuitem"
@@ -3494,27 +4295,67 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
                             setEditingMessageId(target.id);
                             setEditingDraft(target.text);
                           }}
-                          className="flex w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
+                          className="flex w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px] font-medium text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
                         >
-                          <Pencil size={14} />
-                          <span>Edit message</span>
+                          <Pencil size={14} className="text-[#475569]" />
+                          <span>Edit</span>
                         </button>
                       )}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          const targetId = target.id;
+                          setContextMenu(null);
+                          setConfirmMsgDelete({
+                            groupId: group.id,
+                            messageId: targetId,
+                            mode: 'me',
+                          });
+                        }}
+                        className="flex w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px] font-medium text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
+                      >
+                        <EyeOff size={14} className="text-[#475569]" />
+                        <span>Delete for me</span>
+                      </button>
                       {canDeleteTarget && (
                         <button
                           type="button"
                           role="menuitem"
                           onClick={() => {
-                            const targetId = contextMenu.messageId;
+                            const targetId = target.id;
                             setContextMenu(null);
-                            onDeleteMessage?.(group.id, targetId);
+                            setConfirmMsgDelete({
+                              groupId: group.id,
+                              messageId: targetId,
+                              mode: 'everyone',
+                            });
                           }}
-                          className="flex w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px] font-semibold text-[#DC2626] transition-colors hover:bg-[#FEE2E2] cursor-pointer"
+                          className="flex w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px] font-medium text-[#DC2626] transition-colors hover:bg-[#FEE2E2] cursor-pointer"
                         >
                           <Trash2 size={14} />
-                          <span>Delete for everyone</span>
+                          <span>Delete</span>
                         </button>
                       )}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setContextMenu(null);
+                          setReportingMsg({
+                            id: target.id,
+                            senderName: target.senderName,
+                            text: target.text,
+                          });
+                          setReportReason('Spam or misleading content');
+                          setReportDetails('');
+                          setReportSubmitted(false);
+                        }}
+                        className="flex w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px] font-medium text-[#B45309] transition-colors hover:bg-[#FFFBEB] cursor-pointer"
+                      >
+                        <Flag size={14} />
+                        <span>Report</span>
+                      </button>
                     </>
                   );
                 })()}
@@ -3974,6 +4815,131 @@ export const CommunityDetailModal: React.FC<CommunityDetailModalProps> = ({
         caption={lightboxImage?.caption}
         onClose={() => setLightboxImage(null)}
       />
+
+      <ConfirmDialog
+        open={Boolean(confirmMsgDelete)}
+        title={
+          confirmMsgDelete?.mode === 'me'
+            ? 'Delete message for you?'
+            : 'Delete message?'
+        }
+        message={
+          confirmMsgDelete?.mode === 'me'
+            ? 'This message will be hidden from your chat view only. Other members will still see it.'
+            : 'This message will be permanently deleted for everyone in this community.'
+        }
+        confirmLabel="Confirm delete"
+        onCancel={() => setConfirmMsgDelete(null)}
+        onConfirm={() => {
+          if (!confirmMsgDelete) return;
+          const {groupId, messageId, mode} = confirmMsgDelete;
+          setConfirmMsgDelete(null);
+          if (mode === 'me') {
+            hideMessageForMe(messageId);
+          } else {
+            onDeleteMessage?.(groupId, messageId);
+          }
+        }}
+      />
+
+      {reportingMsg && (
+        <div
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#0F172A]/45 p-4 backdrop-blur-[2px]"
+          onClick={() => setReportingMsg(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Report community message"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-[16px] border border-[#E2E8F0] bg-white p-6 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-display text-[17px] font-semibold text-[#0F172A]">
+                Report message
+              </h2>
+              <button
+                type="button"
+                onClick={() => setReportingMsg(null)}
+                aria-label="Close report dialog"
+                className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[#64748B] hover:bg-[#F1F5F9] cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <p className="mt-1 text-[12px] text-[#64748B]">
+              From <strong className="text-[#0F172A]">{reportingMsg.senderName}</strong>
+            </p>
+            <p className="mt-2 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[12.5px] text-[#475569] line-clamp-2">
+              “{reportingMsg.text}”
+            </p>
+            {reportSubmitted ? (
+              <p className="mt-4 rounded-[10px] bg-[#DCFCE7] px-3.5 py-2.5 text-[13px] font-semibold text-[#166534]">
+                Report submitted. Thank you for helping keep Kevord safe.
+              </p>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setReportSubmitted(true);
+                  setTimeout(() => {
+                    setReportingMsg(null);
+                    setReportSubmitted(false);
+                    setReportReason('Spam or misleading content');
+                    setReportDetails('');
+                  }, 600);
+                }}
+                className="mt-4 space-y-3.5"
+              >
+                <div>
+                  <label className="block text-[12px] font-semibold text-[#475569]">
+                    Reason
+                  </label>
+                  <select
+                    value={reportReason}
+                    onChange={(e) => setReportReason(e.target.value)}
+                    className="mt-1 h-[38px] w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#0F172A] focus:border-[#0F172A] focus:outline-none"
+                  >
+                    <option value="Spam or misleading content">Spam or misleading content</option>
+                    <option value="Harassment or abusive behavior">Harassment or abusive behavior</option>
+                    <option value="Inappropriate or unsafe material">Inappropriate or unsafe material</option>
+                    <option value="Scam or impersonation">Scam or impersonation</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[12px] font-semibold text-[#475569]">
+                    Additional details (optional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    maxLength={500}
+                    value={reportDetails}
+                    onChange={(e) => setReportDetails(e.target.value)}
+                    placeholder="Share context to help our moderation team review this message..."
+                    className="mt-1 w-full rounded-[10px] border border-[#E2E8F0] p-3 text-[13px] text-[#0F172A] focus:border-[#0F172A] focus:outline-none"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setReportingMsg(null)}
+                    className="h-[36px] rounded-[10px] border border-[#E2E8F0] bg-white px-4 text-[13px] font-semibold text-[#475569] hover:bg-[#F8FAFC] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="h-[36px] rounded-[10px] bg-[#B91C1C] px-4 text-[13px] font-semibold text-white hover:bg-[#991B1B] cursor-pointer"
+                  >
+                    Submit report
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -4040,6 +5006,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                 type="button"
                 onClick={() => setLogoPreviewOpen(true)}
                 title="View company logo"
+                aria-label={`View ${job.company} logo`}
                 className="flex h-[48px] w-[48px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] cursor-zoom-in"
               >
                 <img

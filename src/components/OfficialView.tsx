@@ -44,6 +44,7 @@ import type {
   SupportTicketRecord,
   UserProfile,
 } from '../types';
+import {ConfirmDialog} from './ConfirmDialog';
 import {BrandMark} from './BrandLogo';
 
 interface OfficialViewProps {
@@ -153,6 +154,8 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
   const [composerEventDate, setComposerEventDate] = useState('');
   const [composerEventLocation, setComposerEventLocation] = useState('');
   const [publishing, setPublishing] = useState(false);
+  const [pendingDeletePostId, setPendingDeletePostId] = useState<string | null>(null);
+  const [deletingPost, setDeletingPost] = useState(false);
 
   // Comment draft map
   const [openCommentsPostId, setOpenCommentsPostId] = useState<string | null>(null);
@@ -337,12 +340,16 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
   };
 
   const handleDeletePost = async (postId: string) => {
+    setDeletingPost(true);
     try {
       await deleteOfficialPost(postId);
       setPosts((prev) => prev.filter((p) => p.id !== postId));
       onNotify?.('Official post removed.');
     } catch (err) {
       onNotify?.(err instanceof Error ? err.message : 'Delete failed.');
+    } finally {
+      setDeletingPost(false);
+      setPendingDeletePostId(null);
     }
   };
 
@@ -733,7 +740,7 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
                     {canPublish && (
                       <button
                         type="button"
-                        onClick={() => handleDeletePost(post.id)}
+                        onClick={() => setPendingDeletePostId(post.id)}
                         title="Delete official post"
                         className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-[#FEE2E2] hover:text-[#DC2626] cursor-pointer"
                       >
@@ -1336,6 +1343,22 @@ export const OfficialView: React.FC<OfficialViewProps> = ({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeletePostId)}
+        title="Delete official post?"
+        message="This official post will be permanently deleted for all members."
+        confirmLabel="Confirm delete"
+        busy={deletingPost}
+        onCancel={() => {
+          if (!deletingPost) setPendingDeletePostId(null);
+        }}
+        onConfirm={() => {
+          if (pendingDeletePostId) {
+            void handleDeletePost(pendingDeletePostId);
+          }
+        }}
+      />
     </div>
   );
 };

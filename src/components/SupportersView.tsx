@@ -8,6 +8,7 @@ import {
 } from './AccountBadge';
 import {formatNotificationCount} from '../utils/formatCount';
 import {getSafeImageUrl} from '../utils/safeImageUrl';
+import {ImageLightbox} from './ImageLightbox';
 
 interface SupportersViewProps {
   supporters: SupporterItem[];
@@ -43,7 +44,6 @@ interface SupportersViewProps {
 
 const SUPPORTER_FILTERS: SupporterFilter[] = [
   'All',
-  'Recommended',
   'My supporters',
   'Pending',
   'Sent',
@@ -71,6 +71,11 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
   updatingBadges = false,
 }) => {
   const [visibleLimit, setVisibleLimit] = useState(12);
+  const [lightboxImage, setLightboxImage] = useState<{
+    src: string;
+    alt: string;
+    caption: string;
+  } | null>(null);
 
   useEffect(() => {
     setVisibleLimit(12);
@@ -84,21 +89,19 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
   ).length;
 
   const filteredSupporters =
-    filter === 'Recommended'
-      ? supporters.filter((person) => resolveRelationship(person) === 'none')
-      : filter === 'My supporters'
+    filter === 'My supporters'
+      ? supporters.filter(
+          (person) => resolveRelationship(person) === 'accepted'
+        )
+      : filter === 'Pending'
         ? supporters.filter(
-            (person) => resolveRelationship(person) === 'accepted'
+            (person) => resolveRelationship(person) === 'pending_received'
           )
-        : filter === 'Pending'
+        : filter === 'Sent'
           ? supporters.filter(
-              (person) => resolveRelationship(person) === 'pending_received'
+              (person) => resolveRelationship(person) === 'pending_sent'
             )
-          : filter === 'Sent'
-            ? supporters.filter(
-                (person) => resolveRelationship(person) === 'pending_sent'
-              )
-            : (() => {
+          : (() => {
                 const pendingIncoming = supporters.filter(
                   (p) => resolveRelationship(p) === 'pending_received'
                 );
@@ -131,12 +134,27 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
           {/* Banner (Custom Image or Subtle Lavender Guilloché Accent) */}
           <div className="relative h-[74px] overflow-hidden border-b border-[#E2E8F0] bg-[#F1F5F9]">
             {getSafeImageUrl(person.bannerUrl) ? (
-              <img
-                src={getSafeImageUrl(person.bannerUrl)!}
-                alt={`${person.name} banner`}
-                decoding="sync"
-                className="absolute inset-0 h-full w-full object-cover object-center"
-              />
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxImage({
+                    src: getSafeImageUrl(person.bannerUrl)!,
+                    alt: `${person.name} banner`,
+                    caption: `${person.name} — Banner`,
+                  });
+                }}
+                title="View full banner"
+                aria-label={`View ${person.name} banner`}
+                className="absolute inset-0 h-full w-full cursor-zoom-in"
+              >
+                <img
+                  src={getSafeImageUrl(person.bannerUrl)!}
+                  alt={`${person.name} banner`}
+                  decoding="sync"
+                  className="h-full w-full object-cover object-center transition-transform duration-300 hover:scale-[1.03]"
+                />
+              </button>
             ) : (
               <svg
                 aria-hidden="true"
@@ -162,18 +180,33 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
           {/* Overlapping Avatar + Half-on-Banner Action Row */}
           <div className="relative z-10 -mt-7 flex items-center justify-between gap-2 px-5">
             <div className="relative inline-flex shrink-0">
-              <div className="flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#CBD5E1] font-display text-[17px] font-semibold text-[#0F172A] shadow-sm">
-                {getSafeImageUrl(person.avatarUrl) ? (
+              {getSafeImageUrl(person.avatarUrl) ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxImage({
+                      src: getSafeImageUrl(person.avatarUrl)!,
+                      alt: person.name,
+                      caption: person.name,
+                    });
+                  }}
+                  title="View profile picture"
+                  aria-label={`View ${person.name} profile picture`}
+                  className="flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#CBD5E1] shadow-sm transition-transform duration-150 hover:scale-[1.03] cursor-zoom-in"
+                >
                   <img
                     src={getSafeImageUrl(person.avatarUrl)!}
                     alt={person.name}
                     decoding="sync"
                     className="h-full w-full object-cover"
                   />
-                ) : (
-                  person.initials
-                )}
-              </div>
+                </button>
+              ) : (
+                <div className="flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#CBD5E1] font-display text-[17px] font-semibold text-[#0F172A] shadow-sm">
+                  {person.initials}
+                </div>
+              )}
               <span
                 title={badgeMeta.meaning}
                 aria-label={badgeMeta.meaning}
@@ -408,9 +441,7 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
         ? 'No pending supporter requests from other users.'
         : filter === 'Sent'
           ? 'No outgoing supporter requests awaiting acceptance.'
-          : filter === 'Recommended'
-            ? 'No new member recommendations right now.'
-            : 'No other members have joined yet.';
+          : 'No other members have joined yet.';
 
   return (
     <div className="space-y-5">
@@ -478,6 +509,13 @@ export const SupportersView: React.FC<SupportersViewProps> = ({
           )}
         </>
       )}
+
+      <ImageLightbox
+        src={lightboxImage?.src}
+        alt={lightboxImage?.alt ?? ''}
+        caption={lightboxImage?.caption}
+        onClose={() => setLightboxImage(null)}
+      />
     </div>
   );
 };

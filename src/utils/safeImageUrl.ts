@@ -22,6 +22,13 @@ export function getSafeImageUrl(url: string | undefined | null): string | undefi
   if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
     return trimmed;
   }
+  if (
+    trimmed.startsWith('/') &&
+    !trimmed.startsWith('//') &&
+    !/[\s\u0000-\u001F\u007F]/.test(trimmed)
+  ) {
+    return trimmed;
+  }
   const lower = trimmed.toLowerCase();
   if (ALLOWED_DATA_IMAGE_PREFIXES.some((prefix) => lower.startsWith(prefix))) {
     return trimmed;

@@ -4,10 +4,16 @@ import type {EcosystemKind, EcosystemRecord} from '../types';
 export async function fetchEcosystemRecords(
   kind: EcosystemKind
 ): Promise<EcosystemRecord[]> {
-  const res = await apiRequest<{records: EcosystemRecord[]}>(
-    `/api/ecosystem/${encodeURIComponent(kind)}`
-  );
-  return Array.isArray(res.records) ? res.records : [];
+  const res = await apiRequest<{
+    items?: EcosystemRecord[];
+    records?: EcosystemRecord[];
+  }>(`/api/ecosystem/${encodeURIComponent(kind)}`);
+  const list = Array.isArray(res.items)
+    ? res.items
+    : Array.isArray(res.records)
+      ? res.records
+      : [];
+  return list.filter((item): item is EcosystemRecord => Boolean(item && item.id));
 }
 
 export async function createEcosystemRecord(
@@ -18,14 +24,18 @@ export async function createEcosystemRecord(
     payload?: Record<string, unknown>;
   }
 ): Promise<EcosystemRecord> {
-  const res = await apiRequest<{record: EcosystemRecord}>(
-    `/api/ecosystem/${encodeURIComponent(kind)}`,
-    {
-      method: 'POST',
-      body: JSON.stringify(input),
-    }
-  );
-  return res.record;
+  const res = await apiRequest<{
+    item?: EcosystemRecord;
+    record?: EcosystemRecord;
+  }>(`/api/ecosystem/${encodeURIComponent(kind)}`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  const record = res.item ?? res.record;
+  if (!record || !record.id) {
+    throw new Error('Server returned an invalid record.');
+  }
+  return record;
 }
 
 export async function updateEcosystemRecord(
@@ -37,14 +47,18 @@ export async function updateEcosystemRecord(
     payload?: Record<string, unknown>;
   }
 ): Promise<EcosystemRecord> {
-  const res = await apiRequest<{record: EcosystemRecord}>(
-    `/api/ecosystem/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`,
-    {
-      method: 'PATCH',
-      body: JSON.stringify(input),
-    }
-  );
-  return res.record;
+  const res = await apiRequest<{
+    item?: EcosystemRecord;
+    record?: EcosystemRecord;
+  }>(`/api/ecosystem/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+  const record = res.item ?? res.record;
+  if (!record || !record.id) {
+    throw new Error('Server returned an invalid record.');
+  }
+  return record;
 }
 
 export async function deleteEcosystemRecord(

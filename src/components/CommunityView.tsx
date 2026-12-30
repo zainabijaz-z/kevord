@@ -37,8 +37,6 @@ interface CommunityViewProps {
 const COMMUNITY_FILTERS: CommunityFilter[] = [
   'All',
   'My communities',
-  'Discover',
-  'Locked',
 ];
 
 const REPORT_REASONS = [
@@ -283,7 +281,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                   </div>
 
                   {/* Overlapping 64px Avatar + Community Name & Owner + Three-dots menu */}
-                  <div className="relative z-20 flex items-center gap-3 px-4 pt-2.5">
+                  <div className="pointer-events-none relative z-20 flex items-center gap-3 px-4 pt-2.5">
                     {safeAvatarUrl ? (
                       <button
                         type="button"
@@ -297,7 +295,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                         }}
                         title="View profile image"
                         aria-label={`View ${group.name} profile image`}
-                        className="-mt-9 flex h-[64px] w-[64px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3.5px] border-white bg-[#CBD5E1] shadow-md transition-transform duration-150 hover:scale-[1.03] cursor-zoom-in"
+                        className="pointer-events-auto -mt-9 flex h-[64px] w-[64px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3.5px] border-white bg-[#CBD5E1] shadow-md transition-transform duration-150 hover:scale-[1.03] cursor-zoom-in"
                       >
                         <img
                           src={safeAvatarUrl}
@@ -307,12 +305,12 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                         />
                       </button>
                     ) : (
-                      <div className="-mt-9 flex h-[64px] w-[64px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3.5px] border-white bg-[#CBD5E1] font-display text-[20px] font-semibold text-[#0F172A] shadow-md">
+                      <div className="pointer-events-auto -mt-9 flex h-[64px] w-[64px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3.5px] border-white bg-[#CBD5E1] font-display text-[20px] font-semibold text-[#0F172A] shadow-md">
                         {group.initials}
                       </div>
                     )}
 
-                    <div className="min-w-0 flex-1">
+                    <div className="pointer-events-auto min-w-0 flex-1">
                       <button
                         type="button"
                         onClick={() => onOpenCommunity(group, canOpenChat ? 'chat' : 'info')}
@@ -327,7 +325,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
 
                     <div
                       ref={isMenuOpen ? menuContainerRef : undefined}
-                      className="relative shrink-0"
+                      className="pointer-events-auto relative shrink-0"
                     >
                       <button
                         type="button"

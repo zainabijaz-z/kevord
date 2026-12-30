@@ -118,6 +118,9 @@ const memoryRecords: EcosystemRecord[] = [
       category: 'Open Source',
       stage: 'Active Sprint',
       membersCount: 4,
+      memberCount: 4,
+      requiredMembers: 6,
+      duration: '6 weeks',
       description:
         'Modular TypeScript toolkit for issuing, inspecting, and validating verifiable skill credentials with zero runtime bloat.',
       skills: ['TypeScript', 'WebCrypto', 'React'],
@@ -137,6 +140,9 @@ const memoryRecords: EcosystemRecord[] = [
       category: 'Design Engineering',
       stage: 'Recruiting Contributors',
       membersCount: 6,
+      memberCount: 6,
+      requiredMembers: 8,
+      duration: '2 months',
       description:
         'Accessible SaaS dashboard templates, keyboard-roving menus, and high-density table specifications built with Tailwind CSS.',
       skills: ['Design Systems', 'ARIA', 'CSS'],

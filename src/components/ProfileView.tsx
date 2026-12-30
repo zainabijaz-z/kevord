@@ -1,14 +1,24 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
   Calendar,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
+  Gem,
   IdCard,
   Link2,
   MapPin,
   MessageCircle,
   Pencil,
+  Play,
+  Plus,
+  Repeat2,
+  Send,
+  ThumbsUp,
   Trash2,
   User,
   UserCog,
@@ -19,6 +29,12 @@ import {
 } from 'lucide-react';
 import type {FeedPost, SupporterRelationshipStatus, UserProfile} from '../types';
 import {formatCompactCount} from '../utils/formatCount';
+import {getSafeImageUrl} from '../utils/safeImageUrl';
+import {
+  formatExperiencePeriod,
+  getExperienceDurationLabel,
+  isExperienceCurrent,
+} from '../utils/experience';
 import {
   getPassportType,
   getStatusCircleMeta,
@@ -71,6 +87,14 @@ interface ProfileViewProps {
   }) => void;
   initialSection?: 'overview' | 'portfolio' | 'activity';
   recentPosts?: FeedPost[];
+  allPosts?: FeedPost[];
+  onAddExperience?: () => void;
+  onEditExperience?: () => void;
+  onCreatePost?: () => void;
+  onOpenPost?: (postId: string) => void;
+  onToggleLike?: (postId: string) => void;
+  onToggleRepost?: (postId: string) => void;
+  onShareToVent?: (post: FeedPost) => void;
 }
 
 function getOrgInitials(name: string): string {
@@ -101,6 +125,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onAdminManageSupporters,
   initialSection,
   recentPosts = [],
+  allPosts = [],
+  onAddExperience,
+  onEditExperience,
+  onCreatePost,
+  onOpenPost,
+  onToggleLike,
+  onToggleRepost,
+  onShareToVent,
 }) => {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<{
@@ -108,6 +140,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     alt: string;
     caption: string;
   } | null>(null);
+  const [expandedExpIds, setExpandedExpIds] = useState<Set<string>>(new Set());
+  const [expandedExpSkillIds, setExpandedExpSkillIds] = useState<Set<string>>(
+    new Set()
+  );
+  const [activityTab, setActivityTab] = useState<'posts' | 'comments' | 'images'>(
+    'posts'
+  );
+  const [activityShowAll, setActivityShowAll] = useState(false);
+  const activityScrollRef = useRef<HTMLDivElement>(null);
   const portfolioSectionRef = useRef<HTMLElement>(null);
   const activitySectionRef = useRef<HTMLElement>(null);
 
@@ -600,56 +641,176 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </p>
           </section>
 
-          {/* 2. Experience (directly under Introduction; scrolls when > 3 items) */}
+          {/* 2. Experience */}
           <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5">
-            <h3 className="font-display text-[15px] font-semibold text-[#0F172A]">
-              Experience
-            </h3>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-display text-[17px] font-semibold text-[#0F172A]">
+                Experience
+              </h3>
+              {isOwnProfile && (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => (onAddExperience ? onAddExperience() : onEditProfile())}
+                    aria-label="Add experience"
+                    title="Add experience"
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-[#475569] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
+                  >
+                    <Plus size={19} strokeWidth={2} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => (onEditExperience ? onEditExperience() : onEditProfile())}
+                    aria-label="Edit experience"
+                    title="Edit experience"
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-[#475569] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
+                  >
+                    <Pencil size={15} strokeWidth={2} />
+                  </button>
+                </div>
+              )}
+            </div>
             {profile.experience.length === 0 ? (
               <p className="mt-3 text-[13px] text-[#6B7280]">
                 No experience added yet.
               </p>
             ) : (
-              <div
-                className={`mt-3 space-y-2.5 ${
-                  profile.experience.length > 3
-                    ? 'max-h-[246px] overflow-y-auto pr-1.5'
-                    : ''
-                }`}
-              >
-                {profile.experience.map((exp, idx) => {
-                  const isCurrent =
-                    idx === 0 || exp.period.toLowerCase().includes('present');
+              <div className="mt-2 divide-y divide-[#E2E8F0]">
+                {profile.experience.map((exp) => {
+                  const isCurrent = isExperienceCurrent(exp);
+                  const periodText = formatExperiencePeriod(exp);
+                  const durationLabel = getExperienceDurationLabel(exp);
+                  const logoUrl = getSafeImageUrl(exp.companyLogoUrl);
+                  const desc = exp.description?.trim() ?? '';
+                  const isDescExpanded = expandedExpIds.has(exp.id);
+                  const shouldClampDesc = desc.length > 165;
+                  const skillsList = (exp.skills ?? []).filter(Boolean);
+                  const isSkillsExpanded = expandedExpSkillIds.has(exp.id);
+                  const visibleSkills = isSkillsExpanded
+                    ? skillsList
+                    : skillsList.slice(0, 2);
+                  const hiddenSkillsCount = skillsList.length - visibleSkills.length;
+
                   return (
                     <div
                       key={exp.id}
-                      className="flex items-center justify-between gap-3 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
+                      className="flex items-start gap-3.5 py-4 first:pt-2.5 last:pb-1"
                     >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <div
-                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border font-display text-[12px] font-semibold ${
-                            isCurrent
-                              ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#0F172A]'
-                              : 'border-[#E2E8F0] bg-white text-[#4B5563]'
-                          }`}
-                        >
-                          {getOrgInitials(exp.company)}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="truncate text-[14px] font-semibold text-[#1F2937]">
-                            {exp.role}
-                          </div>
-                          <div className="mt-0.5 truncate text-[12px] font-medium text-[#0F172A]">
-                            {exp.company}
-                          </div>
-                        </div>
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] font-display text-[13px] font-bold text-[#0F172A]">
+                        {logoUrl ? (
+                          <img
+                            src={logoUrl}
+                            alt={`${exp.company} logo`}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          getOrgInitials(exp.company)
+                        )}
                       </div>
 
-                      <div className="shrink-0 text-right">
-                        <span className="inline-flex items-center gap-1 rounded-[8px] border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4B5563] tabular-nums whitespace-nowrap">
-                          <Calendar size={11} className="text-[#0F172A]" />
-                          <span>{exp.period}</span>
-                        </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2.5">
+                          <div className="min-w-0">
+                            <h4 className="text-[15px] font-semibold leading-snug text-[#0F172A]">
+                              {exp.role}
+                            </h4>
+                            <p className="mt-0.5 text-[13.5px] font-normal text-[#1E293B]">
+                              {exp.company}
+                              {exp.employmentType ? ` · ${exp.employmentType}` : ''}
+                            </p>
+                          </div>
+                          {isCurrent && (
+                            <span className="shrink-0 rounded-md bg-[#E2E8F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#334155]">
+                              Present
+                            </span>
+                          )}
+                        </div>
+
+                        {(periodText || durationLabel) && (
+                          <p className="mt-0.5 text-[12.5px] text-[#64748B] tabular-nums">
+                            {periodText}
+                            {periodText && durationLabel ? ` · ${durationLabel}` : durationLabel || ''}
+                          </p>
+                        )}
+
+                        {exp.location && (
+                          <p className="mt-0.5 text-[12.5px] text-[#64748B]">
+                            {exp.location}
+                          </p>
+                        )}
+
+                        {desc && (
+                          <p className="mt-2.5 text-[13.5px] leading-[1.5] text-[#334155]">
+                            {shouldClampDesc && !isDescExpanded ? (
+                              <>
+                                {desc.slice(0, 165).trimEnd()}…{' '}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedExpIds((prev) => {
+                                      const next = new Set(prev);
+                                      next.add(exp.id);
+                                      return next;
+                                    })
+                                  }
+                                  className="font-medium text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                                >
+                                  more
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                {desc}
+                                {shouldClampDesc && (
+                                  <>
+                                    {' '}
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setExpandedExpIds((prev) => {
+                                          const next = new Set(prev);
+                                          next.delete(exp.id);
+                                          return next;
+                                        })
+                                      }
+                                      className="font-medium text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                                    >
+                                      less
+                                    </button>
+                                  </>
+                                )}
+                              </>
+                            )}
+                          </p>
+                        )}
+
+                        {skillsList.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (skillsList.length <= 2) return;
+                              setExpandedExpSkillIds((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(exp.id)) next.delete(exp.id);
+                                else next.add(exp.id);
+                                return next;
+                              });
+                            }}
+                            className={`mt-2.5 flex items-center gap-1.5 text-left text-[12.5px] font-semibold text-[#0F172A] ${
+                              skillsList.length > 2
+                                ? 'hover:text-[#2563EB] cursor-pointer'
+                                : 'cursor-default'
+                            }`}
+                          >
+                            <Gem size={13} className="shrink-0 text-[#475569]" />
+                            <span>
+                              {visibleSkills.join(', ')}
+                              {hiddenSkillsCount > 0
+                                ? ` and +${hiddenSkillsCount} skill${hiddenSkillsCount === 1 ? '' : 's'}`
+                                : ''}
+                            </span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   );
@@ -780,9 +941,24 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 {profile.skills.map((skill) => (
                   <span
                     key={skill.name}
-                    className="rounded-lg bg-[#F1F5F9] px-3 py-1.5 text-[12px] font-medium text-[#0F172A] whitespace-nowrap"
+                    title={
+                      skill.learnedVerified
+                        ? `Learned Verified${skill.verifiedBy ? ` by ${skill.verifiedBy}` : ''}`
+                        : undefined
+                    }
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium whitespace-nowrap ${
+                      skill.learnedVerified
+                        ? 'border border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]'
+                        : 'bg-[#F1F5F9] text-[#0F172A]'
+                    }`}
                   >
-                    {skill.name}
+                    <span>{skill.name}</span>
+                    {skill.learnedVerified && (
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-[#DCFCE7] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#15803D]">
+                        <BadgeCheck size={11} />
+                        <span>Learned Verified</span>
+                      </span>
+                    )}
                   </span>
                 ))}
               </div>
@@ -869,40 +1045,353 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             )}
           </section>
 
-          {/* 8. Professional Activity */}
-          <section
-            ref={activitySectionRef}
-            className="rounded-[14px] border border-[#E2E8F0] bg-white p-5"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="font-display text-[15px] font-semibold text-[#0F172A]">
-                Professional Activity
-              </h3>
-              <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[12px] font-semibold text-[#0F172A] tabular-nums">
-                {recentPosts.length}
-              </span>
-            </div>
-            {recentPosts.length === 0 ? (
-              <p className="mt-3 text-[13px] text-[#64748B]">
-                Recent posts and updates shared by {profile.firstName || 'this member'} will appear here.
-              </p>
-            ) : (
-              <div className="mt-3 divide-y divide-[#F1F5F9]">
-                {recentPosts.slice(0, 5).map((post) => (
-                  <div key={post.id} className="py-3 first:pt-1 last:pb-0">
-                    <div className="flex items-center gap-2 text-[11.5px] text-[#64748B]">
-                      <span className="font-semibold text-[#1E3A8A]">{post.tag}</span>
-                      <span>·</span>
-                      <span>{post.dateLabel || 'Recent'}</span>
+          {/* 8. Activity */}
+          {(() => {
+            const commentSourcePosts = allPosts.length > 0 ? allPosts : recentPosts;
+            const userComments = commentSourcePosts.flatMap((p) =>
+              p.comments
+                .filter(
+                  (c) =>
+                    (c.authorId && c.authorId === profile.id) ||
+                    c.authorName.trim().toLowerCase() ===
+                      profile.fullName.trim().toLowerCase()
+                )
+                .map((c) => ({
+                  id: `${p.id}-${c.id}`,
+                  postId: p.id,
+                  postBody: p.body,
+                  postAuthor: p.authorName,
+                  text: c.text,
+                  dateLabel: c.timeAgo || 'Recent',
+                }))
+            );
+            const imagePosts = recentPosts.filter(
+              (p) => p.media?.type === 'image' && Boolean(p.media.url)
+            );
+            const shownPosts = activityTab === 'images' ? imagePosts : recentPosts;
+            const safeProfileAvatar = getSafeImageUrl(profile.avatarUrl);
+            const profileRoleLine = (profile.headline || '').trim();
+
+            const scrollActivity = (direction: 'left' | 'right') => {
+              const el = activityScrollRef.current;
+              if (!el) return;
+              el.scrollBy({
+                left: direction === 'right' ? 330 : -330,
+                behavior: 'smooth',
+              });
+            };
+
+            const activityTabs: {id: 'posts' | 'comments' | 'images'; label: string}[] = [
+              {id: 'posts', label: 'Posts'},
+              {id: 'comments', label: 'Comments'},
+              {id: 'images', label: 'Images'},
+            ];
+
+            const activeItemCount =
+              activityTab === 'comments' ? userComments.length : shownPosts.length;
+
+            return (
+              <section
+                ref={activitySectionRef}
+                className="overflow-hidden rounded-[14px] border border-[#E2E8F0] bg-white"
+              >
+                <div className="p-5 pb-3.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-[17px] font-semibold text-[#0F172A]">
+                        Activity
+                      </h3>
+                      <p className="mt-0.5 text-[13px] font-semibold text-[#2563EB] tabular-nums">
+                        {formatCompactCount(profile.supportersCount ?? 0)} supporter
+                        {(profile.supportersCount ?? 0) === 1 ? '' : 's'}
+                      </p>
                     </div>
-                    <p className="mt-1 line-clamp-2 text-[13px] text-[#334155]">
-                      {post.body}
-                    </p>
+                    {isOwnProfile && (
+                      <div className="flex items-center gap-2">
+                        {onCreatePost && (
+                          <button
+                            type="button"
+                            onClick={onCreatePost}
+                            className="inline-flex h-8 items-center rounded-full border border-[#2563EB] bg-white px-3.5 text-[12.5px] font-semibold text-[#2563EB] transition-colors hover:bg-[#EFF6FF] cursor-pointer"
+                          >
+                            Create a post
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={onEditProfile}
+                          aria-label="Edit profile activity"
+                          title="Edit profile"
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-[#475569] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
+                        >
+                          <Pencil size={15} />
+                        </button>
+                      </div>
+                    )}
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
+
+                  {/* Filter pills */}
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {activityTabs.map((tab) => {
+                      const active = activityTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setActivityTab(tab.id)}
+                          className={`inline-flex h-8 items-center rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? 'border-[#059669] bg-[#059669] text-white'
+                              : 'border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Content Area */}
+                  {activityTab === 'comments' ? (
+                    userComments.length === 0 ? (
+                      <p className="mt-4 text-[13px] text-[#64748B]">
+                        Comments posted by {profile.firstName || 'this member'} will appear here.
+                      </p>
+                    ) : (
+                      <div
+                        className={`mt-4 ${
+                          activityShowAll
+                            ? 'grid grid-cols-1 gap-3.5 sm:grid-cols-2'
+                            : 'flex gap-3.5 overflow-x-auto pb-1 scroll-smooth'
+                        }`}
+                      >
+                        {userComments.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => onOpenPost?.(item.postId)}
+                            className={`flex flex-col rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-left transition-colors hover:border-[#CBD5E1] hover:bg-white cursor-pointer ${
+                              activityShowAll
+                                ? 'w-full'
+                                : 'w-[280px] shrink-0 sm:w-[300px]'
+                            }`}
+                          >
+                            <span className="text-[11px] font-medium text-[#64748B]">
+                              Commented on {item.postAuthor}&rsquo;s post · {item.dateLabel}
+                            </span>
+                            <p className="mt-1.5 line-clamp-3 text-[13px] font-medium text-[#0F172A]">
+                              &ldquo;{item.text}&rdquo;
+                            </p>
+                            {item.postBody && (
+                              <p className="mt-2 line-clamp-1 border-t border-[#E2E8F0] pt-2 text-[11.5px] text-[#64748B]">
+                                {item.postBody}
+                              </p>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    )
+                  ) : shownPosts.length === 0 ? (
+                    <p className="mt-4 text-[13px] text-[#64748B]">
+                      {activityTab === 'images'
+                        ? `Posts with images by ${profile.firstName || 'this member'} will appear here.`
+                        : `Recent posts shared by ${profile.firstName || 'this member'} will appear here.`}
+                    </p>
+                  ) : (
+                    <div className="relative mt-4">
+                      {!activityShowAll && shownPosts.length > 2 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => scrollActivity('left')}
+                            aria-label="Scroll activity left"
+                            className="hidden sm:flex absolute left-1.5 top-1/2 z-10 h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#E2E8F0] bg-white/95 text-[#0F172A] shadow-md transition-colors hover:bg-[#F8FAFC] cursor-pointer"
+                          >
+                            <ChevronLeft size={18} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => scrollActivity('right')}
+                            aria-label="Scroll activity right"
+                            className="hidden sm:flex absolute right-1.5 top-1/2 z-10 h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#E2E8F0] bg-white/95 text-[#0F172A] shadow-md transition-colors hover:bg-[#F8FAFC] cursor-pointer"
+                          >
+                            <ChevronRight size={18} />
+                          </button>
+                        </>
+                      )}
+
+                      <div
+                        ref={activityScrollRef}
+                        className={
+                          activityShowAll
+                            ? 'grid grid-cols-1 gap-3.5 sm:grid-cols-2'
+                            : 'flex gap-3.5 overflow-x-auto pb-1 scroll-smooth'
+                        }
+                      >
+                        {shownPosts.map((post) => {
+                          const postMediaUrl = getSafeImageUrl(post.media?.url);
+                          const truncated = post.body.length > 96;
+                          return (
+                            <article
+                              key={post.id}
+                              className={`flex flex-col overflow-hidden rounded-[14px] border border-[#E2E8F0] bg-white ${
+                                activityShowAll
+                                  ? 'w-full'
+                                  : 'w-[285px] shrink-0 sm:w-[316px]'
+                              }`}
+                            >
+                              {/* Card header */}
+                              <div className="flex items-start justify-between gap-2 px-3.5 pt-3.5">
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                  <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#CBD5E1] text-[12px] font-semibold text-[#0F172A]">
+                                    {safeProfileAvatar ? (
+                                      <img
+                                        src={safeProfileAvatar}
+                                        alt={profile.fullName}
+                                        className="h-full w-full object-cover"
+                                      />
+                                    ) : (
+                                      profile.initials
+                                    )}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <p className="truncate text-[13.5px] font-bold leading-tight text-[#0F172A]">
+                                      {post.authorName}
+                                    </p>
+                                    <p className="mt-0.5 truncate text-[11.5px] text-[#64748B]">
+                                      {post.dateLabel || 'Recent'}
+                                      {profileRoleLine ? ` · ${profileRoleLine}` : ` · ${post.tag}`}
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Post body snippet */}
+                              {post.body && (
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenPost?.(post.id)}
+                                  className="px-3.5 pt-2.5 pb-2.5 text-left text-[13px] leading-[1.45] text-[#1E293B] cursor-pointer"
+                                >
+                                  <span className="line-clamp-2 font-medium">
+                                    {truncated ? `${post.body.slice(0, 96).trimEnd()}… ` : post.body}
+                                    {truncated && (
+                                      <span className="font-normal text-[#64748B] hover:text-[#0F172A]">
+                                        more
+                                      </span>
+                                    )}
+                                  </span>
+                                </button>
+                              )}
+
+                              {/* Post media */}
+                              {postMediaUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenPost?.(post.id)}
+                                  className="relative mt-auto block w-full overflow-hidden bg-[#0F172A] cursor-pointer"
+                                >
+                                  {post.media?.type === 'image' ? (
+                                    <img
+                                      src={postMediaUrl}
+                                      alt={post.media.name || 'Post attachment'}
+                                      className="block h-[185px] w-full object-cover transition-transform duration-200 hover:scale-[1.02]"
+                                    />
+                                  ) : (
+                                    <div className="relative h-[185px] w-full bg-black">
+                                      <video
+                                        src={postMediaUrl}
+                                        muted
+                                        playsInline
+                                        preload="metadata"
+                                        className="pointer-events-none block h-full w-full object-cover"
+                                      />
+                                      <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[10.5px] font-semibold text-white">
+                                        <Play size={10} fill="currentColor" />
+                                        <span>Video</span>
+                                      </span>
+                                    </div>
+                                  )}
+                                </button>
+                              )}
+
+                              {/* Action row (plain Like, Comment, Repost, Share to Vent) */}
+                              <div className="mt-auto flex items-center gap-3 px-3 py-2.5">
+                                <button
+                                  type="button"
+                                  onClick={() => onToggleLike?.(post.id)}
+                                  aria-label={post.likedByMe ? 'Unlike post' : 'Like post'}
+                                  className={`inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-[12px] font-medium tabular-nums transition-colors cursor-pointer ${
+                                    post.likedByMe
+                                      ? 'bg-[#EFF6FF] text-[#2563EB]'
+                                      : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                                  }`}
+                                >
+                                  <ThumbsUp
+                                    size={15}
+                                    strokeWidth={1.85}
+                                    fill={post.likedByMe ? 'currentColor' : 'none'}
+                                  />
+                                  {post.likes > 0 && (
+                                    <span>{formatCompactCount(post.likes)}</span>
+                                  )}
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenPost?.(post.id)}
+                                  aria-label="Comment on post"
+                                  className="inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-[12px] font-medium text-[#475569] tabular-nums transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
+                                >
+                                  <MessageCircle size={15} strokeWidth={1.85} />
+                                  {post.commentsCount > 0 && (
+                                    <span>{formatCompactCount(post.commentsCount)}</span>
+                                  )}
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => onToggleRepost?.(post.id)}
+                                  aria-label={post.sharedByMe ? 'Undo repost' : 'Repost'}
+                                  className={`inline-flex h-7 items-center rounded-md px-1.5 transition-colors cursor-pointer ${
+                                    post.sharedByMe
+                                      ? 'text-[#2563EB]'
+                                      : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                                  }`}
+                                >
+                                  <Repeat2 size={16} strokeWidth={1.85} />
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => onShareToVent?.(post)}
+                                  aria-label="Share post to Vent chat"
+                                  className="inline-flex h-7 items-center rounded-md px-1.5 text-[#475569] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
+                                >
+                                  <Send size={14} strokeWidth={1.85} />
+                                </button>
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {activeItemCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setActivityShowAll((prev) => !prev)}
+                    className="flex w-full items-center justify-center gap-1.5 border-t border-[#E2E8F0] py-3 text-[13px] font-semibold text-[#334155] transition-colors hover:bg-[#F8FAFC] hover:text-[#0F172A] cursor-pointer"
+                  >
+                    <span>{activityShowAll ? 'Show carousel' : 'Show all'}</span>
+                    <ArrowRight size={14} />
+                  </button>
+                )}
+              </section>
+            );
+          })()}
         </div>
       </article>
 

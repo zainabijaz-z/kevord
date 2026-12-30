@@ -59,12 +59,21 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
         <X size={20} />
       </button>
 
-      <img
-        src={safeSrc}
-        alt={alt}
+      <div
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] max-w-[94vw] rounded-[10px] object-contain shadow-2xl"
-      />
+        className="flex max-h-[92vh] max-w-[94vw] flex-col items-center gap-3"
+      >
+        <img
+          src={safeSrc}
+          alt={alt}
+          className="max-h-[84vh] max-w-[94vw] rounded-[10px] object-contain shadow-2xl"
+        />
+        {caption && (
+          <p className="max-w-[90vw] truncate rounded-full bg-white/10 px-4 py-1.5 text-[12.5px] font-medium text-white/95 backdrop-blur-sm">
+            {caption}
+          </p>
+        )}
+      </div>
     </div>,
     document.body
   );

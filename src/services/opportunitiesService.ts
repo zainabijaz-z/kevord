@@ -56,7 +56,7 @@ export async function reportOpportunity(
 
 export async function applyToOpportunity(
   opportunityId: string,
-  payload: {note: string; cvUrl?: string; cvName?: string}
+  payload: {note: string; cvUrl?: string; cvName?: string; portfolioUrl?: string}
 ): Promise<void> {
   await apiRequest(
     `/api/opportunities/${encodeURIComponent(opportunityId)}/apply`,
